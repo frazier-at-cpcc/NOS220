@@ -1,0 +1,295 @@
+/* Antora Default Site CSS - Base Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.6;
+  color: #333;
+}
+
+a {
+  color: #1565c0;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #1e3a5f;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar-item {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Body layout */
+.body {
+  display: flex;
+  min-height: calc(100vh - 3rem);
+}
+
+/* Navigation */
+.nav-container {
+  width: 280px;
+  min-width: 280px;
+  position: sticky;
+  top: 3rem;
+  height: calc(100vh - 3rem);
+  overflow-y: auto;
+}
+
+.nav {
+  height: 100%;
+}
+
+.nav-panel-menu {
+  padding: 1rem 0;
+}
+
+.nav-menu {
+  padding: 0 0.5rem;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+}
+
+.nav-item {
+  margin: 0;
+}
+
+.nav-link {
+  display: block;
+  color: #333;
+  padding: 0.25rem 0.5rem;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.nav-link:hover {
+  background: rgba(0, 0, 0, 0.05);
+  text-decoration: none;
+}
+
+.nav-link.is-current-page {
+  font-weight: 600;
+  background: rgba(30, 58, 95, 0.1);
+  color: #1e3a5f;
+}
+
+.nav-text {
+  display: block;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #1e3a5f;
+  padding: 0.5rem 0.5rem 0.25rem;
+  margin-top: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+/* Main content */
+.article {
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  padding: 2rem;
+  max-width: 52rem;
+}
+
+/* Toolbar / Breadcrumbs */
+.toolbar {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 2rem;
+  border-bottom: 1px solid #e0e3e8;
+  background: #fafbfc;
+}
+
+.breadcrumbs ul {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.breadcrumbs li:not(:last-child)::after {
+  content: '/';
+  margin-left: 0.25rem;
+  color: #999;
+}
+
+.breadcrumbs a {
+  color: #666;
+}
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Doc content */
+.doc {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.doc h1 { font-size: 2rem; margin: 0 0 1rem; }
+.doc h2 { font-size: 1.5rem; margin: 2rem 0 0.75rem; }
+.doc h3 { font-size: 1.25rem; margin: 1.5rem 0 0.5rem; }
+.doc h4 { font-size: 1.1rem; margin: 1.25rem 0 0.5rem; }
+
+.doc p {
+  margin: 0 0 1rem;
+}
+
+/* Tables */
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.doc table th,
+.doc table td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+.doc table th {
+  background: #f5f5f5;
+  font-weight: 600;
+}
+
+/* Code */
+.doc pre {
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.doc code {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.875em;
+}
+
+.doc :not(pre) > code {
+  background: #f0f0f0;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+/* Admonition blocks */
+.doc .admonitionblock {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #ccc;
+  background: #fafafa;
+  border-radius: 0 4px 4px 0;
+}
+
+.doc .admonitionblock td.icon {
+  font-weight: 700;
+  padding-right: 0.75rem;
+  vertical-align: top;
+}
+
+.doc .admonitionblock.note { border-color: #3498db; background: #ebf5fb; }
+.doc .admonitionblock.tip { border-color: #27ae60; background: #eafaf1; }
+.doc .admonitionblock.important { border-color: #e67e22; background: #fdf2e9; }
+.doc .admonitionblock.warning { border-color: #e74c3c; background: #fdedec; }
+.doc .admonitionblock.caution { border-color: #f39c12; background: #fef9e7; }
+
+/* Lists */
+.doc ul, .doc ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.doc li {
+  margin: 0.25rem 0;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.5rem 0;
+  margin-top: 2rem;
+  border-top: 1px solid #e0e3e8;
+}
+
+/* Footer */
+.footer {
+  padding: 1rem 2rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #666;
+  border-top: 1px solid #e0e3e8;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .nav-container {
+    width: 100%;
+    min-width: 100%;
+    position: static;
+    height: auto;
+    display: none;
+  }
+
+  .nav-container.is-active {
+    display: block;
+  }
+
+  .nav-toggle {
+    display: block;
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}

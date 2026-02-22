@@ -1,0 +1,44 @@
+{{#if content}}
+<span class="nav-text">{{content}}</span>
+{{else if url}}
+<a href="{{url}}"{{#if urlType}} class="{{urlType}}"{{/if}}{{#if (eq this ../page.url)}} class="nav-link is-current-page"{{else}} class="nav-link"{{/if}}>{{content}}</a>
+{{/if}}
+{{#if items}}
+<ul class="nav-list">
+{{#each items}}
+<li class="nav-item"{{#if (eq this ../../page.url)}} data-depth="{{@../depth}}"{{/if}}>
+{{#if url}}
+<a href="{{{url}}}" class="nav-link{{#if (eq url ../../page.url)}} is-current-page{{/if}}">{{content}}</a>
+{{else}}
+<span class="nav-text">{{content}}</span>
+{{/if}}
+{{#if items}}
+<ul class="nav-list">
+{{#each items}}
+<li class="nav-item">
+{{#if url}}
+<a href="{{{url}}}" class="nav-link{{#if (eq url ../../../page.url)}} is-current-page{{/if}}">{{content}}</a>
+{{else}}
+<span class="nav-text">{{content}}</span>
+{{/if}}
+{{#if items}}
+<ul class="nav-list">
+{{#each items}}
+<li class="nav-item">
+{{#if url}}
+<a href="{{{url}}}" class="nav-link{{#if (eq url ../../../../page.url)}} is-current-page{{/if}}">{{content}}</a>
+{{else}}
+<span class="nav-text">{{content}}</span>
+{{/if}}
+</li>
+{{/each}}
+</ul>
+{{/if}}
+</li>
+{{/each}}
+</ul>
+{{/if}}
+</li>
+{{/each}}
+</ul>
+{{/if}}

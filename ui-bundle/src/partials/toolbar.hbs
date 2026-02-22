@@ -1,0 +1,12 @@
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+{{#if page.breadcrumbs}}
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+<ul>
+{{#each page.breadcrumbs}}
+<li><a href="{{{url}}}">{{content}}</a></li>
+{{/each}}
+</ul>
+</nav>
+{{/if}}
+</div>

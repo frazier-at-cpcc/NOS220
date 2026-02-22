@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{page.title}} :: {{site.title}}</title>
+<link rel="stylesheet" href="{{uiRootPath}}/css/site.css">
+<link rel="stylesheet" href="{{uiRootPath}}/css/custom.css">
+{{#if (eq page.attributes.source-highlighter 'highlight.js')}}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+{{/if}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+{{#if page.attributes.icons}}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+{{/if}}
+</head>
+<body class="article{{#if page.attributes.toc}} toc-left{{/if}}">
+{{> header-content}}
+<div class="body">
+<div class="nav-container" data-component="{{page.component.name}}" data-version="{{page.component.latest.version}}">
+<aside class="nav">
+<div class="panels">
+{{> navigation}}
+</div>
+</aside>
+</div>
+<main class="article">
+{{> toolbar}}
+<div class="content">
+{{> article}}
+</div>
+{{> footer-content}}
+{{> pagination}}
+</main>
+</div>
+{{#if (eq page.attributes.source-highlighter 'highlight.js')}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll()</script>
+{{/if}}
+<script src="{{uiRootPath}}/js/site.js"></script>
+</body>
+</html>

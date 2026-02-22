@@ -1,5 +1,4 @@
 = NOS 220: Linux Administration I
-:page-layout: home
 
 An 8-week practical guide to Linux system administration based on Red Hat Enterprise Linux 10 (RHEL 10).
 

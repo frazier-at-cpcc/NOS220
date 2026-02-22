@@ -1,0 +1,10 @@
+{{#if page.attributes.page-pagination}}
+<nav class="pagination">
+{{#with page.previous}}
+<span class="prev"><a href="{{{url}}}">Previous: {{content}}</a></span>
+{{/with}}
+{{#with page.next}}
+<span class="next"><a href="{{{url}}}">Next: {{content}}</a></span>
+{{/with}}
+</nav>
+{{/if}}
