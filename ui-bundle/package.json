@@ -1,0 +1,16 @@
+{
+  "name": "nos220-antora-ui",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "gulp bundle"
+  },
+  "devDependencies": {
+    "@antora/ui-default": "^0.3.0",
+    "gulp": "^4.0.0",
+    "gulp-zip": "^6.0.0",
+    "merge-stream": "^2.0.0",
+    "vinyl-fs": "^4.0.0",
+    "through2": "^4.0.0"
+  }
+}
