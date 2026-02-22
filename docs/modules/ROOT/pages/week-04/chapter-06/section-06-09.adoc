@@ -177,7 +177,6 @@ _3.3._ The Raw Audit Messages section of the `sealert` command contains informat
 ----
 [root@serverb ~]# ausearch -m AVC -ts recent
 ...output omitted...
-----
 time->Thu Jun 12 23:30:30 2025
 type=PROCTITLE msg=audit(1749771030.133:236):
 proctitle=2F7573722F7362696E2F6874747064002D44464F524547524F554E44

@@ -109,10 +109,6 @@ type=AVC msg=audit(1749233479.381:1477): avc:  denied  { getattr } for  pid=2114
 comm="httpd" path="/custom/index.html" dev="sda3" ino=17265301
 scontext=system_u:system_r:httpd_t:s0
 tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
-----
-
-
-----
 ...output omitted...
 ----
 
@@ -133,7 +129,6 @@ _5._ The Raw Audit Messages section of the `sealert` command contains informatio
 ----
 [root@servera ~]# ausearch -m AVC -ts today
 ...output omitted...
-----
 time->Fri Jun  6 18:11:19 2025
 type=PROCTITLE msg=audit(1749233479.381:1477):
 proctitle=2F7573722F7362696E2F6874747064002D44464F524547524F554E44

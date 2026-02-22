@@ -82,7 +82,7 @@ A _positional parameter_ is a parameter that is indicated by one or more digits.
 Positional parameters, like shell variables, are expanded with a dollar sign ($) prefix. Use `$0` to refer to the command to run the shell script itself. Use `$1` to refer to the first parameter; use `$2` to refer to the
 
 
-second parameter; and so on. When a positional parameter that consists of more than a single digit is expanded, it must be enclosed in braces, for example `${10}`.
+second parameter; and so on. When a positional parameter that consists of more than a single digit is expanded, it must be enclosed in braces, for example `$\{10}`.
 
 
 Positional parameters are not variables themselves, and thus they are not directly assignable in the same manner as variables. Positional parameters can, however, be reassigned in a single step by using the `set` builtin command.

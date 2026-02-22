@@ -140,7 +140,7 @@ Podman primarily uses two files to store registry configuration:
 
 
 * The `/etc/containers/registries.conf` file (or the `/etc/containers/registries.conf.d` drop-in directory). Podman uses the `registries.conf` file to store registry configuration.
-* The `${XDG_RUNTIME_DIR}/containers/auth.json` file. Podman stores credential information in the `${XDG_RUNTIME_DIR}/containers/auth.json` file, where `${XDG_RUNTIME_DIR}` refers to a directory that is specific to the current user. The credentials are encoded in the base64 format.
+* The `$\{XDG_RUNTIME_DIR}/containers/auth.json` file. Podman stores credential information in the `$\{XDG_RUNTIME_DIR}/containers/auth.json` file, where `$\{XDG_RUNTIME_DIR}` refers to a directory that is specific to the current user. The credentials are encoded in the base64 format.
 
 
 == Running and Managing Containers

@@ -126,7 +126,7 @@ _Multipliers_ are another mechanism for use as a wildcard. Multipliers apply to 
 For example, the `c[aou]_t` regular expression might match `coat` or `coot`. A regular expression of `c._t` matches `cat`, `coat`, `culvert`, and even `ct` (matching zero characters between c and t). Any string that starts with c, is followed by zero or more characters, and ends with t must be a match.
 
 
-Another type of multiplier indicates a more precise number of characters in the pattern. An example of an explicit multiplier is the `'c.{2}t'` regular expression, which matches any word that begins with c, followed by exactly any two characters, and ends with t. The `'c.{2}t'` expression would match two words in the following example:
+Another type of multiplier indicates a more precise number of characters in the pattern. An example of an explicit multiplier is the `'c.\{2\}t'` regular expression, which matches any word that begins with c, followed by exactly any two characters, and ends with t. The `'c.\{2\}t'` expression would match two words in the following example:
 
 
 ----
@@ -173,11 +173,11 @@ Pattern matching is a shell technique to specify multiple file names on the comm
 | The preceding item is matched one or more times.
 
 | \{n\}
-| {n}
+| \{n\}
 | The preceding item is matched exactly n times.
 
 | \{n,\}
-| {n,}
+| \{n,\}
 | The preceding item is matched n or more times.
 
 |===
@@ -240,7 +240,7 @@ Pattern matching is a shell technique to specify multiple file names on the comm
 
 | [:punct:]
 | 
-| Punctuation characters; in the 'C' locale and ASCII character encoding: !  # $ % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ ' { | } ~.
+| Punctuation characters; in the 'C' locale and ASCII character encoding: !  # $ % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ ' { \| } ~.
 
 | [:space:]
 | 

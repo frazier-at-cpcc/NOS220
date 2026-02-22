@@ -34,7 +34,7 @@ Finally, create the `lv_02_serverb` LV with 512 MiB in the `vg_01_serverb` VG. C
 
 [IMPORTANT]
 ====
-Note especially the specification of the partition size in MiB ($2^{20}$ bytes). If you create the partition in MB ($10^6$ bytes), it does not satisfy the evaluation criteria, because 1 MiB = 1.048576 MB.
+Note especially the specification of the partition size in MiB (2^20^ bytes). If you create the partition in MB (10^6^ bytes), it does not satisfy the evaluation criteria, because 1 MiB = 1.048576 MB.
 
 Although the default unit when using the `parted` command is MB, you can verify the size of the partitions in MiB units by using the `unit MiB` option.
 ====

@@ -179,12 +179,7 @@ type=SYSCALL msg=audit(1749508506.271:159): arch=x86_64 syscall=newfstatat
 success=no exit=EACCES a0=ffffff9c a1=7fd554011a70 a2=7fd562de19f0 a3=100
 items=0 ppid=1982 pid=1984 auid=4294967295 uid=48 gid=48 euid=48 suid=48
 fsuid=48 egid=48 sgid=48 fsgid=48 tty=(none) ses=4294967295 comm=httpd
-----
-
-
-----
 exe=/usr/sbin/httpd subj=system_u:system_r:httpd_t:s0 key=(null)
-
 Hash: httpd,httpd_t,admin_home_t,file,getattr
 ----
 
@@ -197,7 +192,6 @@ Use the `ausearch` command to search for AVC events in the `/var/log/audit/audit
 
 ----
 root@host:~# ausearch -m AVC -ts recent
-----
 time->Mon Jun  9 22:35:06 2025
 type=PROCTITLE msg=audit(1749508506.271:159):
 proctitle=2F7573722F7362696E2F6874747064002D44464F524547524F554E44
