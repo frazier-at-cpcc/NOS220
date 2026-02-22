@@ -1,0 +1,19 @@
+site:
+  title: NOS 220 - Linux Administration I
+  url: https://frazier-at-cpcc.github.io/NOS220
+  start_page: nos220::index.adoc
+
+content:
+  sources:
+    - url: .
+      start_path: docs
+      branches: HEAD
+
+ui:
+  bundle:
+    url: ./ui-bundle/build/ui-bundle.zip
+    snapshot: true
+
+asciidoc:
+  attributes:
+    page-pagination: ''

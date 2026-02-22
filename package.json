@@ -1,0 +1,15 @@
+{
+  "name": "nos220-antora-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:ui": "cd ui-bundle && npx gulp bundle",
+    "build:site": "npx antora antora-playbook.yml",
+    "build": "npm run build:ui && npm run build:site",
+    "preview": "npx http-server build/site -c-1"
+  },
+  "devDependencies": {
+    "@antora/cli": "^3.1.0",
+    "@antora/site-generator": "^3.1.0"
+  }
+}
