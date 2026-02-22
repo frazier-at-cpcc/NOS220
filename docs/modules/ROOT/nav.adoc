@@ -1,1 +1,188 @@
 * xref:index.adoc[Home]
+
+.Front Matter
+* xref:front-matter/introduction.adoc[Introduction]
+* xref:front-matter/document-conventions.adoc[Document Conventions]
+* xref:front-matter/classroom-environment.adoc[Classroom Environment]
+* xref:front-matter/lab-exercises.adoc[Lab Exercises]
+
+.Week 1: Shell Scripting and Text Processing
+* xref:week-01/week-01-overview.adoc[Overview]
+* Chapter 1: Shell Scripting and the Command Line
+** xref:week-01/chapter-01/section-01-01.adoc[Changing the Shell Environment]
+** xref:week-01/chapter-01/section-01-02.adoc[Guided Exercise: Change the Shell Environment]
+** xref:week-01/chapter-01/section-01-03.adoc[Writing Simple Bash Scripts]
+** xref:week-01/chapter-01/section-01-04.adoc[Guided Exercise: Write Simple Bash Scripts]
+** xref:week-01/chapter-01/section-01-05.adoc[Running Loops and Conditional Commands]
+** xref:week-01/chapter-01/section-01-06.adoc[Guided Exercise: Run Loops and Conditional Commands]
+** xref:week-01/chapter-01/section-01-07.adoc[Lab: Shell Scripting and the Command Line]
+** xref:week-01/chapter-01/section-01-08.adoc[Summary]
+* Chapter 2: Using Regular Expressions
+** xref:week-01/chapter-02/section-02-01.adoc[Matching Text with Regular Expressions]
+** xref:week-01/chapter-02/section-02-02.adoc[Guided Exercise: Match Text with Regular Expressions]
+** xref:week-01/chapter-02/section-02-03.adoc[Quiz: Matching Text with Regular Expressions]
+** xref:week-01/chapter-02/section-02-04.adoc[Summary]
+* xref:week-01/week-01-assignments.adoc[Assignments]
+
+.Week 2: Task Scheduling
+* xref:week-02/week-02-overview.adoc[Overview]
+* Chapter 3: Scheduling User Tasks
+** xref:week-02/chapter-03/section-03-01.adoc[Scheduling a Future User Job]
+** xref:week-02/chapter-03/section-03-02.adoc[Guided Exercise: Schedule a Future User Job]
+** xref:week-02/chapter-03/section-03-03.adoc[Scheduling Recurring User Jobs]
+** xref:week-02/chapter-03/section-03-04.adoc[Guided Exercise: Schedule Recurring User Jobs]
+** xref:week-02/chapter-03/section-03-05.adoc[Quiz: Scheduling User Tasks]
+** xref:week-02/chapter-03/section-03-06.adoc[Summary]
+* Chapter 4: Scheduling System Tasks
+** xref:week-02/chapter-04/section-04-01.adoc[Managing Repeating Jobs by Using Systemd Timer Units]
+** xref:week-02/chapter-04/section-04-02.adoc[Guided Exercise: Manage Repeating Jobs by Using Systemd Timer Units]
+** xref:week-02/chapter-04/section-04-03.adoc[Managing Temporary Files]
+** xref:week-02/chapter-04/section-04-04.adoc[Guided Exercise: Manage Temporary Files]
+** xref:week-02/chapter-04/section-04-05.adoc[Scheduling Recurring System Tasks with Cron]
+** xref:week-02/chapter-04/section-04-06.adoc[Guided Exercise: Schedule a Recurring System Task with Cron]
+** xref:week-02/chapter-04/section-04-07.adoc[Quiz: Scheduling User Tasks]
+** xref:week-02/chapter-04/section-04-08.adoc[Summary]
+* xref:week-02/week-02-assignments.adoc[Assignments]
+
+.Week 3: System Logging and Time Synchronization
+* xref:week-03/week-03-overview.adoc[Overview]
+* Chapter 5: Analyzing and Storing Logs
+** xref:week-03/chapter-05/section-05-01.adoc[The System Log Architecture]
+** xref:week-03/chapter-05/section-05-02.adoc[Quiz: The System Log Architecture]
+** xref:week-03/chapter-05/section-05-03.adoc[Interpreting and Managing Syslog Events]
+** xref:week-03/chapter-05/section-05-04.adoc[Guided Exercise: Interpret and Manage Syslog Events]
+** xref:week-03/chapter-05/section-05-05.adoc[Finding and Interpreting System Journal Log Entries]
+** xref:week-03/chapter-05/section-05-06.adoc[Guided Exercise: Find and Interpret System Journal Log Entries]
+** xref:week-03/chapter-05/section-05-07.adoc[Configuring a Persistent System Journal]
+** xref:week-03/chapter-05/section-05-08.adoc[Guided Exercise: Configure a Persistent System Journal]
+** xref:week-03/chapter-05/section-05-09.adoc[Maintaining Synchronized Time]
+** xref:week-03/chapter-05/section-05-10.adoc[Guided Exercise: Maintain Synchronized Time]
+** xref:week-03/chapter-05/section-05-11.adoc[Lab: Analyze and Store Logs]
+** xref:week-03/chapter-05/section-05-12.adoc[Summary]
+* xref:week-03/week-03-assignments.adoc[Assignments]
+
+.Week 4: SELinux Security + Midterm Exam
+* xref:week-04/week-04-overview.adoc[Overview]
+* Chapter 6: Managing Security with SELinux
+** xref:week-04/chapter-06/section-06-01.adoc[Operating SELinux]
+** xref:week-04/chapter-06/section-06-02.adoc[Guided Exercise: Operate SELinux]
+** xref:week-04/chapter-06/section-06-03.adoc[Controlling SELinux File Contexts]
+** xref:week-04/chapter-06/section-06-04.adoc[Guided Exercise: Control SELinux File Contexts]
+** xref:week-04/chapter-06/section-06-05.adoc[Tuning the SELinux Policy by Adjusting Booleans]
+** xref:week-04/chapter-06/section-06-06.adoc[Guided Exercise: Tune the SELinux Policy by Adjusting Booleans]
+** xref:week-04/chapter-06/section-06-07.adoc[Investigating and Resolving SELinux Issues]
+** xref:week-04/chapter-06/section-06-08.adoc[Guided Exercise: Investigate and Resolve SELinux Issues]
+** xref:week-04/chapter-06/section-06-09.adoc[Lab: Manage Security with SELinux]
+** xref:week-04/chapter-06/section-06-10.adoc[Summary]
+* xref:week-04/midterm-exam.adoc[Midterm Exam]
+* xref:week-04/week-04-assignments.adoc[Assignments]
+
+.Week 5: Archiving, File Transfer, and Performance Tuning
+* xref:week-05/week-05-overview.adoc[Overview]
+* Chapter 7: Archiving Files
+** xref:week-05/chapter-07/section-07-01.adoc[Managing Compressed Tar Archives]
+** xref:week-05/chapter-07/section-07-02.adoc[Guided Exercise: Manage Compressed Tar Archives]
+** xref:week-05/chapter-07/section-07-03.adoc[Summary]
+* Chapter 8: Transferring Files
+** xref:week-05/chapter-08/section-08-01.adoc[Transferring Files Between Systems]
+** xref:week-05/chapter-08/section-08-02.adoc[Guided Exercise: Transfer Files Between Systems]
+** xref:week-05/chapter-08/section-08-03.adoc[Synchronizing Content Between Systems]
+** xref:week-05/chapter-08/section-08-04.adoc[Guided Exercise: Synchronize Content Between Systems]
+** xref:week-05/chapter-08/section-08-05.adoc[Lab: Transfer Files]
+** xref:week-05/chapter-08/section-08-06.adoc[Summary]
+* Chapter 9: Tuning System Performance
+** xref:week-05/chapter-09/section-09-01.adoc[Setting a Tuning Profile]
+** xref:week-05/chapter-09/section-09-02.adoc[Guided Exercise: Set a Tuning Profile]
+** xref:week-05/chapter-09/section-09-03.adoc[Influencing Process Scheduling]
+** xref:week-05/chapter-09/section-09-04.adoc[Guided Exercise: Influence Process Scheduling]
+** xref:week-05/chapter-09/section-09-05.adoc[Lab: Tune System Performance]
+** xref:week-05/chapter-09/section-09-06.adoc[Summary]
+* xref:week-05/week-05-assignments.adoc[Assignments]
+
+.Week 6: Storage Management and Logical Volumes
+* xref:week-06/week-06-overview.adoc[Overview]
+* Chapter 10: Managing Basic Storage
+** xref:week-06/chapter-10/section-10-01.adoc[Creating and Managing File Systems on Standard Partitions]
+** xref:week-06/chapter-10/section-10-02.adoc[Guided Exercise: Create and Manage File Systems on Standard Partitions]
+** xref:week-06/chapter-10/section-10-03.adoc[Managing Swap Space]
+** xref:week-06/chapter-10/section-10-04.adoc[Guided Exercise: Manage Swap Space]
+** xref:week-06/chapter-10/section-10-05.adoc[Lab: Manage Basic Storage]
+** xref:week-06/chapter-10/section-10-06.adoc[Summary]
+* Chapter 11: Managing Storage with Logical Volume Manager
+** xref:week-06/chapter-11/section-11-01.adoc[Creating Logical Volumes]
+** xref:week-06/chapter-11/section-11-02.adoc[Guided Exercise: Create Logical Volumes]
+** xref:week-06/chapter-11/section-11-03.adoc[Extending a Logical Volume]
+** xref:week-06/chapter-11/section-11-04.adoc[Guided Exercise: Extend a Logical Volume]
+** xref:week-06/chapter-11/section-11-05.adoc[Replacing Physical Volumes and Managing LVM]
+** xref:week-06/chapter-11/section-11-06.adoc[Quiz: Replacing Physical Volumes and Managing LVM]
+** xref:week-06/chapter-11/section-11-07.adoc[Lab: Manage Storage with Logical Volume Manager]
+** xref:week-06/chapter-11/section-11-08.adoc[Summary]
+* Chapter 12: Controlling and Troubleshooting the Boot Process
+** xref:week-06/chapter-12/section-12-01.adoc[Managing the Boot Loader and Kernel Command Line]
+** xref:week-06/chapter-12/section-12-02.adoc[Guided Exercise: Manage the Boot Loader and Kernel Command Line]
+** xref:week-06/chapter-12/section-12-03.adoc[Exploring the Boot Process and Selecting a Boot Target]
+** xref:week-06/chapter-12/section-12-04.adoc[Guided Exercise: Explore the Boot Process and Select a Boot Target]
+** xref:week-06/chapter-12/section-12-05.adoc[Repairing Damaged File Systems at Boot Time]
+** xref:week-06/chapter-12/section-12-06.adoc[Guided Exercise: Repair a Damaged File System at Boot Time]
+** xref:week-06/chapter-12/section-12-07.adoc[Lab: Control and Troubleshoot the Boot Process]
+** xref:week-06/chapter-12/section-12-08.adoc[Summary]
+* xref:week-06/week-06-assignments.adoc[Assignments]
+
+.Week 7: System Recovery, Network Security, NFS, and Installation
+* xref:week-07/week-07-overview.adoc[Overview]
+* Chapter 13: Recovering Superuser Access
+** xref:week-07/chapter-13/section-13-01.adoc[Regaining Superuser Access and Resetting the Root Password]
+** xref:week-07/chapter-13/section-13-02.adoc[Guided Exercise: Regain Superuser Access and Reset the Root Password]
+** xref:week-07/chapter-13/section-13-03.adoc[Summary]
+* Chapter 14: Managing Network Security
+** xref:week-07/chapter-14/section-14-01.adoc[Managing Server Firewalls]
+** xref:week-07/chapter-14/section-14-02.adoc[Guided Exercise: Manage a Server Firewall]
+** xref:week-07/chapter-14/section-14-03.adoc[SELinux Port Labeling]
+** xref:week-07/chapter-14/section-14-04.adoc[Guided Exercise: SELinux Port Labeling]
+** xref:week-07/chapter-14/section-14-05.adoc[Lab: Manage Network Security]
+** xref:week-07/chapter-14/section-14-06.adoc[Summary]
+* Chapter 15: Accessing Network-attached Storage
+** xref:week-07/chapter-15/section-15-01.adoc[Mounting NFS File Systems]
+** xref:week-07/chapter-15/section-15-02.adoc[Guided Exercise: Mount NFS File Systems]
+** xref:week-07/chapter-15/section-15-03.adoc[Automounting Storage Devices]
+** xref:week-07/chapter-15/section-15-04.adoc[Guided Exercise: Automount Storage Devices]
+** xref:week-07/chapter-15/section-15-05.adoc[Lab: Access Network-attached Storage]
+** xref:week-07/chapter-15/section-15-06.adoc[Summary]
+* Chapter 16: Installing Red Hat Enterprise Linux
+** xref:week-07/chapter-16/section-16-01.adoc[Installing Red Hat Enterprise Linux Interactively]
+** xref:week-07/chapter-16/section-16-02.adoc[Guided Exercise: Install Red Hat Enterprise Linux Interactively]
+** xref:week-07/chapter-16/section-16-03.adoc[Automating Red Hat Enterprise Linux Installation with Kickstart]
+** xref:week-07/chapter-16/section-16-04.adoc[Guided Exercise: Automate Red Hat Enterprise Linux Installation with Kickstart]
+** xref:week-07/chapter-16/section-16-05.adoc[Quiz: Installing Red Hat Enterprise Linux]
+** xref:week-07/chapter-16/section-16-06.adoc[Summary]
+* xref:week-07/week-07-assignments.adoc[Assignments]
+
+.Week 8: Containers, Image-based RHEL, and Course Review + Final Exam
+* xref:week-08/week-08-overview.adoc[Overview]
+* Chapter 17: Managing Containers with Podman
+** xref:week-08/chapter-17/section-17-01.adoc[Introduction to Containers]
+** xref:week-08/chapter-17/section-17-02.adoc[Quiz: Introduction to Containers]
+** xref:week-08/chapter-17/section-17-03.adoc[Running Containers with Podman]
+** xref:week-08/chapter-17/section-17-04.adoc[Guided Exercise: Run Containers with Podman]
+** xref:week-08/chapter-17/section-17-05.adoc[Creating and Managing Container Images]
+** xref:week-08/chapter-17/section-17-06.adoc[Guided Exercise: Create and Manage Container Images]
+** xref:week-08/chapter-17/section-17-07.adoc[Lab: Manage Containers with Podman]
+** xref:week-08/chapter-17/section-17-08.adoc[Summary]
+* Chapter 18: Working with Image-based Red Hat Enterprise Linux
+** xref:week-08/chapter-18/section-18-01.adoc[Image Mode for Red Hat Enterprise Linux]
+** xref:week-08/chapter-18/section-18-02.adoc[Quiz: Image Mode for Red Hat Enterprise Linux]
+** xref:week-08/chapter-18/section-18-03.adoc[Creating Installable Images for Image Mode]
+** xref:week-08/chapter-18/section-18-04.adoc[Guided Exercise: Create Installable Images for Image Mode]
+** xref:week-08/chapter-18/section-18-05.adoc[Installing Red Hat Enterprise Linux by Using Image Mode]
+** xref:week-08/chapter-18/section-18-06.adoc[Guided Exercise: Install Red Hat Enterprise Linux by Using Image Mode]
+** xref:week-08/chapter-18/section-18-07.adoc[Managing Image Mode-based Systems]
+** xref:week-08/chapter-18/section-18-08.adoc[Guided Exercise: Manage Image Mode-based Systems]
+** xref:week-08/chapter-18/section-18-09.adoc[Summary]
+* Chapter 19: Comprehensive Review
+** xref:week-08/chapter-19/section-19-01.adoc[Comprehensive Review]
+** xref:week-08/chapter-19/section-19-02.adoc[Lab: Fix Boot Issues and Maintain Servers]
+** xref:week-08/chapter-19/section-19-03.adoc[Lab: Configure and Manage File Systems and Storage]
+** xref:week-08/chapter-19/section-19-04.adoc[Lab: Configure and Manage Server Security]
+** xref:week-08/chapter-19/section-19-05.adoc[Lab: Run Containers]
+* xref:week-08/final-exam.adoc[Final Exam]
+* xref:week-08/week-08-assignments.adoc[Assignments]
