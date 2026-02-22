@@ -4,14 +4,14 @@
 Schedule commands to run at one specified future time.
 
 
-=== Outcomes
+== Outcomes
 
 * Schedule a job to run at a specified future time.
 * Inspect the commands that a scheduled job runs.
 * Delete the scheduled jobs.
 
 
-=== Prerequisites
+== Prerequisites
 
 As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
 
@@ -22,7 +22,7 @@ student@workstation:~$ lab start scheduling-at
 ----
 
 
-=== Instructions
+== Instructions
 
 . Log in to the servera machine as the student user.
 

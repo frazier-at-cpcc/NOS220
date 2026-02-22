@@ -30,7 +30,7 @@ graph LR
 Figure 1. Classroom environment
 
 
-=== Table 1. Classroom Machines
+== Table 1. Classroom Machines
 
 
 [cols="1,1,1", options="header"]

@@ -4,12 +4,12 @@
 Change the default boot target, and manually boot the system to a target other than the default.
 
 
-=== Outcomes
+== Outcomes
 
 * Update the system default target and use a temporary target from the boot loader.
 
 
-=== Prerequisites
+== Prerequisites
 
 As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
 
@@ -20,7 +20,7 @@ student@workstation:~$ lab start boot-selecting
 ----
 
 
-=== Instructions
+== Instructions
 
 . From a terminal in the workstation web console, confirm that the graphical target is the default boot target.
 

@@ -4,14 +4,14 @@
 Schedule and inspect recurring jobs by setting up Cron jobs as a regular user.
 
 
-=== Outcomes
+== Outcomes
 
 * Schedule recurring jobs to run as a nonprivileged user.
 * Inspect the commands that a scheduled recurring job runs.
 * Remove scheduled recurring jobs.
 
 
-=== Prerequisites
+== Prerequisites
 
 As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
 
@@ -22,7 +22,7 @@ student@workstation:~$ lab start scheduling-cron
 ----
 
 
-=== Instructions
+== Instructions
 
 . Log in to the servera machine as the student user.
 

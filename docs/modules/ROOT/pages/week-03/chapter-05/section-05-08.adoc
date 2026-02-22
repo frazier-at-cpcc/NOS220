@@ -4,12 +4,12 @@
 Configure a system journal to make the log events persist after a reboot.
 
 
-=== Outcomes
+== Outcomes
 
 * Configure a system journal to preserve the log events after a reboot.
 
 
-=== Prerequisites
+== Prerequisites
 
 As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
 
@@ -19,7 +19,7 @@ student@workstation:~$ lab start logs-preserve
 ----
 
 
-=== Instructions
+== Instructions
 
 . Log in to the servera machine as the student user and switch to the root user. Use student as the password.
 

@@ -4,12 +4,12 @@
 Troubleshoot SELinux issues by using SELinux log analysis tools and interpreting their output.
 
 
-=== Outcomes
+== Outcomes
 
 * Gain experience with SELinux troubleshooting tools.
 
 
-=== Prerequisites
+== Prerequisites
 
 As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
 
@@ -19,7 +19,7 @@ student@workstation:~$ lab start selinux-issues
 ----
 
 
-=== Instructions
+== Instructions
 
 . From a web browser on the workstation machine, open the `http://servera/index.html` web page.
 
