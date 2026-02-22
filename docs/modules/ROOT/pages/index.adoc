@@ -1,0 +1,43 @@
+= NOS 220: Linux Administration I
+:page-layout: home
+
+An 8-week practical guide to Linux system administration based on Red Hat Enterprise Linux 10 (RHEL 10).
+
+== Course Overview
+
+This course covers essential Linux system administration skills including shell scripting, task scheduling, system logging, SELinux security, storage management, network security, containers, and more.
+
+== Weekly Schedule
+
+[cols="1,3",options="header"]
+|===
+|Week |Topics
+
+|xref:week-01/week-01-overview.adoc[Week 1]
+|Shell Scripting and Text Processing
+
+|xref:week-02/week-02-overview.adoc[Week 2]
+|Task Scheduling
+
+|xref:week-03/week-03-overview.adoc[Week 3]
+|System Logging and Time Synchronization
+
+|xref:week-04/week-04-overview.adoc[Week 4]
+|SELinux Security + Midterm Exam
+
+|xref:week-05/week-05-overview.adoc[Week 5]
+|Archiving, File Transfer, and Performance Tuning
+
+|xref:week-06/week-06-overview.adoc[Week 6]
+|Storage Management and Logical Volumes
+
+|xref:week-07/week-07-overview.adoc[Week 7]
+|System Recovery, Network Security, NFS, and Installation
+
+|xref:week-08/week-08-overview.adoc[Week 8]
+|Containers, Image-based RHEL, and Course Review + Final Exam
+|===
+
+== Getting Started
+
+Start with the xref:front-matter/introduction.adoc[Introduction] to learn about this course, then review the xref:front-matter/classroom-environment.adoc[Classroom Environment] setup.
