@@ -1,0 +1,198 @@
+= 15.2. Guided Exercise: Mount NFS File Systems
+
+
+Find, mount, and unmount remote NFS exports.
+
+
+== Outcomes
+
+* Manually mount the NFS export directory.
+* Mount the NFS export directory persistently.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start nfsclient-nfs
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. On the servera machine, manually mount the `serverb:/shares/public` NFS server on the `/public` directory, and then unmount it.
+
+
+    _2.1._ Create the `/public` mount point on the servera machine.
+
+
+[source,bash]
+----
+    [root@servera ~]# mkdir /public
+----
+
+
+    _2.2._ Manually mount the `/shares/public` NFS export from the serverb machine on the `/public` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# mount -t nfs serverb:/shares/public /public
+----
+
+
+_2.3._ List the contents of the mounted NFS export.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -l /public
+total 4
+-rw-r--r--. 1 root root 14 Jul 11 22:12 hello
+----
+
+
+_2.4._ Display the mount command options for the mounted NFS export.
+
+
+[source,bash]
+----
+[root@servera ~]# mount | grep public
+serverb:/shares/public on /public type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+----
+
+
+_2.5._ Unmount the NFS export.
+
+
+[source,bash]
+----
+[root@servera ~]# umount /public
+----
+
+
+_3._ Persistently mount the `serverb:/shares/public` NFS export on the `/public` directory by using the `/etc/fstab` file.
+
+
+_3.1._ Append an entry to the `/etc/fstab` file for the `serverb:/shares/public` export to mount on the `/public` directory. Mount the NFS export to synchronously mount the export with read/write permission.
+
+
+[source,text]
+----
+serverb:/shares/public /public nfs rw,sync 0 0
+----
+
+
+_3.2._ Load the systemd daemon with the new configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_3.3._ Mount the NFS export.
+
+
+[source,bash]
+----
+[root@servera ~]# mount /public
+----
+
+
+_3.4._ List the contents of the exported directory.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -l /public
+total 4
+-rw-r--r--. 1 root root 14 Jul 11 22:12 hello
+----
+
+
+_3.5._ Reboot the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+----
+
+
+_4._ After the servera machine finishes rebooting, log in as the student user and test the persistently mounted NFS export.
+
+
+_4.1._ Log in to the servera machine as the student user.
+
+
+[source,bash]
+----
+[student@workstation ~]$ ssh student@servera
+[student@servera ~]$
+----
+
+
+_4.2._ Test the NFS export that is mounted on the `/public` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls -l /public
+total 4
+-rw-r--r--. 1 root root 14 Jul 11 22:12 hello
+----
+
+
+_4.3._ Display the content of the `/public/hello` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat /public/hello
+Hello, World!
+----
+
+
+_5._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[admin1@servera ~]$ exit
+logout
+Connection to servera closed.
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish nfsclient-nfs
+----
+

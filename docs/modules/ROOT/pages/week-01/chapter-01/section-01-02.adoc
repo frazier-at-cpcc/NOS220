@@ -1,0 +1,158 @@
+= 1.2. Guided Exercise: Change the Shell Environment
+
+
+Set shell variables for use with commands, and export environment variables to modify the behavior of the shell.
+
+
+== Outcomes
+
+* Edit a user profile.
+* Create a shell variable.
+* Create an environment variable.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scripts-env
+----
+
+
+== Instructions
+
+. Modify the PS1 shell variable on the servera machine to include the time by modifying the `~/.bashrc` configuration file to the `'[\u@\h \t \w]$ '` value.
+
+
+    _1.1._ Log in to the servera machine as the student user.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+    _1.2._ Edit the `~/.bashrc` configuration file to add the PS1 shell variable and its value. Set the value of the shell variable, including a trailing space, inside quotation marks.
+
+
+[source,bash]
+----
+    ...output omitted...
+    export PATH
+    PS1='[\u@\h \t \w]$ '
+    ...output omitted...
+----
+
+
+    _1.3._ Use the source command to load the modified `~/.bashrc` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ source ~/.bashrc
+[student@servera 14:45:05 ~]$
+----
+
+
+. Define a variable named `file` that contains the `examplefile` string, and then use the variable in the `ls` and `rm` commands.
+
+
+.. Define the `file` variable with a value of `examplefile`. The `examplefile` file exists in the student home directory.
+
+
+[source,bash]
+----
+    [student@servera 14:47:05 ~]$ file=examplefile
+----
+
+
+.. Retrieve the value of the `file` variable.
+
+
+[source,bash]
+----
+    [student@servera 14:48:35 ~]$ echo $file
+    examplefile
+----
+
+
+.. Use the `file` variable as the operand of the `ls -l` command to list files with `examplefile` as the name.
+
+
+[source,bash]
+----
+    [student@servera 14:59:07 ~]$ ls -l $file
+    -rw-r--r--. 1 student student 0 Jan 23 14:59 examplefile
+----
+
+
+.. Use the `rm` command with the `file` variable to delete the `examplefile` file.
+
+
+[source,bash]
+----
+    [student@servera 14:59:10 ~]$ rm $file
+----
+
+
+.. Verify that the `examplefile` file is not present.
+
+
+[source,bash]
+----
+    [student@servera 14:59:15 ~]$ ls -l $file
+    ls: cannot access 'examplefile': No such file or directory
+----
+
+
+. Use the `export` command to set the `vim` editor to the `EDITOR` variable and export it as an environment variable.
+
+
+.. Export the `EDITOR` variable.
+
+
+[source,bash]
+----
+    [student@servera 14:46:40 ~]$ export EDITOR=vim
+----
+
+
+.. Verify the value of the `EDITOR` variable.
+
+
+[source,bash]
+----
+[student@servera 14:46:55 ~]$ echo $EDITOR
+vim
+----
+
+
+_4._ Return to the workstation system as the student user.
+
+
+[source,bash]
+----
+[student@servera 14:47:11 ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scripts-env
+----
+

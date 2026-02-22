@@ -1,0 +1,229 @@
+= 4.2. Guided Exercise: Manage Repeating Jobs by Using Systemd Timer Units
+
+
+Schedule and inspect recurring system tasks that are scheduled as the systemd timer units.
+
+
+== Outcomes
+
+* Update the systemd timer unit that gathers system activity data.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start systasks-timers
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Install the sysstat package. List the systemd unit files for the sysstat package that were installed in the `/usr/lib/systemd/system` directory. Examine the `sysstat-collect.timer` timer unit file.
+
+
+    _2.1._ Install the sysstat package.
+
+
+[source,bash]
+----
+    [root@servera ~]# dnf install sysstat
+    ...output omitted...
+    Is this ok [y/N]: y
+    ...output omitted...
+    Complete!
+----
+
+
+    _2.2._ List the systemd unit files for the sysstat package that were installed in the `/usr/lib/systemd/system` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -1 /usr/lib/systemd/system/sysstat*
+/usr/lib/systemd/system/sysstat-collect.service
+/usr/lib/systemd/system/sysstat-collect.timer
+/usr/lib/systemd/system/sysstat-rotate.service
+/usr/lib/systemd/system/sysstat-rotate.timer
+/usr/lib/systemd/system/sysstat-summary.service
+/usr/lib/systemd/system/sysstat-summary.timer
+/usr/lib/systemd/system/sysstat.service
+----
+
+
+=== 2.3. Examine the `sysstat-collect.timer` timer unit file in the `/usr/lib/systemd/system` directory.
+
+
+The timer unit named `sysstat-collect.timer` triggers the matching service unit named `sysstat-collect.service` every 10 minutes.
+
+
+[source,ini]
+----
+# /usr/lib/systemd/system/sysstat-collect.timer
+# (C) 2014 Tomasz Torcz <tomek@pipebreaker.pl>
+#
+# sysstat-12.7.6 systemd unit file:
+#        Activates activity collector every 10 minutes
+
+[Unit]
+Description=Run system activity accounting tool every 10 minutes
+
+[Timer]
+OnCalendar=*:00/10
+
+[Install]
+WantedBy=sysstat.service
+----
+
+
+=== 2.4. Examine the matching `sysstat-collect.service` service unit file in the `/usr/lib/systemd/system` directory.
+
+
+The service unit file named `sysstat-collect.service` collects system activity data with the `/usr/lib64/sa/sa1` shell script.
+
+
+[source,ini]
+----
+# /usr/lib/systemd/system/sysstat-collect.service
+# (C) 2014 Tomasz Torcz <tomek@pipebreaker.pl>
+#
+# sysstat-12.7.6 systemd unit file:
+#        Collects system activity data
+#        Activated by sysstat-collect.timer unit
+
+[Unit]
+Description=system activity accounting tool
+Documentation=man:sa1(8)
+After=sysstat.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/lib64/sa/sa1 1 1
+----
+
+
+. Unit files in the `/etc/systemd/system` directory override the unit files that are installed in the `/usr/lib/systemd/system` directory.
+
+
+   Copy the `sysstat-collect.timer` timer unit configuration file in the `/usr/lib/systemd/system` directory to the `/etc/systemd/system` directory. Edit the timer unit configuration file in the `/etc/systemd/system` directory so that system activity data is collected every two minutes. Notify the systemd daemon of the changes.
+
+
+   _3.1._ Copy the `/usr/lib/systemd/system/sysstat-collect.timer` file to the `/etc/systemd/system/sysstat-collect.timer` file.
+
+
+[source,bash]
+----
+   [root@servera ~]# cp /usr/lib/systemd/system/sysstat-collect.timer \
+   /etc/systemd/system/sysstat-collect.timer
+----
+
+
+   _3.2._ Edit the `/etc/systemd/system/sysstat-collect.timer` timer unit configuration file so that system activity data is collected every two minutes. Use the `vim` command to edit the configuration file.
+
+
+   Replace any occurrence of the `10 minutes` string with `2 minutes` throughout the unit configuration file, including any occurrences in commented lines.
+
+
+[source,text]
+----
+...output omitted...
+# Activates activity collector every 2 minutes
+
+[Unit]
+Description=Run system activity accounting tool every 2 minutes
+
+[Timer]
+OnCalendar=*:00/2
+
+[Install]
+WantedBy=sysstat.service
+----
+
+
+_3.3._ Notify the systemd daemon of changes by reloading the daemon.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_3.4._ Enable and activate the `sysstat-collect.timer` unit.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl enable --now sysstat-collect.timer
+----
+
+
+_4._ The `sysstat-collect.service` service unit collects the system activity data in a binary file in the `/var/log/sa` directory. Verify that the binary file in that directory is modified within two minutes.
+
+
+_4.1._ Wait until the binary file is created in the `/var/log/sa` directory.
+
+
+The while command, `ls /var/log/sa | wc -l`, returns 0 when the file does not exist, or returns 1 when the file exists. The while command pauses for one second when the file does not exist. The while loop exits when the file exists.
+
+
+[source,bash]
+----
+[root@servera ~]# while [ $(ls /var/log/sa | wc -l) -eq 0 ]; \
+do sleep 1s; done
+----
+
+
+_4.2._ Verify that the binary file in the `/var/log/sa` directory is modified within two minutes.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -l /var/log/sa
+total 4
+-rw-r--r--. 1 root root 2540 Apr  5 04:08 sa05
+----
+
+
+_5._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish systasks-timers
+----
+

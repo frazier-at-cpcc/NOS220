@@ -1,0 +1,142 @@
+= 5.8. Guided Exercise: Configure a Persistent System Journal
+
+
+Configure a system journal to make the log events persist after a reboot.
+
+
+=== Outcomes
+
+* Configure a system journal to preserve the log events after a reboot.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start logs-preserve
+----
+
+
+=== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
+
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Confirm that the `/var/log/journal` directory does not exist.
+
+
+    Because the `/var/log/journal` directory does not exist, the `systemd-journald` service does not preserve the log events after a reboot.
+
+
+----
+    [root@servera ~]# ls /var/log/journal
+    ls: cannot access '/var/log/journal': No such file or directory
+----
+
+
+. Configure the `systemd-journald` service to preserve journals after a reboot.
+
+
+    _3.1._ Create the `/var/log/journal` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# mkdir /var/log/journal
+----
+
+
+_3.2._ Flush the current journal to storage.
+
+
+[source,bash]
+----
+[root@servera ~]# journalctl --flush
+----
+
+
+_4._ Verify that the systemd-journald service preserves its journals so that they persist after a reboot.
+
+
+_4.1._ Restart the servera machine.
+
+
+The SSH connection terminates as soon as you restart the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+Connection to servera closed by remote host.
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+_4.2._ Wait for the servera machine to reboot, and then log in to the servera machine as the student user.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@servera
+...output omitted...
+[student@servera ~]$
+----
+
+
+_4.3._ Verify that a subdirectory with a long hexadecimal name exists in the `/var/log/journal` directory. You can find the journal files in that directory. The subdirectory name on your system might be different.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls /var/log/journal
+[sudo] password for student: student
+63b272eae8d5443ca7aaa5593479b25f
+----
+
+
+_4.4._ Check the contents of the hexadecimal directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls /var/log/journal/63b272eae8d5443ca7aaa5593479b25f
+system.journal  user-1000.journal
+----
+
+
+_5._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-preserve
+----
+
+

@@ -1,0 +1,213 @@
+= 3.2. Guided Exercise: Schedule a Future User Job
+
+
+Schedule commands to run at one specified future time.
+
+
+=== Outcomes
+
+* Schedule a job to run at a specified future time.
+* Inspect the commands that a scheduled job runs.
+* Delete the scheduled jobs.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scheduling-at
+----
+
+
+=== Instructions
+
+. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+. Schedule a job to run in two minutes from now. Save the output of the `date` command to the `/home/student/myjob.txt` file.
+
+
+.. Pass the `date >> /home/student/myjob.txt` string as the input to the `at` command, so that the job runs in two minutes from now.
+
++
+[source,bash]
+----
+    [student@servera ~]$ echo "date >> /home/student/myjob.txt" | at now +2min
+    warning: commands will be executed using /bin/sh
+    job 1 at Wed May 28 18:05:00 2025
+----
+
+
+.. List the scheduled jobs.
+
+
+[source,bash]
+----
+[student@servera ~]$ atq
+1   Wed May 28 18:05:00 2025 a student
+----
+
+
+_2.3._ Monitor the deferred jobs queue in real time. After the `atd` daemon executes, it removes the job from the queue.
+
+
+The command updates the output of the `atq` command every two seconds, by default. After the `atd` daemon removes the deferred job from the queue, press `Ctrl` + `C` to exit the `watch` command and return to the shell prompt.
+
+
+[source,bash]
+----
+[student@servera ~]$ watch atq
+Every 2.0s: atq                             servera: Wed May 28 18:04:42 2025
+
+1   Wed May 28 18:05:00 2025 a student
+
+Ctrl + C
+----
+
+
+_2.4._ Verify that the contents of the `/home/student/myjob.txt` file match the output of the `date` command.
+
+
+The output matches the output of the `date` command, which confirms that the scheduled job executed successfully.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat myjob.txt
+Wed May 28 18:05:00 UTC 2025
+----
+
+
+_3._ Interactively schedule a job in the `g` queue that runs at `teatime` (16:00). The job prints the `It's teatime` message and appends the message to the `/home/student/tea.txt` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ at -q g teatime
+warning: commands will be executed using /bin/sh
+at Thu May 29 16:00:00 2025
+at> echo "It's teatime" >> /home/student/tea.txt
+at> Ctrl + D
+job 2 at Thu May 29 16:00:00 2025
+----
+
+
+_4._ Interactively schedule another job with the `b` queue that runs at 16:05. The job prints `The cookies are good` message and appends the message to the `/home/student/cookies.txt` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ at -q b 16:05
+warning: commands will be executed using /bin/sh
+at Thu May 29 16:05:00 2025
+at> echo "The cookies are good" >> /home/student/cookies.txt
+at> Ctrl + D
+job 3 at Thu May 29 16:05:00 2025
+----
+
+
+. Inspect the commands in the pending jobs.
+
+
+.. View the job numbers of the pending jobs.
+
+
+   Use the job numbers from the output on your system, rather than the job numbers in these examples.
+
+
+[source,bash]
+----
+   [student@servera ~]$ atq
+   2       Thu May 29 16:00:00 2025 g student
+   3       Thu May 29 16:05:00 2025 b student
+----
+
+
+.. View the commands in the pending job number 2. Replace the job number if it changed for you.
+
+
+   The job executes an `echo` command that appends the `It's teatime` message to the `/home/student/tea.txt` file.
+
+
+[source,bash]
+----
+   [student@servera ~]$ at -c 2
+   ...output omitted...
+   echo "It's teatime" >> /home/student/tea.txt
+
+   ...output omitted...
+----
+
+
+.. View the commands in the pending job number 3. Replace the job number if it changed for you.
+
+
+   The job executes an `echo` command that appends the message `The cookies are good` to the `/home/student/cookies.txt` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ at -c 3
+...output omitted...
+echo "The cookies are good" >> /home/student/cookies.txt
+
+...output omitted...
+----
+
+
+. Remove the job that runs at teatime (16:00) by using the `atrm` command.
+
+
+[source,bash]
+----
+[student@servera ~]$ atrm 2
+----
+
+
+. Verify that the scheduled job to run at teatime (16:00) no longer exists.
+
+
+.. View the list of pending jobs, and confirm that the scheduled job to run at teatime (16:00) no longer exists.
+
+
+[source,bash]
+----
+    [student@servera ~]$ atq
+    3       Thu May 29 16:05:00 2025 b student
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scheduling-at
+----
+

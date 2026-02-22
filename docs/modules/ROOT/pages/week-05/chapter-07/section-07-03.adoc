@@ -1,0 +1,12 @@
+= 7.3. Summary
+
+
+In this lesson, you learned about tools to archive and compress files and directories.
+
+
+The `tar` utility is a versatile command to create, list, and extract archive files. It can handle both single files and entire directories, and can preserve metadata and special attributes. The `tar` utility can also compress archives by using the `gzip`, `bzip2`, and `xz` compression algorithms.
+
+
+The `gzip`, `bzip2`, and `xz` compression tools can also be used as stand-alone commands. Each of these tools has its own compression algorithm, with varying levels of compression and speed that depend on the data that is compressed.
+
+

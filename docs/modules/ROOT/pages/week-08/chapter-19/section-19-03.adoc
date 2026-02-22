@@ -1,0 +1,315 @@
+= 19.3. Lab: Configure and Manage File Systems and Storage
+
+
+Manage users and groups, use Logical Volume Manager (LVM) to create logical volumes and swap space, persistently mount the Network File System (NFS) share, and schedule a task to clear temporary files on the system.
+
+
+== Outcomes
+
+* Create a logical volume.
+* Mount a network file system.
+* Create a swap partition that is automatically activated at boot.
+* Configure a directory to store temporary files.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start compreview-review2
+----
+
+
+== Specifications
+
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. You have been tasked with implementing the following infrastructure changes to improve storage management, access to network resources, and user access controls.
+
+
+* The company requires a dedicated, scalable, and efficient storage space on the `serverb` machine for new game assets. Configure storage to meet the following specifications.
+** Use the available `/dev/sdb` disk to create the partition for backing up the physical volume. Choose an appropriate size for the partition to meet the other requirements.
+** Create a 1 GiB `vol_home` logical volume in a new 2 GiB volume group named `extra_storage`. The volume group should use a partition created on the `/dev/sdb` disk as its physical volume.
+** The `vol_home` logical volume should be formatted with an XFS file system and mounted persistently on the `/user-homes` directory.
+* The `servera` machine exports the `/share` NFS export, which contains files that all development workstations require. Make the `/share` NFS export from the `servera` machine available on the `serverb` machine automatically at boot.
+** Use the `/local-share` directory as the mount point on the `serverb` machine.
+** Configure the `serverb` machine to persistently mount the `servera:/share` NFS export on the `/local-share` directory.
+* Due to increased memory demands from the game engineers, provide swap space to prevent the `serverb` machine from crashing during peak loads.
+** On the `serverb` machine, create a 512 MiB swap partition on the `/dev/sdc` disk.
+** Persistently activate the swap partition.
+* The production team needs access to game assets on the `serverb` machine. Use a shared group for permission management.
+** Create the `production` user group.
+** Create the `production1`, `production2`, `production3`, and `production4` users. All four users should be members of the `production` supplementary group and must use `redhat` as the password.
+* Continuous testing is generating many temporary build artifacts that must be cleaned up automatically to free up disk space. On the `serverb` machine, configure a new directory for temporary storage that meets the following specifications:
+
+
+_Chapter 19_ | Comprehensive Review
+
+
+* Configure the `/run/volatile` directory to store temporary files.
+* Files in the `/run/volatile` directory that are not accessed for more than 30 seconds are automatically deleted by the system.
+* Set `0700` as the octal permissions for the `/run/volatile` directory.
+* Use the `/etc/tmpfiles.d/volatile.conf` file to configure the time-based deletion of the files in the `/run/volatile` directory.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review2
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review2
+----
+
+
+== Solution
+
+
+Manage users and groups, use Logical Volume Manager (LVM) to create logical volumes and swap space, persistently mount the Network File System (NFS) share, and schedule a task to clear temporary files on the system.
+
+
+== Outcomes
+
+
+* Create a logical volume.
+* Mount a network file system.
+* Create a swap partition that is automatically activated at boot.
+* Configure a directory to store temporary files.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start compreview-review2
+----
+
+
+== Specifications
+
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. You have been tasked with implementing the
+
+
+following infrastructure changes to improve storage management, access to network resources, and user access controls.
+
+
+* The company requires a dedicated, scalable, and efficient storage space on the `serverb` machine for new game assets. Configure storage to meet the following specifications.
+** Use the available `/dev/sdb` disk to create the partition for backing up the physical volume. Choose an appropriate size for the partition to meet the other requirements.
+** Create a 1 GiB `vol_home` logical volume in a new 2 GiB volume group named `extra_storage`. The volume group should use a partition created on the `/dev/sdb` disk as its physical volume.
+** The `vol_home` logical volume should be formatted with an XFS file system and mounted persistently on the `/user-homes` directory.
+
+
+* The `servera` machine exports the `/share` NFS export, which contains files that all development workstations require. Make the `/share` NFS export from the `servera` machine available on the `serverb` machine automatically at boot.
+** Use the `/local-share` directory as the mount point on the `serverb` machine.
+** Configure the `serverb` machine to persistently mount the `servera:/share` NFS export on the `/local-share` directory.
+
+
+* Due to increased memory demands from the game engineers, provide swap space to prevent the `serverb` machine from crashing during peak loads.
+** On the `serverb` machine, create a 512 MiB swap partition on the `/dev/sdc` disk.
+** Persistently activate the swap partition.
+
+
+* The production team needs access to game assets on the `serverb` machine. Use a shared group for permission management.
+** Create the `production` user group.
+** Create the `production1`, `production2`, `production3`, and `production4` users. All four users should be members of the `production` supplementary group and must use `redhat` as the password.
+
+
+* Continuous testing is generating many temporary build artifacts that must be cleaned up automatically to free up disk space. On the `serverb` machine, configure a new directory for temporary storage that meets the following specifications:
+** Configure the `/run/volatile` directory to store temporary files.
+
+
+* Files in the `/run/volatile` directory that are not accessed for more than 30 seconds are automatically deleted by the system.
+* Set `0700` as the octal permissions for the `/run/volatile` directory.
+* Use the `/etc/tmpfiles.d/volatile.conf` file to configure the time-based deletion of the files in the `/run/volatile` directory.
+
+
+== Solution
+
+
+One possible solution to this exercise is provided. You might use a different method to achieve the specified outcome.
+
+
+To better prepare you for real-world challenges, the solution that is provided might not include commands, code blocks, or steps for all tasks.
+
+
+If the grading script fails, then the system displays a hint about what content to review.
+
+
+. Log in to the `serverb` machine as the `student` user by using the `ssh student@serverb` command, and use the `sudo -i` command to switch to the root user.
+
+
+. Use the following command to configure the `vol_home` logical volume, and format it with the XFS file-system type.
+
+
+[source,bash]
+----
+   [root@serverb ~]# parted /dev/sdb mklabel msdos && \
+   parted /dev/sdb mkpart primary 1MiB 2049MiB && \
+   parted /dev/sdb set 1 lvm on && \
+   pvcreate /dev/sdb1 && \
+   vgcreate extra_storage /dev/sdb1 && \
+   lvcreate -L 1GiB -n vol_home extra_storage && \
+   mkdir /user-homes && \
+   mkfs -t xfs /dev/extra_storage/vol_home
+   ...output omitted...
+----
+
+
+. Persistently mount the `/dev/extra_storage/vol_home` logical volume on the `/user-homes` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# echo "/dev/extra_storage/vol_home /user-homes xfs defaults 0 0" \
+>> /etc/fstab && \
+systemctl daemon-reload && \
+mount /user-homes
+...output omitted...
+----
+
+
+. Use the following command to mount the `/share` network file system on the `/local-share` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkdir /local-share && \
+echo "servera:/share /local-share nfs rw,sync 0 0" >> /etc/fstab && \
+systemctl daemon-reload && \
+mount /local-share
+----
+
+
+. Create, activate, and persistently mount the swap partition.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdc mklabel msdos && \
+parted /dev/sdc mkpart primary linux-swap 1MiB 513MiB && \
+mkswap /dev/sdc1
+[root@serverb ~]# lsblk -o UUID /dev/sdc1
+UUID
+cc18ccb6-bd29-48a5-8554-546bf3471b69
+[root@serverb ~]# echo "UUID=cc18...1b69 swap swap defaults 0 0" >> /etc/fstab
+[root@serverb ~]# swapon -a
+----
+
+
+. Use the following commands to create the production user group, to create and add the users that must have the production supplementary group, and to set the required user passwords.
+
+
+[source,bash]
+----
+[root@serverb ~]# groupadd production
+[root@serverb ~]# for i in 1 2 3 4; do useradd -G production production$i; done
+[root@serverb ~]# for i in 1 2 3 4; do echo redhat | passwd --stdin production$i; done
+----
+
+
+. Use the following command to configure the `/run/volatile` directory to store temporary files.
+
+
+[source,bash]
+----
+[root@serverb ~]# echo "d /run/volatile 0700 root root 30s" > \
+/etc/tmpfiles.d/volatile.conf
+[root@serverb ~]# systemd-tmpfiles --create /etc/tmpfiles.d/volatile.conf
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review2
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review2
+----
+

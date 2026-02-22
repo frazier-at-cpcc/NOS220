@@ -1,0 +1,26 @@
+= Week 4 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 6.2. Operate SELinux
+* [ ] 6.4. Control SELinux File Contexts
+* [ ] 6.6. Tune the SELinux Policy by Adjusting Booleans
+* [ ] 6.8. Investigate and Resolve SELinux Issues
+
+
+== Labs (Graded)
+
+
+* [ ] 6.9. Lab: Manage Security with SELinux
+
+
+== Midterm Exam
+
+
+* [ ] Part 1: Conceptual Review (8 questions)
+* [ ] Part 2: Practical Scenario (4 tasks)
+
+
+

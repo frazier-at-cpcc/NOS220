@@ -1,0 +1,293 @@
+= 18.6. Guided Exercise: Install Red Hat Enterprise Linux by Using Image Mode
+
+
+Install Red Hat Enterprise Linux on a new server by using image mode.
+
+
+== Outcomes
+
+* Adjust a Kickstart file to use image mode.
+* Install Red Hat Enterprise Linux 10 in image mode by using Kickstart.
+* Explore the differences between image mode and package mode.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[IMPORTANT]
+====
+You must complete the Guided Exercise Create Installable Images for Image Mode before starting this section. In the previous activity, you created a bootable container image and uploaded it to the local registry. In this activity, you use this container image to install RHEL 10 in image mode.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab start image-server
+----
+
+
+== Instructions
+
+. Modify the `~/RH304/labs/image-server/ks.cfg` Kickstart file to use image mode instead of the traditional package mode for installation.
+
+
+.. On the workstation machine, log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+.. Modify the `~/RH304/labs/image-server/ks.cfg` Kickstart file. Locate the packages section and delete it, because you are not using traditional package mode during this installation.
+
+
+----
+%packages
+@^minimal-environment
+vim-enhanced
+%end
+----
+
+
+_1.3._ To set up image mode, add the `ostreecontainer` command and reference the registry URL to access the container image that you built in a previous exercise.
+
+
+----
+ostreecontainer --url=registry.lab.example.com:5000/student/webserver-bootc
+----
+
+
+_1.4._ Your updated Kickstart file must match the following content:
+
+
+----
+# Use text display mode
+text
+
+# Storage configuration
+clearpart --all --initlabel --disklabel=gpt
+reqpart --add-boot
+part / --grow --fstype xfs
+
+# Network configuration
+network --bootproto=dhcp --device=link --activate
+firewall --disabled
+
+# User management
+user --name="student" --groups="wheel" --plaintext --password="student"
+rootpw --plaintext redhat
+
+ostreecontainer --url=registry.lab.example.com:5000/student/webserver-bootc
+
+%pre
+cat <<EOF > /etc/containers/registries.conf.d/registry-lab.conf
+[[registry]]
+location = "registry.lab.example.com"
+insecure = true
+blocked = false
+EOF
+skopeo login -u student -p redhat registry.lab.example.com:5000 --authfile=/run/ostree/auth.json
+%end
+
+# Disable the kernel crash dumping mechanism
+%addon com_redhat_kdump --disable
+%end
+----
+
+
+_1.5._ Without making further changes, observe the preinstallation script in the Kickstart file. This script is necessary because the local registry in the classroom environment uses a self-signed certificate and requires authentication. The script only applies changes to the Anaconda environment and does not affect the target machine.
+
+
+_1.6._ Save and close the Kickstart file.
+
+
+_2._ Publish the Kickstart file to the Apache HTTP server running on the `servera` machine. This Kickstart file must be present in the `/var/www/html` directory. Use `student` as the password.
+
+
+_2.1._ Use the Apache HTTP server that is running on the `servera` machine to publish the Kickstart file. Copy the completed Kickstart file to the `/var/www/html` directory. Use `student` as the
+
+
+password.
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo cp ~/RH304/labs/image-server/ks.cfg \
+/var/www/html/
+[sudo] password for student: student
+----
+
+
+_2.2._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+_3._ Access the serverc console and reboot the system to initiate PXE network booting and to install RHEL 10 in image mode by using the Kickstart file.
+
+
+_3.1._ Locate the serverc console icon in your classroom environment. Open the console.
+
+
+_3.2._ To reboot, send `Ctrl` + `Alt` + `Del` to your system by using the relevant keyboard, virtual, or menu entry.
+
+
+_3.3._ When the PXE boot-loader menu appears, select the _Install RHEL 10_ menu entry and press `Tab` to edit the menu item.
+
+
+_3.4._ Add the `inst.ks=http://servera.lab.example.com/ks.cfg` boot option at the end of the line.
+
+
+_3.5._ Press `Enter` to start the installer.
+
+
+_3.6._ The installation begins automatically without prompting for any other information. As the installation proceeds, you can switch between the tmux windows by pressing `Ctrl` + `B` followed by the number of the window to access.
+
+
+_3.7._ After the installation finishes, press `Enter` to reboot the serverc machine.
+
+
+_4._ Boot from local disk and log in to the serverc machine.
+
+
+_4.1._ The PXE boot-loader menu appears again because this machine is intentionally configured to always boot from the network. Select the _Boot from local disk_ menu entry to start the newly installed operating system.
+
+
+_4.2._ Log in to the serverc machine as the student user. Use `student` as the password.
+
+
+----
+serverc login: student
+Password: student
+[student@serverc ~]$
+----
+
+
+. Explore the new system that was deployed in image mode. Note important differences in configuration compared to traditional package mode.
+
+
+.. List the contents of the root file system.
+
+
+    Notice that the `/home`, `/root`, `/srv`, and `/mnt` directories are stored under the `/var` directory, which is considered mutable machine local state.
+
+
+----
+    [student@serverc ~]$ ls -l /
+    total 68
+    lrwxrwxrwx.   1 root root    7 Dec 31  1969 bin -> usr/bin
+    drwxr-xr-x.   5 root root  101 Jun 23 15:02 boot
+    drwxr-xr-x.   2 root root   27 Dec 31  1969 cachi2
+    drwxr-xr-x.  19 root root 3260 Jun 23  2025 dev
+    drwxr-xr-x.  91 root root 8192 Jun 23  2025 etc
+    lrwxrwxrwx.   1 root root    8 Dec 31  1969 home -> var/home
+    lrwxrwxrwx.   1 root root    7 Dec 31  1969 lib -> usr/lib
+    lrwxrwxrwx.   1 root root    9 Dec 31  1969 lib64 -> usr/lib64
+    lrwxrwxrwx.   1 root root    9 Dec 31  1969 media -> run/media
+    lrwxrwxrwx.   1 root root    7 Dec 31  1969 mnt -> var/mnt
+    drwxr-xr-x.   2 root root   27 Dec 31  1969 opt
+    lrwxrwxrwx.   1 root root   14 Dec 31  1969 ostree -> sysroot/ostree
+    dr-xr-xr-x. 197 root root    0 Jun 23 15:02 proc
+    lrwxrwxrwx.   1 root root   12 Dec 31  1969 root -> var/roothome
+    drwxr-xr-x.  41 root root 1120 Jun 23  2025 run
+    lrwxrwxrwx.   1 root root    8 Dec 31  1969 sbin -> usr/sbin
+    lrwxrwxrwx.   1 root root    7 Dec 31  1969 srv -> var/srv
+    dr-xr-xr-x.  13 root root    0 Jun 23  2025 sys
+    drwxr-xr-x.  12 root root  123 Jun 23 14:59 sysroot
+    drwxrwxrwt.  12 root root  240 Jun 23 15:03 tmp
+    drwxr-xr-x.  13 root root  224 Dec 31  1969 usr
+    drwxr-xr-x.  25 root root 4096 Jun 23  2025 var
+----
+
+
+.. Verify that the `/var` directory is mutable by creating the `testfile` file in the `/var/tmp` directory.
+
+
+----
+    [student@serverc ~]$ echo testing > /var/tmp/testfile
+----
+
+
+.. To confirm that the `/etc` directory is also mutable and persistent, update the `motd` file with the `This is image mode.` text. Use `student` as the password.
+
+
+[source,bash]
+----
+[student@serverc ~]$ sudo bash -c 'echo "This is image mode." > /etc/motd'
+...output omitted...
+[sudo] password for student: student
+----
+
+
+.. An important difference from package mode is that the root file system is immutable. Try to create a test file in the `/` directory to confirm that the file system is read-only.
+
+
+[source,bash]
+----
+[student@serverc ~]$ sudo touch /test.root
+touch: cannot touch '/test.root': Read-only file system
+----
+
+
+.. The `/usr` directory where programs are stored is also immutable. Try to create test file in the `/usr` directory to confirm that the file system is read-only.
+
+
+By default, you cannot install packages by using the `dnf` command. New software must be deployed by updating the container image that the system is associated with.
+
+
+[source,bash]
+----
+[student@serverc ~]$ sudo touch /usr/test.usr
+touch: cannot touch '/usr/test.usr': Read-only file system
+----
+
+
+.. Using the `bootc status` command, verify the container image that is currently in use.
+
+
+[source,bash]
+----
+[student@serverc ~]$ sudo bootc status
+● Booted image: registry.lab.example.com:5000/student/webserver-bootc
+  Digest: sha256:1270...15ed
+  Version: 10.0 (2025-06-23 18:49:52.323586597 UTC)
+----
+
+
+. Close the `serverc` console.
+
+
+. Use the `curl` command on the workstation machine to verify the website content that you added to the container image in the previous exercise.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverc.lab.example.com
+Hello image mode for RHEL!
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish image-server
+----
+

@@ -1,0 +1,111 @@
+= 17.2. Quiz: Introduction to Containers
+
+
+Choose the correct answers to the following questions:
+
+
+. _Which statement describes the difference between a container image and a container instance?_
+* [ ] _a._ An image is a running environment, and an instance is used to build new images.
+* [ ] _b._ An image is a static definition, and an instance is the live, executable form.
+* [ ] _c._ An image contains system logs, and an instance is a user session.
+* [ ] _d._ An image is used to create a single instance, but instances can be reused.
+
+
+. _Which organization governs the standards for containerization?_
+* [ ] _a._ Docker
+* [ ] _b._ Red Hat
+* [ ] _c._ Open Container Initiative
+* [ ] _d._ Linux Foundation
+
+
+. _Which Linux kernel feature helps to provide isolation and resource control in containers?_
+* [ ] _a._ Snapshots and virtualization layers
+* [ ] _b._ Namespaces and control groups (cgroups)
+* [ ] _c._ BIOS and UEFI support
+* [ ] _d._ SSH and system services
+
+
+. _What is the purpose of a container image registry?_
+* [ ] _a._ To virtualize system-level services
+* [ ] _b._ To store container logs and network data
+* [ ] _c._ To store and distribute container images
+* [ ] _d._ To manage root access to containers
+
+
+_5._ Which item provides machine-level functionality for running containerized applications?
+
+
+[ ] _a._ Container instance
+
+
+[ ] _b._ Container image
+
+
+[ ] _c._ Container engine
+
+
+[ ] _d._ Hypervisor
+
+
+_6._ What is an executable version of an application that includes references to networking, disks, and other runtime necessities?
+
+
+[ ] _a._ Container instance
+
+
+[ ] _b._ Container image
+
+
+[ ] _c._ Container engine
+
+
+[ ] _d._ Virtual machine
+
+
+== Solution
+
+
+. Which statement describes the difference between a container image and a container instance?
+** [x] _a._ An image is a running environment, and an instance is used to build new images.
+** [x] _b. An image is a static definition, and an instance is the live, executable form._
+** [x] _c._ An image contains system logs, and an instance is a user session.
+** [x] _d._ An image is used to create a single instance, but instances can be reused.
+
+
+. Which organization governs the standards for containerization?
+** [x] _a._ Docker
+** [x] _b._ Red Hat
+** [x] _c. Open Container Initiative_
+** [x] _d._ Linux Foundation
+
+
+. Which Linux kernel feature helps to provide isolation and resource control in containers?
+** [x] _a._ Snapshots and virtualization layers
+** [x] _b. Namespaces and control groups (cgroups)_
+** [x] _c._ BIOS and UEFI support
+** [x] _d._ SSH and system services
+
+
+. What is the purpose of a container image registry?
+** [x] _a._ To virtualize system-level services
+** [x] _b._ To store container logs and network data
+** [x] _c. To store and distribute container images_
+** [x] _d._ To manage root access to containers
+
+
+. Which item provides machine-level functionality for running containerized applications?
+** [x] _a._ Container instance
+** [x] _b._ Container image
+** [x] _c. Container engine_
+** [x] _d._ Hypervisor
+
+
+_6._ What is an executable version of an application that includes references to networking, disks, and other runtime necessities?
+
+
+[x] _a. Container instance_
+[ ] _b._ Container image
+[ ] _c._ Container engine
+[ ] _d._ Virtual machine
+
+

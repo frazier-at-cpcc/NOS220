@@ -1,0 +1,19 @@
+= Week 3 Overview
+
+
+
+_Chapters covered:_ Chapter 5. Analyzing and Storing Logs
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Describe the system log architecture in Red Hat Enterprise Linux
+* Interpret and manage syslog events with rsyslog
+* Find and interpret system journal log entries with journalctl
+* Configure persistent storage for the system journal
+* Maintain accurate system time with chronyd and NTP
+

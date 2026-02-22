@@ -1,0 +1,18 @@
+= Week 4 Overview
+
+
+
+_Chapters covered:_ Chapter 6. Managing Security with SELinux
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Describe SELinux modes and understand enforcement policies
+* Control SELinux file contexts for files and directories
+* Tune the SELinux policy by adjusting Booleans
+* Investigate and resolve SELinux access denials
+

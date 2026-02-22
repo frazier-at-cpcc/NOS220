@@ -1,0 +1,21 @@
+= 11.8. Summary
+
+
+In this lesson, you learned about the Logical Volume Manager and how it uses physical volumes, volume groups, and logical volumes to provide flexible storage space. Each component has specific commands for its management.
+
+
+The `pvcreate` command creates the PVs; the `vgcreate` command creates the VGs; and the `lvcreate` command creates the LVs.
+
+
+The `vgextend` command adds a PV to an existing VG, and the `lvextend` command increases the size of a LV.
+
+
+The `resize2fs` and `xfs_growfs` commands resize the file system on a LV after its size is modified.
+
+
+The `pvmove` command moves data from one PV to another, which frees up space on the original PV and enables it to be removed or repurposed.
+
+
+The `lvremove` command deletes the LVs; the `vgremove` command deletes the VGs; and the `pvremove` command deletes the PVs.
+
+

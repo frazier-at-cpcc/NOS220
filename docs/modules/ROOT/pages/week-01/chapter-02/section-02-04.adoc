@@ -1,0 +1,14 @@
+= 2.4. Summary
+
+
+In this lesson, you learned to use regular expressions in various programming languages and tools to search, replace, and validate text. Regular expressions are powerful for tasks such as data validation, parsing, and text manipulation.
+
+
+The `grep` command is a valuable tool for searching text by using regex patterns, for data analysis. You can use this tool to find lines in files or command outputs that match specific patterns.
+
+
+You can also use regex in text pagers and editors, such as `less` and `vim`, to search and manipulate text interactively.
+
+
+
+

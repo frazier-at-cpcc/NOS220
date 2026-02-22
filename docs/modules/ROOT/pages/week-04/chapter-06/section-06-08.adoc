@@ -1,0 +1,205 @@
+= 6.8. Guided Exercise: Investigate and Resolve SELinux Issues
+
+
+Troubleshoot SELinux issues by using SELinux log analysis tools and interpreting their output.
+
+
+=== Outcomes
+
+* Gain experience with SELinux troubleshooting tools.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start selinux-issues
+----
+
+
+=== Instructions
+
+. From a web browser on the workstation machine, open the `http://servera/index.html` web page.
+
+
+   An error message states that you do not have permission to access the file.
+
+
+. Log in to the servera machine as the student user and switch to the root user. Use `student` as the password.
+
+
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Use the `less` command to view the contents of the `/var/log/messages` file. You use the `/` character and search for the `sealert` text. Press the `n` key until you reach the last occurrence, because previous exercises might also have generated SELinux messages. Copy the suggested `sealert` command so that you can use it in the next step. Use the `q` key to quit the `less` command.
+
+
+[source,bash]
+----
+[root@servera ~]# less /var/log/messages
+...output omitted...
+Jun  6 18:11:23 servera setroubleshoot[14796]: SELinux is preventing
+/usr/sbin/httpd from getattr access on the file /custom/index.html. For
+complete SELinux messages run: sealert -l 5a96d815-a187-4024-be5d-
+36daf8e0d774
+...output omitted...
+----
+
+
+. Run the suggested `sealert` command. Note the source context, the target objects, the policy, and the enforcing mode. Find the correct SELinux context label for the file that the `httpd` service tries to serve.
+
+
+.. Run the `sealert` command. The output explains that the `/custom/index.html` file has an incorrect context label.
+
+
+----
+[root@servera ~]# sealert -l 5a96d815-a187-4024-be5d-36daf8e0d774
+SELinux is preventing /usr/sbin/httpd from getattr access on the file
+/custom/index.html.
+
+*****  Plugin catchall_labels (83.8 confidence) suggests  *******************
+
+If you want to allow httpd to have getattr access on the index.html file
+Then you need to change the label on /custom/index.html
+Do
+# semanage fcontext -a -t FILE_TYPE '/custom/index.html'
+where FILE_TYPE is one of the following: ... abrt_dump_oops_exec_t, abrt_etc_t,
+abrt_exec_t, abrt_handle_event_exec_t, abrt_helper_exec_t,
+abrt_retrace_coredump_exec_t, abrt_retrace_spool_t, abrt_retrace_worker_exec_t,
+abrt_tmp_t, abrt_upload_watch_tmp_t, abrt_var_cache_t, abrt_var_log_t,
+abrt_var_run_t, accountsd_exec_t, acct_data_t, acct_exec_t, admin_crontab_tmp_t,
+admin_passwd_exec_t, afs_logfile_t, aide_exec_t, aide_log_t, alsa_exec_t, ...
+Then execute:
+restorecon -v '/custom/index.html'
+
+Additional Information:
+Source Context                system_u:system_r:httpd_t:s0
+Target Context                unconfined_u:object_r:default_t:s0
+Target Objects                /custom/index.html [ file ]
+Source                        httpd
+Source Path                   /usr/sbin/httpd
+Port                          <Unknown>
+Host                          servera
+Source RPM Packages           httpd-core-2.4.63-1.el10.x86_64
+Target RPM Packages
+SELinux Policy RPM            selinux-policy-targeted-40.13.26-1.el10.noarch
+Local Policy RPM              selinux-policy-targeted-40.13.26-1.el10.noarch
+Selinux Enabled               True
+Policy Type                   targeted
+Enforcing Mode                Enforcing
+Host Name                     servera
+Platform                      Linux servera 6.12.0-55.12.1.el10_0.x86_64 #1 SMP
+                              PREEMPT_DYNAMIC Tue May 13 02:51:44 EDT 2025
+                              x86_64
+Alert Count                   6
+First Seen                    2025-06-06 13:49:29 UTC
+Last Seen                     2025-06-06 18:11:19 UTC
+Local ID                      5a96d815-a187-4024-be5d-36daf8e0d774
+
+Raw Audit Messages
+type=AVC msg=audit(1749233479.381:1477): avc:  denied  { getattr } for  pid=2114
+comm="httpd" path="/custom/index.html" dev="sda3" ino=17265301
+scontext=system_u:system_r:httpd_t:s0
+tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
+----
+
+
+----
+...output omitted...
+----
+
+
+_4.2._ Verify the SELinux context for the `/var/www/html` directory, from where the `httpd` service serves the content by default. The `httpd_sys_content_t` SELinux context is appropriate for the `/custom/index.html` file.
+
+
+----
+[root@servera ~]# ls -ldZ /var/www/html
+drwxr-xr-x. 2 root root system_u:object_r:httpd_sys_content_t:s0 6 Jan 27 00:00
+/var/www/html
+----
+
+
+_5._ The Raw Audit Messages section of the `sealert` command contains information from the `/var/log/audit/audit.log` file. Use the `ausearch` command to search that file. The `-m` option searches based on the message type. The `-ts` option sets the starting date and time for the search. The following entry identifies the relevant process and file that cause the alert. The process is the `httpd` Apache web server, the file is `/custom/index.html`, and the context is `system_r:httpd_t`.
+
+
+----
+[root@servera ~]# ausearch -m AVC -ts today
+...output omitted...
+----
+time->Fri Jun  6 18:11:19 2025
+type=PROCTITLE msg=audit(1749233479.381:1477):
+proctitle=2F7573722F7362696E2F6874747064002D44464F524547524F554E44
+type=SYSCALL msg=audit(1749233479.381:1477): arch=c000003e syscall=262
+success=no exit=-13 a0=ffffff9c a1=7f4aec013a98 a2=7f4afa3e09f0 a3=100
+items=0 ppid=2104 pid=2114 auid=4294967295 uid=48 gid=48 euid=48 suid=48
+fsuid=48 egid=48 sgid=48 fsgid=48 tty=(none) ses=4294967295 comm="httpd"
+exe="/usr/sbin/httpd" subj=system_u:system_r:httpd_t:s0 key=(null)
+type=AVC msg=audit(1749233479.381:1477): avc:  denied  { getattr } for
+pid=2114 comm="httpd" path="/custom/index.html" dev="sda3" ino=17265301
+scontext=system_u:system_r:httpd_t:s0
+tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
+----
+
+
+_6._ Resolve the issue by applying the `httpd_sys_content_t` context.
+
+
+_6.1._ Reconfigure the SELinux policy to allow the `httpd` service to access the contents in the `/custom/` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# semanage fcontext -a -t httpd_sys_content_t '/custom(/.*)?'
+----
+
+
+_6.2._ Use `restorecon` to apply the right SELinux file contexts for the `/custom` directory, by following the modified policy.
+
+
+[source,bash]
+----
+[root@servera ~]# restorecon -Rv /custom
+Relabeled /custom from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
+Relabeled /custom/index.html from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
+----
+
+
+_7._ On the workstation machine, use a web browser to view the `http://servera/index.html` URL.
+
+
+You must see the `This is SERVERA.` message.
+
+
+_8._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish selinux-issues
+----
+

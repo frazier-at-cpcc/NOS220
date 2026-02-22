@@ -1,0 +1,500 @@
+= 18.8. Guided Exercise: Manage Image Mode-based Systems
+
+
+Manage, inspect, modify, and update a server that uses image mode for Red Hat Enterprise Linux.
+
+
+== Outcomes
+
+* Update an image-mode based server to a new image to add new tools and features.
+* Revert the server to a previous image to undo the changes.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[IMPORTANT]
+====
+You must complete the Guided Exercise Install Red Hat Enterprise Linux by Using Image Mode before starting this section. In the previous activity, you installed RHEL in image mode on the `serverc` machine. In this activity, you manage this system by making configuration changes in image mode.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab start image-manage
+----
+
+
+== Instructions
+
+. In a previous exercise, you deployed a web server on the `serverc` machine. Verify that this web server is running, and add the `Local content edited on serverc.` content to the end of the `index.html` file.
+
+
+.. On the workstation machine, use the `curl` command to confirm that the web server on the `serverc` machine from the previous activity is running.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl http://serverc.lab.example.com/index.html
+    Hello image mode for RHEL!
+----
+
+
+.. Log in to the `serverc` machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh serverc
+student@serverc's password: student
+[student@serverc ~]$ sudo -i
+[sudo] password for student: student
+[root@serverc ~]#
+----
+
+
+At this point, if you receive an error message about the `bootc-fetch-apply-updates.service` failing, you can safely ignore it. The error is due to the registry's authentication requirement, which is addressed in a later step.
+
+
+_1.3._ Modify the `index.html` file on the `serverc` machine. Add the `Local content edited on serverc.` line to the end of the `/var/www/html/index.html` file.
+
+
+[source,bash]
+----
+[root@serverc ~]# echo "Local content edited on serverc." \
+>> /var/www/html/index.html
+----
+
+
+_2._ Open a new terminal window on the `workstation` machine, and verify the updated content of the web server running on the `serverc` machine.
+
+
+The contents of the `/var` directory can be changed directly on the server that is running in image mode, because this directory is considered to be local machine state.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverc.lab.example.com/index.html
+Hello image mode for RHEL!
+Local content edited on serverc.
+----
+
+
+_3._ On the `serverc` machine, try to install the `mod_ssl` package that enables the HTTPS web server, and the `vim_enhanced` package to provide the `vim` editor.
+
+
+_3.1._ On the `serverc` machine, try to install the `mod_ssl` and `vim_enhanced` packages by using the DNF package manager. The `dnf` command recognizes that it is running on a bootc system, and stops the operation by default.
+
+
+[source,bash]
+----
+[root@serverc ~]# dnf install mod_ssl vim-enhanced
+...output omitted...
+Dependencies resolved.
+================================================================================
+ Package       Architecture        Version              Repository                       Size
+================================================================================
+Installing:
+ mod_ssl       x86_64              1:2.4.63-1.el10      rhel-10.0-...-appstream-rpms     113 k
+Installing dependencies:
+ sscg          x86_64              3.0.5-9.el10         rhel-10.0-...-appstream-rpms     49 k
+
+Transaction Summary
+================================================================================
+Install      2 Packages
+
+Total download size: 162 k
+Installed size: 366 k
+This bootc system is configured to be read-only. Pass --transient to perform
+this transaction in a transient overlay which will reset when the system
+reboots.
+Operation aborted.
+----
+
+
+_3.2._ Check the available space on the server to confirm the root cause for the issue. Make note of the `/` file system.
+
+
+The `/` file system is a read-only overlay, so you must take a different approach.
+
+
+[source,bash]
+----
+[root@serverc ~]# df -h
+Filesystem       Size    Used Avail Use% Mounted on
+/dev/sda3        9.0G     1.6G     7.5G       17% /sysroot
+composefs        7.9M     7.9M     0 100%         /
+devtmpfs         4.0M        0     4.0M        0% /dev
+tmpfs            983M        0     983M        0% /dev/shm
+tmpfs            394M     496K     393M        1% /run
+tmpfs            1.0M        0     1.0M        0% /run/credentials/systemd-journald.service
+tmpfs            983M        0     983M        0% /tmp
+/dev/sda2        960M     153M     808M       16% /boot
+tmpfs            1.0M        0     1.0M        0% /run/credentials/getty@tty1.service
+tmpfs            197M     4.0K     197M        1% /run/user/1000
+----
+
+
+_4._ On the workstation machine, build an updated container image that includes the `mod_ssl` and `vim-enhanced` packages. Also add the `Hello from a modified image-mode based installation!` text to the `/var/www/html/index.html` file in the container image. Push the new version of the container image to the registry with the `registry.lab.example.com:5000/student/webserver-bootc` image tag.
+
+
+_4.1._ On the workstation machine, edit the `~/RH304/labs/image-manage/Containerfile` file and add the following lines to the end of the file.
+
+
+_4.2._ Install the `mod_ssl` and `vim-enhanced` packages.
+
+
+These commands could have been added to the existing RUN instruction to reduce the number of image layers and to improve efficiency in terms of image size. However, this Containerfile uses an additional RUN command for clarity.
+
+
+[source,bash]
+----
+# install additional packages
+RUN dnf -y install mod_ssl vim-enhanced && \
+    dnf clean all
+----
+
+
+_4.3._ Add the `Hello from a modified image-mode based installation!` text to the `/var/www/html/index.html` file.
+
+
+[source,bash]
+----
+# Create an index.html file with different content
+RUN <<EOF
+    echo "Hello from a modified image-mode based installation!" \
+    > /var/www/html/index.html
+EOF
+----
+
+
+_4.4._ Your updated file must match the following content:
+
+
+[source,dockerfile]
+----
+# parent image
+FROM registry.lab.example.com:5000/rhel10/rhel-bootc
+
+# add local etc directory to container
+ADD etc /etc
+
+# install and enable httpd
+RUN dnf install -y httpd && systemctl enable httpd
+
+# copy local index.html file to /var/www/html/
+COPY index.html /var/www/html/
+
+# install additional packages
+RUN dnf -y install mod_ssl vim-enhanced && \
+    dnf clean all
+
+# Create an index.html file with different content
+RUN <<EOF
+    echo "Hello from a modified image-mode based installation!" \
+    > /var/www/html/index.html
+EOF
+----
+
+
+_4.5._ Save and close the Containerfile.
+
+
+_4.6._ Build a new version of the bootable container image by using the updated Containerfile. Use the `registry.lab.example.com:5000/student/webserver-bootc` image tag.
+
+
+The alphanumeric identifiers might differ on your system.
+
+
+[source,bash]
+----
+student@workstation:~$ podman build --squash -t \
+registry.lab.example.com:5000/student/webserver-bootc RH304/labs/image-manage/
+STEP 1/6: FROM registry.lab.example.com:5000/rhel10/rhel-bootc
+Trying to pull registry.lab.example.com:5000/rhel10/rhel-bootc:latest...
+Getting image source signatures
+Copying blob 4d3d79f44f05 done
+...output omitted...
+STEP 2/6: ADD etc /etc
+STEP 3/6: RUN dnf install -y httpd && systemctl enable httpd
+...output omitted...
+STEP 4/6: COPY index.html /var/www/html/
+STEP 5/6: RUN dnf -y install mod_ssl vim-enhanced && dnf clean all
+...output omitted...
+STEP 6/6: RUN <<EOF (echo "Hello from a modified image-mode based installation!"
+\...)
+COMMIT registry.lab.example.com:5000/student/webserver-bootc
+Getting image source signatures
+Copying blob 31f9a8e96430 skipped: already exists
+...output omitted...
+Writing manifest to image destination
+--> c3e98f94beba
+Successfully tagged registry.lab.example.com:5000/student/webserver-bootc:latest
+c3e9...7b16
+----
+
+
+_5._ On the workstation machine, push the created image to the `registry.lab.example.com:5000` registry.
+
+
+_5.1._ Log in to the registry with the student username and use redhat as the password.
+
+
+[NOTE]
+====
+If you are already logged in to the registry, then you do not need to authenticate again. You can proceed with the next steps.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ podman login registry.lab.example.com:5000
+Username: student
+Password: redhat
+Login Succeeded!
+----
+
+
+_5.2._ Push the `registry.lab.example.com:5000/student/webserver-bootc` local image to the registry.
+
+
+The alphanumeric identifiers might differ on your system.
+
+
+Most of the image layers are skipped during the push. Only the modified layers are uploaded.
+
+
+[source,bash]
+----
+student@workstation:~$ podman push \
+registry.lab.example.com:5000/student/webserver-bootc
+...output omitted...
+Writing manifest to image destination
+----
+
+
+. On the serverc machine, deploy the new container image and reboot the system to apply the upgrade.
+
+
+.. Use the `podman login` command to copy the registry credentials to the `/etc/ostree` directory. Use the student username and `redhat` as the password. This operation ensures that the `bootc` command does not prompt for authentication details in the future.
+
+
+[source,bash]
+----
+    [root@serverc ~]# podman login registry.lab.example.com:5000 \
+    --authfile=/etc/ostree/auth.json
+    Username: student
+    Password: redhat
+    Login Succeeded!
+----
+
+
+.. Use the `bootc status` command to check the current status of the staged, booted, and rollback properties.
+
+
+    There is no image staged for update, and the booted image is the previous version. The rollback image is also not set.
+
+
+[source,bash]
+----
+    [root@serverc ~]# bootc status
+    ● Booted image: registry.lab.example.com:5000/student/webserver-bootc
+          Digest: sha256:1270...15ed
+          Version: 10.0 (2025-06-23 18:49:52.323586597 UTC)
+----
+
+
+.. Use the `bootc upgrade` command to stage the new image for update.
+
+
+[source,bash]
+----
+[root@serverc ~]# bootc upgrade
+layers already present: 66; layers needed: 1 (33.0 MB)
+Fetched layers: 31.43 MiB in 4 seconds (7.00 MiB/s)
+ Deploying: done (6 seconds)
+Queued for next boot: registry.lab.example.com:5000/student/webserver-bootc
+ Version: 10.0
+ Digest: sha256:52e3...051a
+Total new layers: 67      Size: 782.0 MB
+Removed layers:     1     Size: 22.7 MB
+Added layers:       1     Size: 33.0 MB
+----
+
+
+_6.4._ Use the `bootc status` command to check the new status of the staged, booted, and rollback properties.
+
+
+The `registry.lab.example.com:5000/student/webserver-bootc` container image with the new SHA256 digest is staged for update, but it will not take effect until the next reboot. The booted image is still the previous version, and the rollback image is not set yet.
+
+
+[source,bash]
+----
+[root@serverc ~]# bootc status
+ Staged image: registry.lab.example.com:5000/student/webserver-bootc
+  Digest: sha256:52e3...051a
+  Version: 10.0 (2025-06-23 19:14:17.135093334 UTC)
+
+ ● Booted image: registry.lab.example.com:5000/student/webserver-bootc
+  Digest: sha256:1270...15ed
+  Version: 10.0 (2025-06-23 18:49:52.323586597 UTC)
+----
+
+
+_6.5._ Reboot the `serverc` machine to apply the changes.
+
+
+[source,bash]
+----
+[root@serverc ~]$ reboot
+...output omitted...
+Connection to serverc closed.
+student@workstation:~$
+----
+
+
+_7._ Log in to `serverc` machine again and verify that the image version has changed.
+
+
+_7.1._ Log in to the `serverc` machine as the `student` user and switch to the `root` user. Use `student` as the password.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh serverc
+student@serverc's password: student
+...output omitted...
+[student@serverc ~]$ sudo -i
+[sudo] password for student: student
+[root@serverc ~]#
+----
+
+
+_7.2._ Use the `bootc status` command to check the new state of the booted system. The output indicates that no image is staged, the booted image changed to the new SHA256 digest, and the rollback image is the previous SHA256 digest.
+
+
+[source,text]
+----
+[root@serverc ~]# bootc status
+● Booted image: registry.lab.example.com:5000/student/webserver-bootc
+    Digest: sha256:52e3...051a
+    Version: 10.0 (2025-06-23 19:14:17.135093334 UTC)
+
+  Rollback image: registry.lab.example.com:5000/student/webserver-bootc
+    Digest: sha256:1270...15ed
+    Version: 10.0 (2025-06-23 18:49:52.323586597 UTC)
+----
+
+
+_8._ On the workstation machine, verify that the web server supports HTTPS.
+
+
+_8.1._ Use the `curl --insecure` command to test the website. Ignore any errors about the self-signed SSL certificate.
+
+
+Despite the image upgrade, the contents of the `/var` directory remain unchanged. As expected, the `Hello from a modified image-mode based installation!` content does not display.
+
+
+[source,bash]
+----
+student@workstation:~$ curl --insecure https://serverc.lab.example.com
+Hello image mode for RHEL!
+Local content edited on serverc.
+----
+
+
+_9._ On the `serverc` machine, verify that the `mod_ssl` and `vim-enhanced` packages are installed
+
+
+[source,text]
+----
+[root@serverc ~]# rpm -q mod_ssl vim-enhanced
+mod_ssl-2.4.62-4.el10.x86_64
+vim-enhanced-9.1.083-2.el10.x86_64
+----
+
+
+_10._ On the `serverc` machine, perform a rollback to revert the image mode-based server to the previous version.
+
+
+_10.1._ Use the `bootc rollback` command to stage a rollback to the previous image.
+
+
+----
+[root@serverc ~]# bootc rollback
+Next boot: rollback deployment
+----
+
+
+_10.2._ Reboot the serverc machine to apply the rollback.
+
+
+----
+[root@serverc ~]# reboot
+...output omitted...
+Connection to serverc closed.
+student@workstation:~$
+----
+
+
+_11._ On the workstation machine, verify that the rollback was successful.
+
+
+_11.1._ Use the `curl` command to confirm that the `mod_ssl` package is no longer present in the server.
+
+
+----
+student@workstation:~$ curl --insecure https://serverc.lab.example.com
+curl: (7) Failed to connect to serverc.lab.example.com port 443 after 2 ms:
+Could not connect to server
+----
+
+
+_12._ On the serverc machine, verify that the `mod_ssl` and `vim-enhanced` packages are not present.
+
+
+_12.1._ Log in to the serverc machine as the student user. Use `student` as the password.
+
+
+----
+student@workstation:~$ ssh serverc
+student@serverc's password: student
+...output omitted...
+[student@serverc ~]$
+----
+
+
+_12.2._ Verify that the `mod_ssl` and `vim-enhanced` packages are not installed.
+
+
+----
+[student@serverc ~]$ rpm -q mod_ssl vim-enhanced
+package mod_ssl is not installed
+package vim-enhanced is not installed
+----
+
+
+_13._ Close all other terminal sessions and return to the workstation machine as the student user.
+
+
+----
+[student@serverc ~]$ exit
+logout
+Connection to serverc closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish image-manage
+----
+

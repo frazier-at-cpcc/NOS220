@@ -1,0 +1,25 @@
+= Week 3 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 5.4. Interpret and Manage Syslog Events
+* [ ] 5.6. Find and Interpret System Journal Log Entries
+* [ ] 5.8. Configure a Persistent System Journal
+* [ ] 5.10. Maintain Synchronized Time
+
+
+== Labs (Graded)
+
+
+* [ ] 5.11. Lab: Analyze and Store Logs
+
+
+== Quizzes
+
+
+* [ ] 5.2. Quiz: The System Log Architecture
+
+
+

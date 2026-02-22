@@ -1,0 +1,174 @@
+= 1.4. Guided Exercise: Write Simple Bash Scripts
+
+
+Create and execute a simple Bash shell script to run like a regular program and redirect the output to a file.
+
+
+== Outcomes
+
+* Write and execute a simple Bash script.
+* Redirect the output of a simple Bash script to a file.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scripts-write
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$
+----
+
+
+. Create and execute the `firstscript.sh` Bash script.
+.. Use a text editor to create the `firstscript.sh` file in your home directory.
+
++
+[source,bash]
+----
+   #!/usr/bin/bash
+   echo "This is my first bash script" > ~/output.txt
+   echo "" >> ~/output.txt
+   echo "################################################" >> ~/output.txt
+----
+
+
+.. Make the `firstscript.sh` file executable by using the `chmod` command.
+
++
+[source,bash]
+----
+   [student@servera ~]$ chmod +x firstscript.sh
+----
+
+
+.. Execute the `firstscript.sh` script.
+
+
+[source,bash]
+----
+[student@servera ~]$ ./firstscript.sh
+----
+
+
+_2.4._ Review the output file that the script generates.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat output.txt
+This is my first bash script
+
+################################################
+----
+
+
+_3._ Add more commands to the `firstscript.sh` script, execute it, and review the output.
+
+
+_3.1._ Use a text editor to modify the `firstscript.sh` file to match the following script:
+
+
+[source,bash]
+----
+#!/usr/bin/bash
+#
+echo "This is my first bash script" > ~/output.txt
+echo "" >> ~/output.txt
+echo "################################################" >> ~/output.txt
+echo "LIST BLOCK DEVICES" >> ~/output.txt
+echo "" >> ~/output.txt
+lsblk >> ~/output.txt
+echo "" >> ~/output.txt
+echo "################################################" >> ~/output.txt
+echo "FILESYSTEM FREE SPACE STATUS" >> ~/output.txt
+echo "" >> ~/output.txt
+df -h >> ~/output.txt
+echo "################################################" >> ~/output.txt
+----
+
+
+_3.2._ Execute the `firstscript.sh` script.
+
+
+[source,bash]
+----
+[student@servera ~]$ ./firstscript.sh
+----
+
+
+_3.3._ Review the output file that the script generated.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat output.txt
+This is my first bash script
+
+################################################
+LIST BLOCK DEVICES
+
+NAME      MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda          8:0   0    10G  0 disk 
+├─sda1       8:1   0     1M  0 part 
+├─sda2       8:2   0   200M  0 part /boot/efi
+└─sda3       8:3   0   9.8G  0 part /
+sdb          8:16  0     5G  0 disk 
+sdc          8:32  0     5G  0 disk 
+sdd          8:48  0     5G  0 disk 
+sr0         11:0   1   514K  0 rom  
+
+################################################
+FILESYSTEM FREE SPACE STATUS
+
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/sda3             9.8G  3.1G  6.7G  32% /
+devtmpfs              4.0M     0  4.0M   0% /dev
+tmpfs                 981M     0  981M   0% /dev/shm
+tmpfs                 393M   14M  379M   4% /run
+tmpfs                 1.0M     0  1.0M   0% /run/credentials/systemd...
+/dev/sda2             200M  8.4M  192M   5% /boot/efi
+tmpfs                 1.0M     0  1.0M   0% /run/credentials/getty@...
+tmpfs                 1.0M     0  1.0M   0% /run/credentials/serial...
+tmpfs                 197M  4.0K  197M   1% /run/user/1000
+################################################
+----
+
+
+. Return to the workstation machine when finished.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scripts-write
+----
+

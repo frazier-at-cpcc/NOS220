@@ -1,0 +1,191 @@
+= 6.6. Guided Exercise: Tune the SELinux Policy by Adjusting Booleans
+
+
+Change the behavior of the SELinux system policy by activating and deactivating SELinux Booleans.
+
+
+== Outcomes
+
+* Configure the Apache web service to publish web content from the user's home directory.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start selinux-booleans
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and then switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Edit the `/etc/httpd/conf.d/userdir.conf` configuration file to enable the Apache feature so that users can publish web content from their home directory. Comment out the line in the `IfModule` section that sets the `UserDir` variable to the `disabled` value, and uncomment the line that sets the `UserDir` variable to the `public_html` value.
+
+
+----
+...output omitted...
+<IfModule mod_userdir.c>
+...output omitted...
+  # UserDir disabled
+
+...output omitted...
+  UserDir public_html
+
+...output omitted...
+</IfModule>
+----
+
+
+_3._ Start and enable the Apache web service.
+
+
+----
+[root@servera ~]# systemctl enable --now httpd
+Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' →
+'/usr/lib/systemd/system/httpd.service'.
+----
+
+
+_4._ Return as the student user on the servera machine.
+
+
+Create the `~/public_html/index.html` file with the `This is student content on SERVERA.` content.
+
+
+_4.1._ Return as the student user on the servera machine.
+
+
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$
+----
+
+
+_4.2._ Create the `~/public_html` directory.
+
+
+----
+[student@servera ~]$ mkdir ~/public_html
+----
+
+
+_4.3._ Create the `~/public_html/index.html` file with the following content:
+
+
+----
+[student@servera ~]$ echo 'This is student content on SERVERA.' > \
+~/public_html/index.html
+----
+
+
+_4.4._ For the Apache web service to serve the contents of the `/home/student/public_html` directory, it must be allowed to share files and subdirectories in the `/home/student` directory. When you created the `/home/student/public_html` directory, it was
+
+
+automatically configured to allow anyone with home directory permission to access its contents.
+
+
+Change the `/home/student` directory permissions to allow the Apache web service to access the `public_html` subdirectory.
+
+
+[source,bash]
+----
+[student@servera ~]$ chmod 711 /home/student
+----
+
+
+_4.5._ Verify the `/home/student` directory permissions.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls -ld /home/student
+drwx--x--x. 16 student student 4096 Nov  3 09:28 /home/student
+----
+
+
+_5._ On the workstation machine, open the Firefox web browser and enter the `http://servera/~student/index.html` address.
+
+
+An error message states that you do not have permission to access the file.
+
+
+_6._ Log in as the root user on the servera machine. Use `student` as the password.
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo -i
+[sudo] password for student: student
+[root@servera ~]#
+----
+
+
+_7._ Use the `getsebool` command to determine whether any Booleans restrict access to home directories for the `httpd` service.
+
+
+[source,bash]
+----
+[root@servera ~]# getsebool -a | grep home
+...output omitted...
+httpd_enable_homedirs --> off
+...output omitted...
+----
+
+
+_8._ Use the `setsebool` command to enable persistent access to the home directory for the `httpd` service.
+
+
+[source,bash]
+----
+[root@servera ~]# setsebool -P httpd_enable_homedirs on
+----
+
+
+_9._ On the workstation machine, open the Firefox web browser and enter the `http://servera/~student/index.html` address.
+
+
+Verify that you can now see the `This is student content on SERVERA.` message. You might need to close and reopen your web browser to see the message.
+
+
+_10._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+=== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish selinux-booleans
+----
+

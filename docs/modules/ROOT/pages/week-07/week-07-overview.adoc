@@ -1,0 +1,20 @@
+= Week 7 Overview
+
+
+
+_Chapters covered:_ Chapter 13. Recovering Superuser Access, Chapter 14. Managing Network Security, Chapter 15. Accessing Network-attached Storage, Chapter 16. Installing Red Hat Enterprise Linux
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Regain superuser access and reset the root password
+* Configure and manage server firewalls with firewalld
+* Control network service access with SELinux port labeling
+* Mount and access NFS network file systems
+* Configure automounting for network storage devices
+* Install RHEL interactively and via Kickstart automation
+

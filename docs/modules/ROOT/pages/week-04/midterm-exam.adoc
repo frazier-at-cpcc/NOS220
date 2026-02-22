@@ -1,0 +1,61 @@
+= Midterm Exam
+
+
+The midterm exam covers all material from Weeks 1 through 4 (Chapters 1-6). The exam tests both conceptual understanding and practical skills.
+
+
+== Part 1: Conceptual Review
+
+
+Answer the following questions based on the material covered in Weeks 1-4.
+
+
+. Explain the difference between a shell variable and an environment variable. How do you convert a shell variable into an environment variable?
+
+
+. Describe the difference between basic and extended regular expressions. Give an example of a command that uses each type.
+
+
+. Compare and contrast the `at` command and `cron` for scheduling tasks. When would you use each one?
+
+
+. Explain the difference between systemd timer units and traditional cron jobs. What advantages do systemd timers provide?
+
+
+. Describe the relationship between `rsyslog` and `systemd-journald` in the RHEL logging architecture. How do they work together?
+
+
+. What are the three SELinux modes? Explain the purpose of each and how to switch between them.
+
+
+. Explain SELinux file contexts. What happens when a file has an incorrect SELinux context, and how do you fix it?
+
+
+. Describe the purpose of SELinux Booleans and provide an example of when you might need to adjust one.
+
+
+== Part 2: Practical Scenario
+
+
+Complete the following tasks on your lab environment. Your instructor will evaluate your work using the grading criteria provided.
+
+
+_Scenario:_ You are a system administrator responsible for a newly deployed RHEL server. Complete the following tasks:
+
+
+. _Shell Scripting:_ Write a Bash script named `/home/student/backup.sh` that:
+* Accepts a directory path as a command-line argument
+* Validates that the directory exists
+* Creates a compressed tar archive of the directory in `/tmp/` with a filename that includes the current date
+* Prints a success or failure message
+
+
+. _Task Scheduling:_ Schedule the backup script to run every weekday at 2:00 AM using cron for the `student` user.
+
+
+. _Log Analysis:_ Use `journalctl` to find all log entries with priority `err` or higher from the last 24 hours. Redirect the output to `/home/student/error-log.txt`.
+
+
+. _SELinux:_ A web server running on non-standard port 8585 is being blocked by SELinux. Identify the issue and configure SELinux to allow the service to bind to that port. Ensure the change persists across reboots.
+
+

@@ -1,0 +1,435 @@
+= 19.4. Lab: Configure and Manage Server Security
+
+
+Configure secure access to remote servers, adjust firewall settings, and troubleshoot SELinux.
+
+
+== Outcomes
+
+* Configure SSH key-based authentication.
+* Configure firewall settings.
+* Adjust the SELinux mode and SELinux Booleans.
+* Troubleshoot SELinux issues.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start compreview-review3
+----
+
+
+== Specifications
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. You are responsible for implementing critical
+
+
+security and configuration changes to ensure secure remote access, proper file system mounting, and web-based reporting.
+
+
+* The company requires secure, passwordless access from the serverb machine to the servera machine for automated data transfers. The student user on the serverb machine must be able to log in to the servera machine via SSH without entering a password.
+** On the serverb machine, generate an SSH key pair for the student user. Do not protect the private key with a passphrase.
+** Send the public key of the newly generated SSH key pair to the student user on the servera machine.
+** Verify that the student user can log in to the servera machine from the serverb machine without entering a password.
+
+
+* You are investigating potential permission issues with the `/user-homes/production5` directory on the servera machine. You have decided to relax SELinux for debugging.
+** Verify the `/user-homes/production5` directory permissions.
+** Configure SELinux to run in permissive mode by default.
+** Reboot the servera machine and confirm that the SELinux mode is permissive.
+
+
+* The servera machine exports the production5 user's home directory as the `servera:/user-homes/production5` NFS export. Configure the autofs service to mount the network share on the `/localhome/production5` directory on the serverb machine.
+** Install the required package to set up the autofs service.
+** Configure the autofs service to mount the `servera:/user-homes/production5` NFS export on the `/localhome/production5` directory on the serverb machine.
+
+
+* On the serverb machine, adjust the appropriate SELinux Boolean so that the production5 user can use the NFS-mounted home directory after authenticating with an SSH key. Use redhat as the password of the production5 user.
+** On the servera machine, as the production5 user, generate a new SSH key pair for authentication. Use redhat as the password for the production5 user.
+** Transfer the public key of the SSH key pair to the production5 user on the serverb machine. Use redhat as the password for the production5 user.
+** Use SSH public key-based authentication instead of password-based authentication to log in to the serverb machine as the production5 user. Verify that the command fails.
+
+
+_Chapter 19_ | Comprehensive Review
+
+
+* — Adjust the `use_nfs_home_dirs` SELinux Boolean on the serverb machine to allow NFS to use home directories. Use redhat as the password.
+* — Verify and confirm that you are now able to use SSH public key-based authentication instead of password-based authentication to log in to the serverb machine as the production5 user.
+* For security reasons, you need to block all connection requests from the servera machine to the serverb machine.
+** — On the serverb machine, adjust the firewall settings to block all connection requests that originate from the servera machine. Use the servera IPv4 address (`172.25.250.10`) to configure the firewall rule.
+* A junior administrator configured the Apache HTTP Server on the serverb machine to listen on the 30080/TCP port for connections. However, the service fails to start. You have been asked to investigate and fix this issue. You are also asked to adjust the firewall settings appropriately so that the 30080/TCP port is open for incoming connections.
+** — Attempt to restart the web service. Inspect appropriate log files to determine the reason for service failure, including possible SELinux policy violations. When identified, fix the issue and ensure that the service starts.
+** — Add the 30080/TCP port to the default public zone to allow incoming connections.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review3
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous
+
+
+exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review3
+----
+
+
+
+[The following text appears vertically along the left margin of the page:]
+
+
+== Solution
+
+
+Configure secure access to remote servers, adjust firewall settings, and troubleshoot SELinux.
+
+
+== Outcomes
+
+
+* Configure SSH key-based authentication.
+* Configure firewall settings.
+* Adjust the SELinux mode and SELinux Booleans.
+* Troubleshoot SELinux issues.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start compreview-review3
+----
+
+
+== Specifications
+
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. You are responsible for implementing critical security and configuration changes to ensure secure remote access, proper file system mounting, and web-based reporting.
+
+
+
+<div style="transform: rotate(-90deg); position: absolute; left: -300px; top: 400px; font-size: 10px;">
+</div>
+
+
+* The company requires secure, passwordless access from the `serverb` machine to the `servera` machine for automated data transfers. The student user on the `serverb` machine must be able to log in to the `servera` machine via SSH without entering a password.
+** On the `serverb` machine, generate an SSH key pair for the student user. Do not protect the private key with a passphrase.
+** Send the public key of the newly generated SSH key pair to the student user on the `servera` machine.
+** Verify that the student user can log in to the `servera` machine from the `serverb` machine without entering a password.
+
+
+* You are investigating potential permission issues with the `/user-homes/production5` directory on the `servera` machine. You have decided to relax SELinux for debugging.
+** Verify the `/user-homes/production5` directory permissions.
+** Configure SELinux to run in permissive mode by default.
+** Reboot the `servera` machine and confirm that the SELinux mode is permissive.
+
+
+* The `servera` machine exports the `production5` user's home directory as the `servera:/user-homes/production5` NFS export. Configure the autofs service to mount the network share on the `/localhome/production5` directory on the `serverb` machine.
+** Install the required package to set up the autofs service.
+** Configure the autofs service to mount the `servera:/user-homes/production5` NFS export on the `/localhome/production5` directory on the `serverb` machine.
+
+
+* On the `serverb` machine, adjust the appropriate SELinux Boolean so that the `production5` user can use the NFS-mounted home directory after authenticating with an SSH key. Use `redhat` as the password of the `production5` user.
+** On the `servera` machine, as the `production5` user, generate a new SSH key pair for authentication. Use `redhat` as the password for the `production5` user.
+** Transfer the public key of the SSH key pair to the `production5` user on the `serverb` machine. Use `redhat` as the password for the `production5` user.
+** Use SSH public key-based authentication instead of password-based authentication to log in to the `serverb` machine as the `production5` user. Verify that the command fails.
+** Adjust the `use_nfs_home_dirs` SELinux Boolean on the `serverb` machine to allow NFS to use home directories. Use `redhat` as the password.
+
+
+* Verify and confirm that you are now able to use SSH public key-based authentication instead of password-based authentication to log in to the `serverb` machine as the `production5` user.
+
+
+* For security reasons, you need to block all connection requests from the `servera` machine to the `serverb` machine.
+** On the `serverb` machine, adjust the firewall settings to block all connection requests that originate from the `servera` machine. Use the `servera` IPv4 address (`172.25.250.10`) to configure the firewall rule.
+
+
+* A junior administrator configured the Apache HTTP Server on the `serverb` machine to listen on the 30080/TCP port for connections. However, the service fails to start. You have been asked to investigate and fix this issue. You are also asked to adjust the firewall settings appropriately so that the 30080/TCP port is open for incoming connections.
+** Attempt to restart the web service. Inspect appropriate log files to determine the reason for service failure, including possible SELinux policy violations. When identified, fix the issue and ensure that the service starts.
+** Add the 30080/TCP port to the default `public` zone to allow incoming connections.
+
+
+== Solution
+
+
+One possible solution to this exercise is provided. You might use a different method to achieve the specified outcome.
+
+
+To better prepare you for real-world challenges, the solution that is provided might not include commands, code blocks, or steps for all tasks.
+
+
+If the grading script fails, then the system displays a hint about what content to review.
+
+
+. Log in to the `serverb` machine as the `student` user.
+
+
+. Generate an SSH key pair. Do not protect the private key with a passphrase.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ssh-keygen
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/student/.ssh/id_ed25519):
+Created directory '/home/student/.ssh'.
+Enter passphrase for "/home/student/.ssh/id_ed25519" (empty for no
+passphrase):
+Enter same passphrase again:
+...output omitted...
+----
+
+
+. Send the public key of the newly generated SSH key pair to the student user on the servera machine.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ssh-copy-id -i ~/.ssh/id_ed25519.pub student@servera
+...output omitted...
+----
+
+
+. Use the newly created SSH key to log in to the servera machine as the student user.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ssh student@servera
+...output omitted...
+Last login: Mon Jul 21 19:39:08 2025 from 172.25.250.11
+[student@servera ~]$
+----
+
+
+. On the servera machine, set the `SELINUX` parameter to the `permissive` value in the `/etc/selinux/config` file. Then reboot the system by using the `sudo systemctl reboot` command.
+
+
+[source,text]
+----
+...output omitted...
+SELINUX=permissive
+...output omitted...
+----
+
+
+. As the root user on the serverb machine, install the `autofs` package, create the `autofs` map files, and restart the `autofs` service.
+
+
+[source,bash]
+----
+[root@serverb ~]# dnf install -y autofs && \
+echo "/- /etc/auto.production5" > /etc/auto.master.d/production5.autofs
+...output omitted...
+Complete!
+[root@serverb ~]# getent passwd production5
+production5:x:5001:5001::/localhome/production5:/bin/bash
+[root@serverb ~]# echo \
+"/localhome/production5 -rw servera.lab.example.com:/user-homes/production5" \
+> /etc/auto.production5 && \
+systemctl restart autofs
+----
+
+
+. Open a new terminal window and log in to the servera machine as the student user. Switch to the production5 user, generate a SSH key pair without a passphrase, and send the SSH key pair to the production5 user on the serverb machine.
+
+
+[source,bash]
+----
+    [student@servera ~]$ su - production5
+    Password: redhat
+    [production5@servera ~]$ ssh-keygen
+    ...output omitted...
+    The key's randomart image is:
+    +--[ED25519 256]--+
+    |      ..E=+=..   |
+    |      +.@=o+ X   |
+    |     o..Oo=o * o |
+    |    o.=o+oo o .  |
+    |    . .o*S. o o  |
+    |     ....   o    |
+    |     ..    . .   |
+    |     o.     .    |
+    |     ...         |
+    +----[SHA256]-----+
+    [production5@servera ~]$ ssh-copy-id production5@serverb
+    ...output omitted...
+    Number of key(s) added: 1
+
+    Now try logging into the machine, with: "ssh 'production5@serverb'"
+    and check to make sure that only the key(s) you wanted were added.
+----
+
+
+    Exit and close the terminal that is connected to the servera machine as the production5 user. Keep open the terminal that is connected to the serverb machine as the root user.
+
+
+. As the root user on the serverb machine, set the `use_nfs_home_dirs` SELinux Boolean to true.
+
+
+[source,bash]
+----
+   [root@serverb ~]# setsebool -P use_nfs_home_dirs true
+----
+
+
+. On the serverb machine, adjust and reload the firewall settings to block all connection requests that originate from the servera machine.
+
+
+[source,bash]
+----
+   [root@serverb ~]# firewall-cmd --add-source=172.25.250.10/32 \
+   --zone=block --permanent && \
+   firewall-cmd --reload
+   success
+   success
+----
+
+
+. On the serverb machine, use the `systemctl restart` and `systemctl status` commands on the `httpd.service` unit to investigate the problem with the Apache HTTP server. Then use the `sealert -a /var/log/audit/audit.log` command to determine whether a SELinux policy is preventing the httpd service from binding to the 30080/TCP port.
+
+
+----
+[root@serverb ~]# systemctl restart httpd.service
+Job for httpd.service failed because the control process exited with error
+code.
+See "systemctl status httpd.service" and "journalctl -xeu httpd.service" for
+details.
+[root@serverb ~]# systemctl status httpd.service
+× httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; disabled; preset:
+disabled)
+     Active: failed (Result: exit-code) since Mon 2025-07-21 19:49:23 UTC;
+25s ago
+...output omitted...
+Jul 21 19:49:23 serverb systemd[1]: Starting httpd.service - The Apache HTTP
+Server...
+Jul 21 19:49:23 serverb (httpd)[3077]: httpd.service: Referenced but unset
+environment variable evaluates >
+Jul 21 19:49:23 serverb httpd[3077]: (13)Permission denied: AH00072:
+make_sock: could not bind to address >
+Jul 21 19:49:23 serverb httpd[3077]: (13)Permission denied: AH00072:
+make_sock: could not bind to address >
+Jul 21 19:49:23 serverb httpd[3077]: no listening sockets available, shutting
+down
+Jul 21 19:49:23 serverb httpd[3077]: AH00015: Unable to open logs
+Jul 21 19:49:23 serverb systemd[1]: httpd.service: Main process exited,
+code=exited, status=1/FAILURE
+Jul 21 19:49:23 serverb systemd[1]: httpd.service: Failed with result 'exit-
+code'.
+Jul 21 19:49:23 serverb systemd[1]: Failed to start httpd.service - The
+Apache HTTP Server.
+----
+
+
+. Use the following commands to set the appropriate SELinux context, restart the httpd service, and update the firewall rules.
+
+
+----
+[root@serverb ~]# semanage port -a -t http_port_t -p tcp 30080
+[root@serverb ~]# systemctl restart httpd
+[root@serverb ~]# firewall-cmd --add-port=30080/tcp --permanent
+success
+[root@serverb ~]# firewall-cmd --reload
+success
+----
+
+
+== Evaluation
+
+
+_Chapter 19_ | Comprehensive Review
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review3
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review3
+----
+

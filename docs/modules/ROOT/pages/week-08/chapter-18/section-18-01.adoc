@@ -1,0 +1,173 @@
+= 18.1. Image Mode for Red Hat Enterprise Linux
+
+
+== Objectives
+
+* Compare and contrast image mode for Red Hat Enterprise Linux with package mode installations.
+
+
+== Introduction to Image Mode
+
+Image mode for Red Hat Enterprise Linux 10 is a new deployment and management approach that uses container-native tools to build, deploy, and manage the operating system. With this method, you can deploy the operating system from a _bootable container_ (bootc) image.
+
+
+The following diagram illustrates the differences between package mode, image mode, and application containers:
+
+
+[mermaid]
+....
+graph LR
+    subgraph Package_mode [Package mode]
+        direction TB
+        P_App1[App]
+        P_App2[App]
+        P_RPM[RPM updates]
+        P_OS[Red Hat Enterprise Linux]
+        P_App1 --- P_OS
+        P_App2 --- P_OS
+        P_RPM --- P_OS
+    end
+
+    subgraph Image_mode [Image mode]
+        direction TB
+        I_App1[App]
+        I_App2[App]
+        I_Updates[Image updates]
+        I_OS[Red Hat Enterprise Linux]
+        I_App1 --- I_OS
+        I_App2 --- I_OS
+        I_Updates --- I_OS
+    end
+
+    subgraph Application_container [Application container]
+        direction TB
+        A_App[App]
+        A_UBI[UBI]
+        A_App --- A_UBI
+    end
+
+    Package_mode -.-> Image_mode
+    Application_container --> Image_mode
+....
+
+
+_Figure 29. Using container images to update the operating system_
+
+
+Container technology has existed for many years and has proven successful at deploying applications. The same efficient technique of using layered images can be applied to entire hosts. However, the base image is more complex than the ones that application containers use. A bootable container image must include the kernel, a boot loader, and other operating system components that are typically excluded from application containers.
+
+
+Red Hat provides `bootc` base images for AMD/Intel x86_64 and the 64-bit ARM architectures. You can build your own derived image from the base image by adding your chosen application software and its dependencies.
+
+
+== The Image Mode Workflow
+
+Image mode introduces a container-native approach to system administration. Building a `bootc` container image is the foundation. This image is then deployed to various target systems. Management operations that follow the initial deployment involve updating the original container image and target systems fetching the new operating system updates from the registry.
+
+
+[mermaid]
+....
+graph TD
+    subgraph Build
+        CF[Containerfile] --> BCI[Bootable container image]
+    end
+
+    BCI --> CR[Container registry]
+    BCI -.-> CDI[Convert to disk image]
+
+    CDI -.-> Deploy
+    CR -.-> Deploy
+    CR -.-> Update
+
+    subgraph Deploy
+        ED[Edge devices]
+        PC[Public clouds]
+        VH[Virtualization hosts]
+        BM[Bare metal servers]
+    end
+
+    subgraph Update
+        BM
+    end
+....
+
+
+Figure 30. The image mode workflow
+
+
+== Build
+
+You can define your entire operating system by using a standard Containerfile. The file specifies the base `bootc` image to use as the starting point and provides additional build instructions for the image as needed. You can use the Podman tool to build and tag the container image.
+
+
+== Deploy
+
+When the build is complete, the bootable container image must be pushed to a registry that target systems can access. The registry is the source of truth during initial deployment as well as during continued management of your systems.
+
+
+The Anaconda installer for Red Hat Enterprise Linux supports image mode to deploy to bare metal as well as to virtual machine targets by using Kickstart automation.
+
+
+For cloud environments, Red Hat provides the `bootc-image-builder` containerized tool to help create disk images of various types from `bootc` images. Supported formats include: qcow2 (QEMU), ami (Amazon), vmdk (vSphere), and gce (Google).
+
+
+== Manage
+
+On systems that are deployed in image mode, the `bootc` command-line tool can manually fetch updates that are delivered in the form of container images and install them on the system. By default, target systems automatically update themselves when a later version of their `bootc` image is tagged in the container registry. Because the updates are transactional, a reboot is always required. The `bootc`
+
+
+command also supports rollbacks by updating the boot-loader entry to point to a previous installed deployment.
+
+
+== Benefits of Image Mode
+
+
+Compared to traditional package mode, image mode offers several advantages.
+
+
+_Limited infrastructure drift_
+
+****
+Infrastructure drift is a challenge in today's cloud environments, when systems gradually deviate from the intended state due to manual configuration changes. Image mode limits infrastructure drift by using well-established container tools and techniques.
+****
+
+
+_Immutable operating system_
+
+****
+In image mode, the root file system is immutable by default and application updates are atomic. The `/etc` and `/var` directories are designated to store mutable machine local data. The immutable design enhances stability and security.
+****
+
+
+_System definition committed to version control_
+
+****
+A Containerfile is now a simplified blueprint for the operating system, to include system configuration and application files. Bootable containers are built by using existing tools such as Podman.
+****
+
+
+_Better scalability_
+
+****
+Container images are fast to build and later updates are efficiently stored in additional image layers. An organization can maintain a handful of images and deploy them on many systems in large data center environments.
+****
+
+
+_Simplified troubleshooting_
+
+****
+System updates are atomic and are delivered in the form of updated container images that can be rolled back if needed.
+****
+
+
+=== References
+
+
+For further information, refer to the _Introducing Image Mode for Red Hat Enterprise Linux_ chapter in the _Using Image Mode for RHEL to Build, Deploy, and Manage Operating Systems_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_image_mode_for_rhel_to_build_deploy_and_manage_operating_systems/index#introducing-image-mode-for-rhel
+
+
+For further information, refer to _Image Mode for Red Hat Enterprise Linux_ at https://developers.redhat.com/products/rhel-image-mode/overview#
+
+
+For further information, refer to _How Image Mode for RHEL Improves Security_ https://developers.redhat.com/articles/2025/02/25/how-image-mode-rhel-improves-security#
+

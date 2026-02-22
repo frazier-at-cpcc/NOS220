@@ -1,0 +1,117 @@
+= 5.4. Guided Exercise: Interpret and Manage Syslog Events
+
+
+Configure the `syslog` log file to redirect all the log messages of a specified priority to a log file.
+
+
+== Outcomes
+
+* Configure the `syslog` log file to use the `rsyslog` service to write all log messages with the debug priority to a log file.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start logs-syslog
+----
+
+
+== Instructions
+
+. Log in to the _servera_ machine as the `student` user and switch to the `root` user. Use `student` as the passowrd.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Configure the `rsyslog` service to log all messages with the debug or higher priority for any services to the `/var/log/messages-debug` log file by changing the `/etc/rsyslog.d/debug.conf` configuration file.
+
+
+    _2.1._ Create the `/etc/rsyslog.d/debug.conf` file with the necessary entries to redirect all log messages with the debug or higher priority to the `/var/log/messages-debug` log file.
+
+
+    This configuration line logs the `syslog` messages with any facility and with the debug or higher priority level:
+
+
+** The wildcard (`*`) in the facility field of the configuration line indicates any facility of log messages.
+
+
+* The `rsyslog` service writes the matching messages to the `/var/log/messages-debug` log file.
+
+
+----
+*.debug /var/log/messages-debug
+----
+
+
+_2.2._ Restart the `rsyslog` service.
+
+
+----
+[root@servera ~]# systemctl restart rsyslog
+----
+
+
+_3._ Verify that all the log messages with the debug priority appear in the `/var/log/messages-debug` log file.
+
+
+_3.1._ Generate a log message with the user type and the debug priority.
+
+
+----
+[root@servera ~]# logger -p user.debug "Debug Message Test"
+----
+
+
+_3.2._ View the last 10 log messages from the `/var/log/messages-debug` log file, and verify that you see the `Debug Message Test` message among the other log messages.
+
+
+----
+[root@servera ~]# tail /var/log/messages-debug
+Feb 13 18:22:38 servera systemd[1]: Stopping System Logging Service...
+Feb 13 18:22:38 servera rsyslogd[25176]: [origin software="rsyslogd"...
+Feb 13 18:22:38 servera systemd[1]: Stopped System Logging Service.
+Feb 13 18:22:38 servera systemd[1]: Starting System Logging Service...
+Feb 13 18:22:38 servera rsyslogd[25410]: environment variable TZ is...
+Feb 13 18:22:38 servera systemd[1]: Started System Logging Service.
+Feb 13 18:22:38 servera rsyslogd[25410]: [origin software="rsyslogd"...
+Feb 13 18:27:58 servera root[25416]: Debug Message Test
+----
+
+
+_4._ Return to the workstation system as the student user.
+
+
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-syslog
+----
+

@@ -1,0 +1,313 @@
+= 16.4. Guided Exercise: Automate Red Hat Enterprise Linux Installation with Kickstart
+
+
+Install Red Hat Enterprise Linux automatically based on a predefined configuration by using Kickstart.
+
+
+== Outcomes
+
+* Create a valid Kickstart file.
+* Make the file available by using the HTTP protocol.
+* Install Red Hat Enterprise Linux 10 by using Kickstart.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start installing-kickstart
+----
+
+
+== Instructions
+
+. Update the Kickstart file on the servera machine.
+.. On the workstation machine, log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+. Modify the `~/RH304/labs/installing-kickstart/kickstart.cfg` Kickstart file with the following changes.
+.. Change the installation mode from graphical to text mode. Replace the `graphical` command with the `text` command.
+
++
+[source,bash]
+----
+    # Use text install mode
+    text
+----
+
+.. Update the packages section to include the `guest-agents` package group and the `vim-enhanced` package.
+
+
+----
+%packages
+@^minimal-environment
+@guest-agents
+vim-enhanced
+%end
+----
+
+
+_2.3._ Disable the GNOME Initial Setup application during the first login.
+
+
+----
+# Don't run the Setup Agent on first boot
+firstboot --disable
+----
+
+
+_2.4._ At the end of the file, add a postinstallation script that updates the index of all available manual pages on the machine. Update the login prompt message to show the date of the machine installation.
+
+
+----
+%post
+mandb
+echo "Kickstarted on $(date +%F)" >> /etc/issue
+%end
+----
+
+
+_2.5._ Save and close the Kickstart file.
+
+
+_2.6._ Your updated Kickstart file must match the following content:
+
+
+[source,bash]
+----
+# version=RHEL10
+
+# Use text install mode
+text
+
+# Keyboard layouts
+keyboard --vckeymap=us --xlayouts='us'
+
+# System language
+lang en_US.UTF-8
+
+# Use network installation
+url --url="http://content.example.com/rhel10.0/x86_64/dvd/"
+repo --name="AppStream" --baseurl="http://content.example.com/rhel10.0/x86_64/dvd/AppStream"
+
+%packages
+@^minimal-environment
+@guest-agents
+vim-enhanced
+%end
+
+# Don't run the Setup Agent on first boot
+firstboot --disable
+
+# Storage commands
+# Partition clearing information
+zerombr
+clearpart --all --initlabel
+autopart
+bootloader --location=mbr
+
+# System timezone
+timezone America/Chicago --utc
+
+# Root password
+rootpw --lock
+user --groups=wheel --name=student --password=student --plaintext --gecos="student"
+
+%addon com_redhat_kdump --enable --reserve-mb='auto'
+%end
+
+%post
+mandb
+echo "Kickstarted on $(date +%F)" >> /etc/issue
+%end
+----
+
+
+_3. Validate the syntax in the Kickstart file._
+
+
+_3.1. Install the pykickstart package on the servera machine._
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo dnf install pykickstart
+[sudo] password for student: student
+...output omitted...
+================================================================================
+=======
+ Package                   Arch      Version           Repository
+Size
+================================================================================
+=======
+Installing:
+ pykickstart               noarch    3.52.8-1.el10     rhel-10.0...rpms     35 k
+ Installing dependencies:
+ python3-kickstart         noarch    3.52.8-1.el10     rhel-10.0...rpms     620 k
+
+Transaction Summary
+================================================================================
+=======
+...output omitted...
+Is this ok [y/N]: y
+...output omitted...
+Complete!
+----
+
+
+_3.2. Use the ksvalidator command to ensure that the syntax in your Kickstart file is correct. Fix any potential issues before proceeding._
+
+
+[source,bash]
+----
+[student@servera ~]$ ksvalidator ~/RH304/labs/installing-kickstart/kickstart.cfg
+
+Checking kickstart file /home/student/RH304/labs/installing-
+kickstart/kickstart.cfg
+----
+
+
+_4. Publish the Kickstart file._
+
+
+_4.1. Use the Apache HTTP server that is running on the servera machine to publish the Kickstart file. Copy the completed Kickstart file to the `/var/www/html` directory._
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo cp ~/RH304/labs/installing-kickstart/kickstart.cfg \
+/var/www/html/
+----
+
+
+_4.2. Return to the workstation machine as the student user._
+
+
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+. Access the serverc console and reboot the machine to initiate PXE network booting and to perform a fresh installation by using Kickstart.
+
+
+.. Locate the serverc console icon in your classroom environment. Open the console.
+
+
+.. To reboot, send `Ctrl` + `Alt` + `Del` to your machine by using the relevant keyboard, virtual, or menu entry.
+
+
+.. When the PXE boot-loader menu appears, select the _Install RHEL 10_ menu entry and press `Tab` to edit the menu item.
+
+
+.. Add the `inst.ks=http://servera.lab.example.com/kickstart.cfg` boot option at the end of the line.
+
+
+.. Press `Enter` to start the installer.
+
+
+.. The installation begins automatically without prompting for any other information. As the installation proceeds, you can switch between the tmux windows by pressing `Ctrl` + `B` followed by the number of the window to access.
+
+
+. After the installation finishes, press `Enter` to reboot the serverc machine.
+
+
+. Boot from local disk and log in to the serverc machine.
+
+
+.. The PXE boot-loader menu appears again because this machine is intentionally configured to always boot from the network. Select the _Boot from local disk_ menu entry to start the newly installed operating system.
+
+
+.. When the machine displays the login prompt, notice the installation date, which shows that the postinstallation script was successful.
+
+
+.. Log in to the serverc machine as the student user. Use student as the password.
+
+
+----
+    localhost login: student
+    Password: student
+    [student@localhost ~]$
+----
+
+
+. Verify system settings that were configured during the Kickstart-based installation.
+
+
+_8.1._ Verify that the `serverc` machine uses the Dynamic Host Configuration Protocol (DHCP) for network configuration because the Kickstart file did not add static addressing.
+
+
+[source,bash]
+----
+[student@localhost ~]$ nmcli con show ens3 | grep ipv4.method
+ipv4.method:                               auto
+----
+
+
+_8.2._ Verify that the `serverc` machine uses the `localhost` hostname. The leased IP address does not have a corresponding hostname configured in DNS, so the machine uses the `localhost` transient hostname.
+
+
+[source,bash]
+----
+[student@localhost ~]$ hostnamectl | grep hostname
+   Static hostname: (unset)
+Transient hostname: localhost
+----
+
+
+_8.3._ Use the `lsblk` command to inspect the storage configuration. The volumes use Logical Volume Management (LVM) by default because of the `autopart` Kickstart command.
+
+
+[source,text]
+----
+[student@localhost ~]$ lsblk
+NAME            MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+sda               8:0    0  10G  0 disk 
+├─sda1            8:1    0   1M  0 part 
+├─sda2            8:2    0   1G  0 part /boot
+└─sda3            8:3    0   9G  0 part 
+  ├─rhel-root   253:0    0   8G  0 lvm  /
+  └─rhel-swap   253:1    0   1G  0 lvm  [SWAP]
+sr0              11:0    1   1G  0 rom
+----
+
+
+_8.4._ To verify whether the postinstallation script ran as expected, use the `apropos` command to search for the `fstab` manual page. If the manual page is listed in the output, then the postinstallation script successfully updated the index of manual pages.
+
+
+[source,text]
+----
+[student@localhost ~]$ apropos fstab
+fstab (5)            - static information about the filesystems
+systemd-fstab-generator (8) - Unit generator for /etc/fstab
+----
+
+
+_9._ Close the `serverc` console.
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish installing-kickstart
+----
+

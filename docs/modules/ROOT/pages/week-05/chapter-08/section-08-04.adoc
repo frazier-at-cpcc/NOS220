@@ -1,0 +1,146 @@
+= 8.4. Guided Exercise: Synchronize Content Between Systems
+
+
+Synchronize the content of a local directory with a copy on a remote server.
+
+
+== Outcomes
+
+* Synchronize the contents of a local directory with a copy on a remote server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start rcopy-sync
+----
+
+
+== Instructions
+
+. On the serverb machine, create the `/home/student/serverlogs` directory.
+.. Log in to the serverb machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@serverb
+    ...output omitted...
+    [student@serverb ~]$
+----
+
+.. On the serverb machine, create the `/home/student/serverlogs` directory to store the synchronized log files from the servera machine.
+
++
+[source,bash]
+----
+    [student@serverb ~]$ mkdir ~/serverlogs
+----
+
+
+. Open a new terminal window and log in to the servera machine as the student user, and then switch to the root user. Use student as the password.
+
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@servera
+...output omitted...
+[student@servera ~]$ sudo -i
+[sudo] password for student: student
+[root@servera ~]#
+----
+
+
+. On the servera machine, use the `rsync` command to synchronize the `/var/log` directory on the servera machine with the `/home/student/serverlogs` directory on the serverb machine.
+
+
+.. On the servera machine, use the `rsync` command to synchronize the `/var/log` directory on the servera machine with the `/home/student/serverlogs` directory on the serverb machine. Only the root user can read all the `/var/log` directory contents on the servera machine. Transfer all the files in the initial synchronization. Use `student` as the password to log in to the serverb machine as the student user.
+
+
+[source,bash]
+----
+    [root@servera ~]# rsync -av /var/log student@serverb:/home/student/serverlogs
+    ...output omitted...
+    student@serverb's password: student
+    sending incremental file list
+    log/
+    log/boot.log
+    log/boot.log-20250708
+    log/btmp
+    log/btmp-20250708
+    log/cloud-init-output.log
+    ...output omitted...
+
+    sent 3,251,516 bytes  received 676 bytes  260,175.36 bytes/sec
+    total size is 3,248,149  speedup is 1.00
+----
+
+
+. On the servera machine, execute the `logger "Log files synchronized"` command to add an entry in the `/var/log/messages` log file to reflect when the last synchronization occurred.
+
+
+[source,bash]
+----
+    [root@servera ~]# logger "Log files synchronized"
+----
+
+
+. On the servera machine, use the `rsync` command to securely synchronize the `/var/log` directory on the servera machine with the `/home/student/serverlogs` directory on the serverb machine. This time, only the changed log files are transferred.
+
+
+[source,bash]
+----
+[root@servera ~]# rsync -av /var/log student@serverb:/home/student/serverlogs
+student@serverb's password: student
+sending incremental file list
+log/messages
+log/audit/audit.log
+
+sent 10,435 bytes  received 7,801 bytes  3,315.64 bytes/sec
+total size is 3,251,420  speedup is 178.30
+----
+
+
+. On the serverb machine, verify the contents of the `/home/student/serverlogs/log/messages` file by using the `tail` command.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ tail -n 5 ~/serverlogs/log/messages
+   Jul  8 16:04:43 servera systemd[1]: Starting cockpit-wsinstance-https@e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.socket - Socket for Cockpit Web Service https instance e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855...
+   Jul  8 16:04:43 servera systemd[1]: Listening on cockpit-wsinstance-https@e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.socket - Socket for Cockpit Web Service https instance e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
+   Jul  8 16:04:43 servera systemd[1]: Started cockpit-wsinstance-https@e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.service - Cockpit Web Service https instance e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
+   Jul  8 16:04:43 servera systemd[1]: cockpit-wsinstance-https-factory@41-1291-61789.service: Deactivated successfully.
+   Jul  8 16:05:30 servera root[4259]: Log files synchronized
+----
+
+
+. Close other terminal windows and return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ exit
+   logout
+   Connection to serverb closed.
+   student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish rcopy-sync
+----
+

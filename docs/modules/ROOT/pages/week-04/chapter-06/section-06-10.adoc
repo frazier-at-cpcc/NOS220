@@ -1,0 +1,19 @@
+= 6.10. Summary
+
+
+In this lesson, you learned about SELinux and how it can enhance the security of a Linux system.
+
+
+SELinux has three modes: enforcing, permissive, and disabled, and you can switch between them to affect the behavior of SELinux. The SELinux policies define the rules for Mandatory Access Control on a system.
+
+
+SELinux contexts enforce security policies. The `chcon` command changes the context of files and directories regardless of the SELinux policy. The `semanage fcontext` command manages the policy to modify SELinux file contexts, and the `restorecon` command applies these contexts to files and directories.
+
+
+SELinux Booleans enable or disable the SELinux policy's optional settings, to selectively tune the behavior of an application. The `getsebool` command views the SELinux Booleans and their current state, and the `setsebool` command enables or disables them, either temporarily or persistently.
+
+
+The `/var/log/audit/audit.log` file stores SELinux events in raw format, and the `/var/log/messages` file stores generic messages from the `setroubleshootd` daemon. Those log files, along with the `sealert` command, can analyze SELinux events and give suggestions for resolving issues.
+
+
+

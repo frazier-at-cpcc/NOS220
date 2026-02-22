@@ -1,0 +1,227 @@
+= 8.2. Guided Exercise: Transfer Files Between Systems
+
+
+Securely transfer files to and from remote systems by using SSH utilities.
+
+
+== Outcomes
+
+* Copy files from a remote host to a directory on the local machine.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start rcopy-transfer
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$
+----
+
+
+. Create `/home/student/serverbackup1` and `/home/student/serverbackup2` directories.
+
++
+[source,bash]
+----
+   [student@servera ~]$ mkdir ~/serverbackup{1,2}
+----
+
+
+. Use the `sftp` command to interactively copy the `/etc/ssh` directory from the serverb machine to the `/home/student/serverbackup1` directory on the servera machine.
+
+
+.. Use the `sftp` command to open a session to the serverb machine as the root user. Only the root user can read all the contents in the `/etc/ssh` directory. Use `redhat` as the password.
+
+
+[source,bash]
+----
+[student@servera ~]$ sftp root@serverb
+root@serverb's password: redhat
+Connected to serverb.
+sftp>
+----
+
+
+_3.2._ Change the local current directory to the `/home/student/serverbackup1` directory.
+
+
+[source,bash]
+----
+sftp> lcd /home/student/serverbackup1/
+----
+
+
+_3.3._ Recursively copy the `/etc/ssh` directory from the _serverb_ machine to the `/home/student/serverbackup1` directory on the _servera_ machine.
+
+
+[source,bash]
+----
+sftp> get -r /etc/ssh
+Fetching /etc/ssh/ to ssh
+Retrieving /etc/ssh
+Retrieving /etc/ssh/ssh_config.d
+50-redhat.conf                        100%   581   330.3KB/s   00:00
+01-training.conf                      100%    36    23.9KB/s   00:00
+Retrieving /etc/ssh/sshd_config.d
+40-redhat-crypto-policies.conf        100%   412     1.2MB/s   00:00
+50-redhat.conf                        100%   307   829.8KB/s   00:00
+50-cloud-init.conf                    100%    27    87.0KB/s   00:00
+moduli                                100% 529KB    40.3MB/s   00:00
+ssh_config                            100% 1916     1.6MB/s   00:00
+sshd_config                           100% 3712     8.4MB/s   00:00
+ssh_host_rsa_key                      100% 2602     6.5MB/s   00:00
+ssh_host_rsa_key.pub                  100%   566     1.6MB/s   00:00
+ssh_host_ecdsa_key                    100%   505     1.2MB/s   00:00
+ssh_host_ecdsa_key.pub                100%   174   429.9KB/s   00:00
+ssh_host_ed25519_key                  100%   399     1.2MB/s   00:00
+ssh_host_ed25519_key.pub              100%    94   269.0KB/s   00:00
+----
+
+
+_3.4._ Exit from the `sftp` session.
+
+
+[source,bash]
+----
+sftp> exit
+----
+
+
+_3.5._ Verify that the `/etc/ssh` directory from the _serverb_ machine is copied to the `/home/student/serverbackup1` directory on the _servera_ machine.
+
+
+----
+[student@servera ~]$ ls -lR ~/serverbackup1
+/home/student/serverbackup1:
+total 4
+drwxr-xr-x. 4 student student 4096 Jul 14 08:10 ssh
+
+/home/student/serverbackup1/ssh:
+total 564
+-rw-r--r--. 1 student student 541716 Jul 14 08:10 moduli
+-rw-r--r--. 1 student student   1916 Jul 14 08:10 ssh_config
+drwxr-xr-x. 2 student student     52 Jul 14 08:10 ssh_config.d
+-rw-------. 1 student student    505 Jul 14 08:10 ssh_host_ecdsa_key
+-rw-r--r--. 1 student student    174 Jul 14 08:10 ssh_host_ecdsa_key.pub
+-rw-------. 1 student student    399 Jul 14 08:10 ssh_host_ed25519_key
+-rw-r--r--. 1 student student     94 Jul 14 08:10 ssh_host_ed25519_key.pub
+-rw-------. 1 student student   2602 Jul 14 08:10 ssh_host_rsa_key
+-rw-r--r--. 1 student student    566 Jul 14 08:10 ssh_host_rsa_key.pub
+-rw-------. 1 student student   3712 Jul 14 08:10 sshd_config
+drwx------. 2 student student     92 Jul 14 08:10 sshd_config.d
+
+/home/student/serverbackup1/ssh/ssh_config.d:
+total 8
+-rw-r--r--. 1 student student  36 Jul 14 08:10 01-training.conf
+-rw-r--r--. 1 student student 581 Jul 14 08:10 50-redhat.conf
+
+/home/student/serverbackup1/ssh/sshd_config.d:
+total 12
+-rw-------. 1 student student 412 Jul 14 08:10 40-redhat-crypto-policies.conf
+-rw-------. 1 student student  27 Jul 14 08:10 50-cloud-init.conf
+-rw-------. 1 student student 307 Jul 14 08:10 50-redhat.conf
+----
+
+
+. Similarly use the `scp` command to noninteractively copy the `/etc/ssh` directory from the serverb machine to the `/home/student/serverbackup2` directory on the servera machine.
+
+
+    _4.1._ Use the `scp` command to recursively copy the `/etc/ssh` directory from the serverb machine to the `/home/student/serverbackup2` directory on the servera machine. Use `redhat` as the password.
+
+
+[source,bash]
+----
+[student@servera ~]$ scp -r root@serverb:/etc/ssh ~/serverbackup2
+root@serverb's password: redhat
+50-redhat.conf                     100%   581             1.7MB/s                00:00
+01-training.conf                   100%    36            37.1KB/s                00:00
+40-redhat-crypto-policies.conf     100%   412             1.1MB/s                00:00
+50-redhat.conf                     100%   307           888.3KB/s                00:00
+50-cloud-init.conf                 100%    27            63.3KB/s                00:00
+moduli                             100%           529KB 117.2MB/s                00:00
+ssh_config                         100% 1916              4.1MB/s                00:00
+sshd_config                        100% 3712              7.2MB/s                00:00
+ssh_host_rsa_key                   100% 2602              6.1MB/s                00:00
+ssh_host_rsa_key.pub               100%   566             1.3MB/s                00:00
+ssh_host_ecdsa_key                 100%   505             1.2MB/s                00:00
+ssh_host_ecdsa_key.pub             100%   174           429.7KB/s                00:00
+ssh_host_ed25519_key               100%   399           950.4KB/s                00:00
+ssh_host_ed25519_key.pub           100%    94           211.8KB/s                00:00
+----
+
+
+_4.2._ Verify that the `/etc/ssh` directory from the `serverb` machine is copied to the `/home/student/serverbackup2` directory on the `servera` machine.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls -lR ~/serverbackup2
+/home/student/serverbackup2:
+total 4
+drwxr-xr-x. 4 student student 4096 Jul 14 08:13 ssh
+
+/home/student/serverbackup2/ssh:
+total 564
+-rw-r--r--. 1 student student 541716 Jul 14 08:13 moduli
+-rw-r--r--. 1 student student   1916 Jul 14 08:13 ssh_config
+drwxr-xr-x. 2 student student     52 Jul 14 08:13 ssh_config.d
+-rw-------. 1 student student    505 Jul 14 08:13 ssh_host_ecdsa_key
+-rw-r--r--. 1 student student    174 Jul 14 08:13 ssh_host_ecdsa_key.pub
+-rw-------. 1 student student    399 Jul 14 08:13 ssh_host_ed25519_key
+-rw-r--r--. 1 student student     94 Jul 14 08:13 ssh_host_ed25519_key.pub
+-rw-------. 1 student student   2602 Jul 14 08:13 ssh_host_rsa_key
+-rw-r--r--. 1 student student    566 Jul 14 08:13 ssh_host_rsa_key.pub
+-rw-------. 1 student student   3712 Jul 14 08:13 sshd_config
+drwx------. 2 student student     92 Jul 14 08:13 sshd_config.d
+
+/home/student/serverbackup2/ssh/ssh_config.d:
+total 8
+-rw-r--r--. 1 student student  36 Jul 14 08:13 01-training.conf
+-rw-r--r--. 1 student student 581 Jul 14 08:13 50-redhat.conf
+
+/home/student/serverbackup2/ssh/sshd_config.d:
+total 12
+-rw-------. 1 student student 412 Jul 14 08:13 40-redhat-crypto-policies.conf
+-rw-------. 1 student student  27 Jul 14 08:13 50-cloud-init.conf
+-rw-------. 1 student student 307 Jul 14 08:13 50-redhat.conf
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+   [student@servera ~]$ exit
+   logout
+   Connection to servera closed.
+   student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish rcopy-transfer
+----
+

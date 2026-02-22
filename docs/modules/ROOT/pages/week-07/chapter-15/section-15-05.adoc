@@ -1,0 +1,474 @@
+= 15.5. Lab: Access Network-attached Storage
+
+
+Access network-attached storage that the NFS protocol provides, either manually or by using the automounter.
+
+
+== Outcomes
+
+* Install the required packages to set up the automounter.
+* Configure an automounter indirect map, with resources from a preconfigured NFSv4 server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start nfsclient-review
+----
+
+
+== Instructions
+
+An IT support company uses the `serverb` machine to share the `management`, `production`, and `operation` subdirectories of the `/shares` directory. Configure the `servera` machine to access the exported directories in the `/remote` directory.
+
+
+Users of the `managers`, `production`, and `operators` groups must have read/write permissions to the `/shares/management`, `/shares/production`, and `/shares/operation` exported directories, respectively. The `manager1` user belongs to the `managers` group, the `dbuser1` belongs to the `production` group, and the `contractor1` user belongs to the `operators` group.
+
+
+. On the `servera` machine, install the `autofs` package.
+
+
+. On the `servera` machine, manually mount the `serverb:/shares` NFS export on the `/mnt` directory. This task helps you verify that exports are configured with the correct access and permissions. Unmount the `/mnt` directory.
+
+
+. On the `servera` machine, create an automounter indirect map to mount NFS exports along with all the subdirectories in the `/remote` directory.
+
+
+Use the `/etc/auto.master.d/shares.autofs` file for the master map and the `/etc/auto.shares` file for the mapping file. Synchronously mount the `serverb:/shares/&` NFS export in the read/write mode.
+
+
+Start the `autofs` service and configure it to start automatically.
+
+
+. As the `manager1` user on the `servera` machine, verify that you can access the `/remote/management` directory.
+
+
+   List the contents of the `/remote/management` directory and view the content of the `/remote/management/Welcome.txt` file. Then, create the `/remote/management/test.txt` file with `TEST` as the text.
+
+
+   Return as the `root` user on the `servera` machine.
+
+
+. As the `dbuser1` user on the `servera` machine, verify that you can access the `/remote/production` directory.
+
+
+   List the contents of the `/remote/production` directory and view the content of the `/remote/production/Welcome.txt` file. Then, create the `/remote/production/test.txt` file with `TEST2` as the text.
+
+
+   Return as the `root` user on the `servera` machine.
+
+
+. As the `contractor1` user on the `servera` machine, verify that you can access the `/remote/operation` directory.
+
+
+   List the contents of the `/remote/operation` directory and view the content of the `/remote/operation/Welcome.txt` file. Then, create the `/remote/operation/test.txt` file with `TEST3` as the text.
+
+
+   Return as the `root` user on the `servera` machine.
+
+
+. Verify that the NFS exports are now mounted because you accessed the exported directories.
+
+
+. Return to the `workstation` machine as the `student` user.
+
+
+== Evaluation
+
+
+As the `student` user on the `workstation` machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade nfsclient-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish nfsclient-review
+----
+
+
+
+== Solution
+
+
+Access network-attached storage that the NFS protocol provides, either manually or by using the automounter.
+
+
+== Outcomes
+
+* Install the required packages to set up the automounter.
+* Configure an automounter indirect map, with resources from a preconfigured NFSv4 server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start nfsclient-review
+----
+
+
+== Instructions
+
+An IT support company uses the `serverb` machine to share the `management`, `production`, and `operation` subdirectories of the `/shares` directory. Configure the `servera` machine to access the exported directories in the `/remote` directory.
+
+
+Users of the `managers`, `production`, and `operators` groups must have read/write permissions to the `/shares/management`, `/shares/production`, and `/shares/operation` exported directories, respectively. The `manager1` user belongs to the `managers` group, the `dbuser1` belongs to the `production` group, and the `contractor1` user belongs to the `operators` group.
+
+
+. On the `servera` machine, install the `autofs` package.
+
+
+.. Log in to the `servera` machine as the `student` user and switch to the `root` user. Use `student` as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+.. Install the `autofs` package.
+
+
+[source,bash]
+----
+[root@servera ~]# dnf install autofs
+...output omitted...
+Is this ok [y/N]: y
+...output omitted...
+Complete!
+----
+
+
+_2._ On the servera machine, manually mount the `serverb:/shares` NFS export on the `/mnt` directory. This task helps you verify that exports are configured with the correct access and permissions. Unmount the `/mnt` directory.
+
+
+_2.1._ On the servera machine, mount the `serverb:/shares` NFS export on the `/mnt` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# mount -t nfs serverb:/shares /mnt
+----
+
+
+_2.2._ List the contents of the `/mnt` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -l /mnt
+total 0
+drwxrws---. 2 manager1    managers   25 Jul 14 20:23 management
+drwxrws---. 2 contractor1 operators  25 Jul 14 20:23 operation
+drwxrws---. 2 dbuser1     production 25 Jul 14 20:23 production
+----
+
+
+_2.3._ Unmount the export.
+
+
+[source,bash]
+----
+[root@servera ~]# umount /mnt
+----
+
+
+_3._ On the servera machine, create an automounter indirect map to mount NFS exports along with all the subdirectories in the `/remote` directory.
+
+
+Use the `/etc/auto.master.d/shares.autofs` file for the master map and the `/etc/auto.shares` file for the mapping file. Synchronously mount the `serverb:/shares/&` NFS export in the read/write mode.
+
+
+Start the autofs service and configure it to start automatically.
+
+
+_3.1._ Create a master map file named `/etc/auto.master.d/shares.autofs` with the following content:
+
+
+[source,text]
+----
+/remote /etc/auto.shares
+----
+
+
+_3.2._ Create an indirect map file named `/etc/auto.shares` with the following content:
+
+
+----
+* -rw,sync,fstype=nfs4 serverb:/shares/&
+----
+
+
+=== 3.3. Start and enable the autofs service.
+
+
+----
+[root@servera ~]# systemctl enable --now autofs
+Created symlink '/etc/systemd/system/multi-user.target.wants/autofs.service' →
+'/usr/lib/systemd/system/autofs.service'.
+----
+
+
+=== 3.4. Verify that no exported directory is mounted yet. The directories are mounted when you access them.
+
+
+----
+[root@servera ~]# mount | grep nfs
+rpc_pipefs on /var/lib/nfs/rpc_pipefs type rpc_pipefs (rw,relatime)
+----
+
+
+== 4. As the manager1 user on the servera machine, verify that you can access the `/remote/management` directory.
+
+
+List the contents of the `/remote/management` directory and view the content of the `/remote/management/Welcome.txt` file. Then, create the `/remote/management/test.txt` file with TEST as the text.
+
+
+Return as the root user on the servera machine.
+
+
+=== 4.1. Switch to the manager1 user.
+
+
+----
+[root@servera ~]# su - manager1
+----
+
+
+=== 4.2. List the contents of the `/remote/management` directory.
+
+
+----
+[manager1@servera ~]$ ls -l /remote/management
+total 4
+-rw-r--r--. 1 manager1 managers 58 Jul 14 20:23 Welcome.txt
+----
+
+
+=== 4.3. Verify that you can display the content of the `/remote/management/Welcome.txt` file.
+
+
+----
+[manager1@servera ~]$ cat /remote/management/Welcome.txt
+### Welcome to Management Folder on SERVERB ###
+----
+
+
+=== 4.4. Verify write permission by creating the `/remote/management/test.txt` file.
+
+
+[source,bash]
+----
+[manager1@servera ~]$ echo TEST1 > /remote/management/test.txt
+----
+
+
+=== 4.5. Exit from the manager1 user session.
+
+
+[source,bash]
+----
+[manager1@servera ~]$ exit
+logout
+[root@servera ~]#
+----
+
+
+== 5. As the dbuser1 user on the servera machine, verify that you can access the `/remote/production` directory.
+
+
+List the contents of the `/remote/production` directory and view the content of the `/remote/production/Welcome.txt` file. Then, create the `/remote/production/test.txt` file with TEST2 as the text.
+
+
+Return as the root user on the servera machine.
+
+
+=== 5.1. Log in to the dbuser user on the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# su - dbuser1
+----
+
+
+=== 5.2. List the contents of the `/remote/production` directory.
+
+
+[source,bash]
+----
+[dbuser1@servera ~]$ ls -l /remote/production
+total 4
+-rw-r--r--. 1 dbuser1 production 46 Jul 14 20:23 Welcome.txt
+----
+
+
+=== 5.3. Verify that you can display the content of the `/remote/production/Welcome.txt` file.
+
+
+[source,bash]
+----
+[dbuser1@servera ~]$ cat /remote/production/Welcome.txt
+### Welcome to Production Folder on SERVERB ###
+----
+
+
+=== 5.4. Verify write permission by creating the `/remote/production/test.txt` file.
+
+
+[source,bash]
+----
+[dbuser1@servera ~]$ echo TEST2 > /remote/production/test.txt
+----
+
+
+=== 5.5. Return to the servera machine as the root user.
+
+
+[source,bash]
+----
+[dbuser1@servera ~]$ exit
+logout
+[root@servera ~]#
+----
+
+
+. As the contractor1 user on the servera machine, verify that you can access the `/remote/operation` directory.
+
+
+   List the contents of the `/remote/operation` directory and view the content of the `/remote/operation/Welcome.txt` file. Then, create the `/remote/operation/test.txt` file with TEST3 as the text.
+
+
+   Return as the root user on the servera machine.
+
+
+   _6.1._ Log in to the contractor1 user on the servera machine.
+
+
+[source,bash]
+----
+   [root@servera ~]# su - contractor1
+----
+
+
+   _6.2._ List the contents of the `/remote/operation` directory.
+
+
+[source,bash]
+----
+   [contractor1@servera ~]$ ls -l /remote/operation
+   total 4
+   -rw-r--r--. 1 contractor1 operators 45 Jul 14 01:13 Welcome.txt
+----
+
+
+   _6.3._ Verify that you can display the content of the `/remote/operation/Welcome.txt` file.
+
+
+[source,bash]
+----
+   [contractor1@servera ~]$ cat /remote/operation/Welcome.txt
+   ### Welcome to Operation Folder on SERVERB ###
+----
+
+
+   _6.4._ Verify write permission by creating the `/remote/operation/test.txt` file.
+
+
+[source,bash]
+----
+   [contractor1@servera ~]$ echo TEST3 > /remote/operation/test.txt
+----
+
+
+   _6.5._ Return to the servera machine as the root user.
+
+
+[source,bash]
+----
+   [contractor1@servera ~]$ exit
+   logout
+   [root@servera ~]#
+----
+
+
+. Verify that the NFS exports are now mounted because you accessed the exported directories.
+
+
+[source,bash]
+----
+[root@servera ~]# mount | grep nfs
+rpc_pipefs on /var/lib/nfs/rpc_pipefs type rpc_pipefs (rw,relatime)
+serverb:/shares/management on /remote/management type nfs4
+(rw,relatime,sync,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tc
+p,timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/production on /remote/production type nfs4
+(rw,relatime,sync,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tc
+p,timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/operation on /remote/operation type nfs4
+(rw,relatime,sync,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tc
+p,timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+   [root@servera ~]# exit
+   logout
+   [student@servera ~]$ exit
+   logout
+   Connection to servera closed.
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade nfsclient-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish nfsclient-review
+----
+

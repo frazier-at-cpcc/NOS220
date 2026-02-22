@@ -1,0 +1,103 @@
+= 19.1. Comprehensive Review
+
+
+== Objectives
+
+After completing this section, you should have reviewed and refreshed the knowledge and skills that you learned in _Red Hat System Administration II_.
+
+
+== Reviewing _Red Hat System Administration II_
+
+Before beginning the comprehensive review for this course, you should be comfortable with the topics covered in each chapter. Do not hesitate to ask the instructor for extra guidance or clarification on these topics.
+
+
+=== Chapter 1, _Shell Scripting and the Command Line_
+
+Write and run simple shell scripts, and use shell scripting features to efficiently run commands at the shell prompt.
+
+
+=== Chapter 2, _Using Regular Expressions for Practical Applications_
+
+Efficiently complete system administration tasks by using regular expressions to match text.
+
+
+=== Chapter 3, _Scheduling User Tasks_
+
+Schedule programs to run in the future, either at a specific time and date or on a recurring basis, as a regular user.
+
+
+=== Chapter 4, _Scheduling System Tasks_
+
+Schedule system programs that must run on a recurring basis to support daemons or operating system functions.
+
+
+=== Chapter 5, _Analyzing and Storing Logs_
+
+Locate and interpret system logs for troubleshooting purposes, and ensure accurate timestamps for log events.
+
+
+=== Chapter 6, _Managing Security with SELinux_
+
+Protect systems and manage security by using SELinux.
+
+
+=== Chapter 7, _Archiving Files_
+
+Create compressed archives of files so that they can be backed up and transferred to other systems.
+
+
+=== Chapter 8, _Transferring Files_
+
+
+Securely transfer files from one system to another.
+
+
+== Chapter 9, _Tuning System Performance_
+
+Improve system performance by setting a tuning profile and by adjusting the scheduling priority of specific processes.
+
+
+== Chapter 10, _Managing Basic Storage_
+
+Manage storage devices by creating partitions, file systems, and swap spaces from the command line.
+
+
+== Chapter 11, _Managing Storage with Logical Volume Manager_
+
+Use Logical Volume Manager (LVM) to manage logical volumes that can contain file systems and swap spaces.
+
+
+== Chapter 12, _Controlling and Troubleshooting the Boot Process_
+
+Manage how the system boots to control which services start and to troubleshoot and repair boot-time problems.
+
+
+== Chapter 13, _Recovering Superuser Access_
+
+Gain administrative access to a system when the superuser password is unknown or is locked.
+
+
+== Chapter 14, _Managing Network Security_
+
+Control network connections to services by using the system firewall, and network services that can bind to particular ports by using SELinux.
+
+
+== Chapter 15, _Accessing Network-attached Storage_
+
+Access network-attached storage that the Network File System (NFS) protocol provides, either manually or by using the automounter.
+
+
+== Chapter 16, _Installing Red Hat Enterprise Linux_
+
+Install Red Hat Enterprise Linux in package mode, either interactively or by using Kickstart.
+
+
+== Chapter 17, _Managing Containers with Podman_
+
+Manage containers and container images with the latest version of container management tools.
+
+
+== Chapter 18, _Working with Image-based Red Hat Enterprise Linux_
+
+Create, use, install, and upgrade containers and servers that use image-based installation management.
+

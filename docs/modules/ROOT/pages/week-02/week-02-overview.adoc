@@ -1,0 +1,19 @@
+= Week 2 Overview
+
+
+
+_Chapters covered:_ Chapter 3. Scheduling User Tasks, Chapter 4. Scheduling System Tasks
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Schedule one-time future tasks with the at command
+* Schedule recurring user jobs with cron
+* Manage repeating system jobs using systemd timer units
+* Manage temporary files with systemd-tmpfiles
+* Configure system-level cron jobs
+

@@ -1,0 +1,164 @@
+= 6.2. Guided Exercise: Operate SELinux
+
+
+Control the current SELinux mode and adjust the default SELinux mode that is used at boot time.
+
+
+== Outcomes
+
+* View and set the current SELinux mode.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start selinux-opsmode
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and then switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Change the default SELinux mode to the permissive mode.
+
+
+.. Use the `getenforce` command to verify the current SELinux mode on the servera machine.
+
+
+[source,bash]
+----
+   [root@servera ~]# getenforce
+   Enforcing
+----
+
+
+.. Edit the `/etc/selinux/config` configuration file to change the `SELINUX` parameter from `enforcing` to `permissive` mode.
+
+
+----
+...output omitted...
+SELINUX=permissive
+...output omitted...
+----
+
+
+_2.3._ Use the `setenforce` command to change the SELINUX parameter to the permissive mode.
+
+
+----
+[root@servera ~]# setenforce 0
+----
+
+
+_2.4._ Use the `getenforce` command to verify the current SELinux mode.
+
+
+----
+[root@servera ~]# getenforce
+Permissive
+----
+
+
+_3._ Change the default SELinux mode back to the enforcing mode in the configuration file.
+
+
+_3.1._ Edit the `/etc/selinux/config` configuration file to change the SELINUX parameter from permissive to enforcing mode.
+
+
+----
+...output omitted...
+SELINUX=enforcing
+...output omitted...
+----
+
+
+_3.2._ Use the `setenforce` command to set the current SELinux mode to the enforcing mode.
+
+
+----
+[root@servera ~]# setenforce 1
+----
+
+
+_3.3._ Use the `getenforce` command to confirm that SELinux is set to the enforcing mode.
+
+
+----
+[root@servera ~]# getenforce
+Enforcing
+----
+
+
+_4._ Reboot the servera machine to implement the persistent configuration.
+
+
+----
+[root@servera ~]# systemctl reboot
+...output omitted...
+student@workstation:~$
+----
+
+
+_5._ Verify the SELinux mode on the servera machine.
+
+
+_5.1._ Log in to the servera machine as the student user and then switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@servera
+...output omitted...
+[student@servera ~]$
+----
+
+
+_5.2._ Use the `getenforce` command to verify the current SELinux mode.
+
+
+[source,bash]
+----
+[student@servera ~]$ getenforce
+Enforcing
+----
+
+
+_6._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish selinux-opsmode
+----
+

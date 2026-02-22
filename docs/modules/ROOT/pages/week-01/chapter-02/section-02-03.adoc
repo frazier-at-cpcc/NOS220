@@ -1,0 +1,157 @@
+= 2.3. Quiz: Matching Text with Regular Expressions
+
+
+Review the following information and use it to answer the quiz questions.
+
+
+The system has a `words.txt` file with the following content:
+
+
+[source,text]
+----
+bash
+RedHat
+systemd
+init
+kernel
+tty6
+passwd
+shadow
+mount
+lsmod
+12345
+grep
+cron
+fstab
+404
+----
+
+
+Choose the correct answers to the following questions:
+
+
+_1. Which expression matches only the lines that contain at least one digit?_
+
+
+* [ ] _a._ `[[:alpha:]]`
+* [ ] _b._ `[[:digit:]]`
+* [ ] _c._ `[a-z0-9]`
+* [ ] _d._ `[^[:digit:]]`
+
+
+_2. Which expression matches only the RedHat line?_
+
+
+* [ ] _a._ `^[A-Z]`
+* [ ] _b._ `[A-Z]$`
+* [ ] _c._ `^[a-z]`
+* [ ] _d._ `^A-Z`
+
+
+_3. Which expression matches lines that contain at least three consecutive lowercase letters?_
+
+
+[ ] _a._ `[a-z][a-z][a-z]`
+
+
+[ ] _b._ `[a-z]*3`
+
+
+[ ] _c._ `[a-z][0-9][a-z]`
+
+
+[ ] _d._ `[a-z]\{3,\}`
+
+
+_4. Which lines of text match the `'^[[:digit:]]_$'` expression?*
+
+
+[ ] _a._ 12345, 404
+
+
+[ ] _b._ tty6
+
+
+[ ] _c._ tty6, 12345, 404
+
+
+[ ] _d._ No lines match this expression.
+
+
+_5. Which command lists all lines that do not contain the `kernel` word, regardless of case?_
+
+
+[ ] _a._ `grep -v 'kernel' words.txt`
+
+
+[ ] _b._ `grep -i 'kernel' words.txt`
+
+
+[ ] _c._ `grep -iv 'kernel' words.txt`
+
+
+[ ] _d._ `grep --exclude 'kernel' words.txt`
+
+
+_6. Which command shows three lines before and three lines after each match for `cron`?_
+
+
+[ ] _a._ `grep -A3B3 'cron' words.txt`
+
+
+[ ] _b._ `grep -AB3 'cron' words.txt`
+
+
+[ ] _c._ `grep -C6 'cron' words.txt`
+
+
+[ ] _d._ `grep -A3 -B3 'cron' words.txt`
+
+
+== Solution
+
+
+. Which expression matches only the lines that contain at least one digit?
+* [x] _a._ [[:alpha:]]
+* [x] _b. [[:digit:]]_
+* [x] _c._ [a-z0-9]
+* [x] _d._ [^[:digit:]]
+
+
+. Which expression matches only the RedHat line?
+* [x] _a. ^[A-Z]_
+* [x] _b._ [A-Z]$
+* [x] _c._ ^[a-z]
+* [x] _d._ ^A-Z
+
+
+. Which expression matches lines that contain at least three consecutive lowercase letters?
+* [x] _a._ [a-z][a-z][a-z]
+* [x] _b._ [a-z]*3
+* [x] _c._ [a-z][0-9][a-z]
+* [x] _d. [a-z]\{3,\}_
+
+
+. Which lines of text match the `'^[[:digit:]]*$'` expression?
+* [x] _a. 12345, 404_
+* [x] _b._ tty6
+* [x] _c._ tty6, 12345, 404
+* [x] _d._ No lines match this expression.
+
+
+. Which command lists all lines that do not contain the kernel word, regardless of case?
+* [x] _a._ grep -v 'kernel' words.txt
+* [x] _b._ grep -i 'kernel' words.txt
+* [x] _c. grep -iv 'kernel' words.txt_
+* [x] _d._ grep --exclude 'kernel' words.txt
+
+
+_6._ Which command shows three lines before and three lines after each match for `cron`?
+
+
+[x] _a._ `grep -A3B3 'cron' words.txt`
+[x] _b._ `grep -AB3 'cron' words.txt`
+[x] _c._ `grep -C6 'cron' words.txt`
+[check] _d. grep -A3 -B3 'cron' words.txt_
+
+

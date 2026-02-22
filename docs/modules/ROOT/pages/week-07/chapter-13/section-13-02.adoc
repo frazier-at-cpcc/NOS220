@@ -1,0 +1,152 @@
+= 13.2. Guided Exercise: Regain Superuser Access and Reset the Root Password
+
+
+Gain administrative access to a system when the superuser password is unknown or is locked.
+
+
+== Outcomes
+
+* Reset the root user's password.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start rootpw-recover
+----
+
+
+== Instructions
+
+. The password for the root user on the servera machine must be redhat.
+
+
+   Locate the servera machine console and try to log in as the root user. Use redhat as the password.
+
+
+[source,text]
+----
+   servera login: root
+   Password: redhat
+   Login incorrect
+----
+
+
+. Reset the root user's password to redhat without using rescue media. First, reboot the servera machine, and interrupt the countdown in the boot-loader menu.
+
+
+.. Locate the servera console, as appropriate for your classroom environment, and then open the console.
+
+
+   Send `Ctrl` + `Alt` + `Del` to your system by using the relevant button or menu entry.
+
+
+.. When the boot-loader menu appears, press `Esc` to interrupt the countdown.
+
+
+. Edit the highlighted kernel boot-loader entry to stop the boot process just after the kernel mounts all the file systems, but before it passes control to the systemd unit.
+
+
+.. Use the cursor keys to select the kernel entry.
+
+
+_3.2._ Press `E` to edit the current entry.
+
+
+_3.3._ Move the cursor to the line that starts with the `linux` text.
+
+
+_3.4._ Remove any `console=` option from the line.
+
+
+[IMPORTANT]
+====
+If you do not remove the `console=` options from the GRUB2 entry for the rescue kernel, then the root prompt might start on the wrong console and you might not be able to access it.
+====
+
+
+_3.5._ Press `Ctrl` + `E` to move the cursor to the end of the line.
+
+
+_3.6._ Append a space followed by the `init=/bin/bash` option to the end of the line.
+
+
+[NOTE]
+====
+If the text in the console is difficult to see, then consider changing the resolution when editing the kernel line in the boot-loader entry.
+
+To change the console resolution, add either the `video=640x480` or `vga=ask` parameter on the line that starts with the `linux` word, after the `rd.break` parameter. For most consoles, a resolution of 640x480 is enough. By using the `vga=ask` parameter, you can choose a more suitable resolution for your environment.
+====
+
+
+_3.7._ Press `Ctrl` + `X` to boot by using the modified configuration.
+
+
+_4._ Wait for the system to finish booting. At the `bash-5.2#` prompt, remount the root (/) file system as read/write.
+
+
+[source,bash]
+----
+bash-5.2# mount -o remount,rw /
+----
+
+
+_5._ Change the root password to redhat.
+
+
+----
+bash-5.2# passwd
+New password: redhat
+BAD PASSWORD: The password is shorter than 8 characters
+Retype new password: redhat
+passwd: password updated successfully
+----
+
+
+. Configure the system to automatically perform a full SELinux relabeling after booting. This step is necessary because the `passwd` command recreates the `/etc/shadow` file without an SELinux context.
+
+
+----
+   bash-5.2# touch /.autorelabel
+----
+
+
+. Reboot the servera machine.
+
+
+   The system runs an SELinux relabel operation, and then reboots automatically. Wait for the servera machine to boot.
+
+
+----
+   bash-5.2# exec /sbin/init
+----
+
+
+. When the system is ready, verify that you can log in as the root user with `redhat` as the password.
+
+
+----
+   servera login: root
+   Password: redhat
+   ...output omitted...
+   [root@servera ~]#
+----
+
+
+. Close the servera console.
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+----
+student@workstation:~$ lab finish rootpw-recover
+----
+

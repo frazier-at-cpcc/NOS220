@@ -1,0 +1,274 @@
+= 10.4. Guided Exercise: Manage Swap Space
+
+
+Create and activate a swap space to supplement physical memory.
+
+
+== Outcomes
+
+* Create a swap partition.
+* Activate the swap space and make it available persistently.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start storage-swap
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Inspect the `/dev/sdb` disk. The disk already has a partition table and uses the GPT partitioning scheme. Also, the disk has an existing 1 GB partition.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags:
+
+Number  Start   End     Size    File system  Name  Flags
+ 1      1049kB  1001MB  1000MB               data
+----
+
+
+. Create a partition named `myswap` with the size of 500 MB to use as a swap space. Set the partition to the `linux-swap` partition type.
+
+
+.. Use the noninteractive `parted` command to create the `myswap` partition. Because the disk uses the GPT partitioning scheme, you must name the partition.
+
+
+    Specify the start position as 1001 MB, which is the end of the existing partition. The `parted` command ensures that the new partition immediately follows the previous one, without any gap. Because the `myswap` partition starts at the 1001 MB position, set the end position to 1501 MB to configure a partition size of 500 MB.
+
+
+[source,bash]
+----
+    [root@servera ~]# parted /dev/sdb mkpart myswap linux-swap 1001MB 1501MB
+    Information: You may need to update /etc/fstab.
+----
+
+
+.. Print the partitions on the `/dev/sdb` disk. The size of the new partition is not exactly 500 MB. The difference in size is because the `parted` command must align the partition with the disk layout.
+
+
+[source,bash]
+----
+    [root@servera ~]# parted /dev/sdb print
+    Model: QEMU QEMU HARDDISK (scsi)
+    Disk /dev/sdb: 5369MB
+    Sector size (logical/physical): 512B/512B
+    Partition Table: gpt
+    Disk Flags:
+
+    Number  Start   End     Size    File system  Name    Flags
+     1      1049kB  1001MB  1000MB               data
+     2      1001MB  1501MB  499MB                myswap  swap
+----
+
+
+.. Use the `udevadm settle` command for the system to register the new partition.
+
+
+[source,bash]
+----
+[root@servera ~]# udevadm settle
+----
+
+
+. Initialize the new partition as a swap space. The partition UUID might be different on your system.
+
+
+[source,bash]
+----
+   [root@servera ~]# mkswap /dev/sdb2
+   Setting up swapspace version 1, size = 476 MiB (499118080 bytes)
+   no label, UUID=968e395a-8d1a-4ff0-95aa-71e6671e0ecf
+----
+
+
+. Verify that you can activate and deactivate the `myswap` partition.
+
+
+.. Verify that creating and initializing the swap space does not yet enable it for use.
+
+
+[source,bash]
+----
+   [root@servera ~]# swapon --show
+   [root@servera ~]#
+----
+
+
+.. Activate the new swap space.
+
+
+[source,bash]
+----
+   [root@servera ~]# swapon /dev/sdb2
+----
+
+
+.. Verify that the new swap space is now available.
+
+
+[source,bash]
+----
+   [root@servera ~]# swapon --show
+   NAME      TYPE      SIZE USED PRIO
+   /dev/sdb2 partition 476M   0B   -2
+----
+
+
+.. Deactivate the swap space.
+
+
+[source,bash]
+----
+   [root@servera ~]# swapoff /dev/sdb2
+----
+
+
+.. Confirm that the swap space is deactivated.
+
+
+[source,bash]
+----
+   [root@servera ~]# swapon --show
+   [root@servera ~]#
+----
+
+
+. Enable the new swap space at system boot.
+
+
+.. Use the `lsblk` command `--fs` option to retrieve the partition UUID of the `/dev/sdb2` device. Note the partition UUID to use in future steps. The partition UUID might be different on your system.
+
+
+[source,bash]
+----
+[root@servera ~]# lsblk --fs /dev/sdb2
+NAME FSTYPE FSVER LABEL UUID ...
+sdb2 swap   1           968e395a-8d1a-4ff0-95aa-71e6671e0ecf
+----
+
+
+_6.2._ Add an entry to the `/etc/fstab` file. In the following command, replace the partition UUID with the one that you retrieved in the previous step.
+
+
+[source,text]
+----
+...output omitted...
+UUID=968e395a-8d1a-4ff0-95aa-71e6671e0ecf  swap  swap  defaults  0 0
+----
+
+
+_6.3._ Update the systemd daemon for the system to register the `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_6.4._ Enable the swap space by using the entry in the `/etc/fstab` file.
+
+
+[source,bash]
+----
+[root@servera ~]# swapon -a
+----
+
+
+_6.5._ Verify that the new swap space is enabled.
+
+
+[source,bash]
+----
+[root@servera ~]# swapon --show
+NAME      TYPE      SIZE USED PRIO
+/dev/sdb2 partition 476M   0B   -2
+----
+
+
+_7._ Reboot the servera machine. After the servera machine reboots, log in to the machine as the student user, and verify that the swap space is enabled.
+
+
+_7.1._ Reboot the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+Connection to servera closed by remote host.
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+_7.2._ Wait for the servera machine to reboot and log in as the student user.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@servera
+...output omitted...
+[student@servera ~]$
+----
+
+
+_7.3._ Verify that the swap space is enabled.
+
+
+[source,bash]
+----
+[student@servera ~]$ swapon --show
+NAME      TYPE      SIZE USED PRIO
+/dev/sdb2 partition 476M 0B   -2
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish storage-swap
+----
+

@@ -1,0 +1,93 @@
+= 4.6. Guided Exercise: Schedule a Recurring System Task with Cron
+
+
+Schedule a recurring system task by using the system crontab file in the Cron directory.
+
+
+== Outcomes
+
+* Schedule a recurring system job to count the number of active users.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start systasks-syscron
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use `student` as the password.
+
+
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Create a crontab file named `usercount` in the `/etc/cron.d` directory that generates a log message to indicate the number of active users in the system. Configure the crontab file to run as the root user every three minutes. Use the `logger "There are \`w -h | wc -l\` active users"` command to generate the log message. Confirm that the message is being logged by using the `tail -f /var/log/messages | grep --line-buffered "There are"` command.
+
+
+    _2.1._ Create the `/etc/cron.d/usercount` crontab file with the following content.
+
+
+    > The `` `w -h | wc -l` `` command retrieves a list of active users in the system and then counts them.
+
+
+[source,bash]
+----
+# Log the number of active users
+SHELL=/bin/bash
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=root
+*/3 * * * * root logger "There are `w -h | wc -l` active users"
+----
+
+
+_2.2._ Wait at least three minutes and confirm that the message is being logged. Use the `tail -f /var/log/messages | grep --line-buffered "There are"` command.
+
+
+The number of active users might differ on your system.
+
+
+[source,bash]
+----
+[root@servera ~]# tail -f /var/log/messages |\
+grep --line-buffered "There are"
+May 30 17:39:01 workstation root[5750]: There are 4 active users
+----
+
+
+_3._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish systasks-syscron
+----
+

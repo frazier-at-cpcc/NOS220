@@ -1,0 +1,490 @@
+= 14.5. Lab: Manage Network Security
+
+
+Control network connections to services by using the system firewall and the services that can bind to particular ports by using SELinux.
+
+
+== Outcomes
+
+* Configure the firewall and SELinux for a web server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start netsecurity-review
+----
+
+
+== Instructions
+
+Your company decided to run a new web application. This application listens on the 80/TCP and 1001/TCP ports. All changes that you make must persist across a reboot.
+
+
+[IMPORTANT]
+====
+The Red Hat Online Learning environment needs the 5900/TCP port to remain available to use the graphical interface. This port is also present under the `vnc-server` service. If you accidentally lock yourself out of the serverb machine, then you can try to recover by using the `ssh` command to your serverb machine from your workstation machine. The configuration on your machines already includes a custom zone named ROL that opens these ports.
+====
+
+
+. On the workstation machine, try to access the web server at http://serverb.lab.example.com and the virtual host at http://serverb.lab.example.com:1001. The index files are provisioned for each host, but the tests currently fail.
+
+
+. On the serverb machine, check for the issues that might be preventing access to the web server.
+
+
+. Configure SELinux to allow the `httpd` service to listen on the 1001/TCP port.
+
+
+. Open another terminal window from the workstation machine. Try to access the web server by using the `http://serverb.lab.example.com` and `http://serverb.lab.example.com:1001` URLs.
+
+
+. On the serverb machine, determine whether the correct ports are added in the firewalld service.
+
+
+. Add the 1001/TCP port to the permanent configuration for the public network zone.
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+   [root@serverb ~]# exit
+   logout
+   [student@serverb ~]$ exit
+   logout
+   Connection to serverb closed.
+   student@workstation:~$
+----
+
+
+. On the workstation machine, confirm that you can access the web server at the `http://serverb.lab.example.com` through the 80/TCP port and that it returns SERVER B. Verify that you can access the virtual host at `http://serverb.lab.example.com:1001` through the 1001/TCP port and that it returns VHOST 1.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the lab command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade netsecurity-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish netsecurity-review
+----
+
+
+== Solution
+
+
+Control network connections to services by using the system firewall and the services that can bind to particular ports by using SELinux.
+
+
+== Outcomes
+
+* Configure the firewall and SELinux for a web server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start netsecurity-review
+----
+
+
+== Instructions
+
+Your company decided to run a new web application. This application listens on the 80/TCP and 1001/TCP ports. All changes that you make must persist across a reboot.
+
+
+[IMPORTANT]
+====
+The Red Hat Online Learning environment needs the 5900/TCP port to remain available to use the graphical interface. This port is also present under the `vnc-server` service. If you accidentally lock yourself out of the serverb machine, then you can try to recover by using the `ssh` command to your serverb machine from your workstation machine. The configuration on your machines already includes a custom zone named ROL that opens these ports.
+====
+
+
+. On the workstation machine, try to access the web server at `http://serverb.lab.example.com` and the virtual host at `http://serverb.lab.example.com:1001`. The index files are provisioned for each host, but the tests currently fail.
+
+
+    _1.1._ Try to access the `http://serverb.lab.example.com` web server through the 80/TCP port. The web server should return SERVER B, but fails to connect.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverb.lab.example.com
+curl: (7) Failed to connect to serverb.lab.example.com port 80 after 3 ms: Could
+not connect to server
+----
+
+
+_1.2._ Try to access the `http://serverb.lab.example.com:1001` virtual host through the 1001/TCP port. The virtual host should return `VHOST 1`, but fails to connect as well.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverb.lab.example.com:1001
+curl: (7) Failed to connect to serverb.lab.example.com port 1001 after 2 ms:
+Could not connect to server
+----
+
+
+_2._ On the `serverb` machine, check for the issues that might be preventing access to the web server.
+
+
+_2.1._ Log in to the `serverb` machine as the `student` user and switch to the `root` user. Use `student` as the password.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@serverb
+...output omitted...
+[student@serverb ~]$ sudo -i
+[sudo] password for student: student
+[root@serverb ~]#
+----
+
+
+_2.2._ Check whether the `httpd` service is active.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl is-active httpd
+inactive
+----
+
+
+_2.3._ Try to start and enable the `httpd` service. The `httpd` service fails to start.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl enable --now httpd
+Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' →
+'/usr/lib/systemd/system/httpd.service'.
+Job for httpd.service failed because the control process exited with error code.
+See "systemctl status httpd.service" and "journalctl -xeu httpd.service" for
+details.
+----
+
+
+_2.4._ Check the status of the `httpd` service. Press `Q` to exit the session.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl status httpd.service
+× httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+     Active: failed (Result: exit-code) since Mon 2025-07-14 12:54:15 UTC; 1min 35s ago
+ Invocation: 8baa10be5ed844afa8c1254f710e5b62
+       Docs: man:httpd.service(8)
+    Process: 4202 ExecStart=/usr/sbin/httpd $OPTIONS -DFOREGROUND (code=exited, status=1/FAILURE)
+   Main PID: 4202 (code=exited, status=1/FAILURE)
+     Status: "Reading configuration..."
+   Mem peak: 3.6M
+        CPU: 53ms
+
+Jul 14 12:54:15 serverb systemd[1]: Starting httpd.service - The Apache HTTP Server...
+Jul 14 12:54:15 serverb (httpd)[4202]: httpd.service: Referenced but unset environment variable evaluates to an empty string: OPTIONS
+Jul 14 12:54:15 serverb httpd[4202]: (13)Permission denied: AH00072: make_sock: could not bind to address [::]:1001
+Jul 14 12:54:15 serverb httpd[4202]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:1001
+Jul 14 12:54:15 serverb httpd[4202]: no listening sockets available, shutting down
+Jul 14 12:54:15 serverb httpd[4202]: AH00015: Unable to open logs
+Jul 14 12:54:15 serverb systemd[1]: httpd.service: Main process exited, code=exited, status=1/FAILURE
+Jul 14 12:54:15 serverb systemd[1]: httpd.service: Failed with result 'exit-code'.
+Jul 14 12:54:15 serverb systemd[1]: Failed to start httpd.service - The Apache HTTP Server.
+----
+
+
+_2.5._ Check whether SELinux is blocking the `httpd` service from binding to the 1001/TCP port.
+
+
+[source,bash]
+----
+[root@serverb ~]# sealert -a /var/log/audit/audit.log
+100% done
+found 1 alerts in /var/log/audit/audit.log
+--------------------------------------------------------------------------------
+
+SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket
+port 1001.
+
+*****  Plugin bind_ports (99.5 confidence) suggests  ************************
+
+If you want to allow /usr/sbin/httpd to bind to network port 1001
+Then you need to modify the port type.
+Do
+# semanage port -a -t PORT_TYPE -p tcp 1001
+  where PORT_TYPE is one of the following: http_cache_port_t, http_port_t,
+jboss_management_port_t, jboss_messaging_port_t, ntop_port_t, puppet_port_t.
+
+...output omitted...
+----
+
+
+. Configure SELinux to allow the httpd service to listen on the 1001/TCP port.
+
+
+.. Use the `semanage` command to find the correct port type.
+
+
+[source,bash]
+----
+   [root@serverb ~]# semanage port -l | grep 'http'
+   http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+   http_cache_port_t              udp      3130
+   http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+   pegasus_http_port_t            tcp      5988
+   pegasus_https_port_t           tcp      5989
+----
+
+
+.. Bind the 1001/TCP port to the `http_port_t` context label.
+
+
+[source,bash]
+----
+   [root@serverb ~]# semanage port -a -t http_port_t -p tcp 1001
+----
+
+
+.. Confirm that the 1001/TCP port is bound to the `http_port_t` context label.
+
+
+[source,bash]
+----
+   [root@serverb ~]# semanage port -l | grep '^http_port_t'
+   http_port_t                    tcp      1001, 80, 81, 443, 488, 8008, 8009, 8443, 9000
+----
+
+
+.. Enable and start the httpd service.
+
+
+[source,bash]
+----
+   [root@serverb ~]# systemctl enable --now httpd
+----
+
+
+.. Verify that the httpd service is active.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl is-active httpd
+active
+----
+
+
+_3.6._ Verify that the `httpd` service is enabled.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl is-enabled httpd
+enabled
+----
+
+
+_4._ Open another terminal window from the workstation machine. Try to access the web server by using the `http://serverb.lab.example.com` and `http://serverb.lab.example.com:1001` URLs.
+
+
+_4.1._ Try to access the `http://serverb.lab.example.com` web server through the 80/TCP port. The web server should return `SERVER B`.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverb.lab.example.com
+SERVER B
+----
+
+
+_4.2._ Try to access the `http://serverb.lab.example.com:1001` virtual host through the 1001/TCP port. Access to the web server fails.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverb.lab.example.com:1001
+curl: (7) Failed to connect to serverb.lab.example.com port 1001 after 2 ms:
+Could not connect to server
+----
+
+
+_5._ On the serverb machine, determine whether the correct ports are added in the `firewalld` service.
+
+
+_5.1._ Verify that the default firewall zone is set to the `public` zone.
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --get-default-zone
+public
+----
+
+
+_5.2._ If the previous step does not return `public` as the default zone, then correct it with the following command:
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --set-default-zone public
+success
+----
+
+
+_5.3._ Determine the open ports that are listed in the `public` network zone.
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --zone=public --list-all
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: ens3
+  sources:
+  services: cockpit dhcpv6-client http ssh
+  ports:
+  protocols:
+  forward: yes
+  masquerade: no
+  forward-ports:
+  source-ports:
+  icmp-blocks:
+  rich rules:
+----
+
+
+_6._ Add the 1001/TCP port to the permanent configuration for the public network zone.
+
+
+_6.1._ Add the 1001/TCP port to the public network zone.
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --permanent --zone=public --add-port=1001/tcp
+success
+----
+
+
+_6.2._ Reload the firewall configuration.
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --reload
+success
+----
+
+
+_6.3._ Verify that the 1001/TCP port is added to the firewalld service.
+
+
+[source,bash]
+----
+[root@serverb ~]# firewall-cmd --zone=public --list-all
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: ens3
+  sources:
+  services: cockpit dhcpv6-client http ssh
+  ports: 1001/tcp
+  protocols:
+  forward: yes
+  masquerade: no
+  forward-ports:
+  source-ports:
+  icmp-blocks:
+  rich rules:
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+    [root@serverb ~]# exit
+    logout
+    [student@serverb ~]$ exit
+    logout
+    Connection to serverb closed.
+    student@workstation:~$
+----
+
+
+. On the workstation machine, confirm that you can access the web server at the `http://serverb.lab.example.com` through the 80/TCP port and that it returns SERVER B. Verify that you can access the virtual host at `http://serverb.lab.example.com:1001` through the 1001/TCP port and that it returns VHOST 1.
+
+
+.. Access the web server at `http://serverb.lab.example.com` through the 80/TCP port.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl http://serverb.lab.example.com
+    SERVER B
+----
+
+
+.. Access the virtual host at `http://serverb.lab.example.com:1001` through the 1001/TCP port.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl http://serverb.lab.example.com:1001
+    VHOST 1
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade netsecurity-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish netsecurity-review
+----
+
+

@@ -1,0 +1,303 @@
+= 19.5. Lab: Run Containers
+
+
+Create a container image, push the container image to a registry, and create a detached container.
+
+
+== Outcomes
+
+* Create a container image from a custom Containerfile.
+* Push the custom container image to a remote registry.
+* Create a detached container with port mapping.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start compreview-review4
+----
+
+
+== Specifications
+
+You work for Supernova, which uses Podman for container management. As the Cloud Infrastructure Engineer, you are tasked with configuring a development environment on the serverb machine for a new application. The application requires a web server container that is created from a customized container image.
+
+
+* You are asked to create the `podmgr` dedicated user on the `serverb` machine for container management. The user requires access to the company's internal container registry at `registry.lab.example.com:5000`.
+** Create the `podmgr` user and set `redhat` as the password for the user.
+** Log in to the `registry.lab.example.com:5000` registry to verify the local registry configuration. Use the `student` user and `redhat` as the password.
+
+
+* You are asked to deploy a detached web container as the `podmgr` user on the `serverb` machine.
+
+
+    > ### Important
+    > Open a new terminal tab to log in as the `podmgr` user and keep the SSH session open until you successfully grade all tasks of this activity. Containers do not persist after you exit the SSH session. Exiting the SSH session before you grade this activity will result in failed tasks. Configuring persistent containers is out of the scope of this lesson.
+
+
+** In the `~/http-dev` directory, create the `http-server:9.0` container image from a custom `Containerfile` that uses the `rhel10/httpd-24` base image.
+** The custom `Containerfile` must create an `index.html` file in the `/var/www/html` directory in the container. The message inside the `index.html` file must be `Welcome to the Supernova containerized webserver..`
+** The custom image must be available in the remote registry.
+** Create the `http-srv01` detached container. Use the `http-server:9.0` image from the remote registry.
+** Map the `30000` port from the local machine to the `8080` port in the container.
+** You must configure the firewall to make the container accessible from outside the server.
+
+
+* From the `workstation` machine, verify that the `http-srv01` web container serves the custom message that is defined in the container image.
+
+
+== Evaluation
+
+
+As the student user on the `workstation` machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review4
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+=== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review4
+----
+
+
+== Solution
+
+
+Create a container image, push the container image to a registry, and create a detached container.
+
+
+== Outcomes
+
+
+* Create a container image from a custom Containerfile.
+* Push the custom container image to a remote registry.
+* Create a detached container with port mapping.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start compreview-review4
+----
+
+
+== Specifications
+
+
+You work for Supernova, which uses Podman for container management. As the Cloud Infrastructure Engineer, you are tasked with configuring a development environment on the serverb machine for a new application. The application requires a web server container that is created from a customized container image.
+
+
+_Chapter 19_ | Comprehensive Review
+
+
+* You are asked to create the `podmgr` dedicated user on the `serverb` machine for container management. The user requires access to the company's internal container registry at `registry.lab.example.com:5000`.
+** Create the `podmgr` user and set `redhat` as the password for the user.
+** Log in to the `registry.lab.example.com:5000` registry to verify the local registry configuration. Use the `student` user and `redhat` as the password.
+
+
+* You are asked to deploy a detached web container as the `podmgr` user on the `serverb` machine.
+
+
+    > ### Important
+    > Open a new terminal tab to log in as the `podmgr` user and keep the SSH session open until you successfully grade all tasks of this activity. Containers do not persist after you exit the SSH session. Exiting the SSH session before you grade this activity will result in failed tasks. Configuring persistent containers is out of the scope of this lesson.
+
+
+** In the `~/http-dev` directory, create the `http-server:9.0` container image from a custom `Containerfile` that uses the `rhel10/httpd-24` base image.
+** The custom `Containerfile` must create an `index.html` file in the `/var/www/html` directory in the container. The message inside the `index.html` file must be `Welcome to the Supernova containerized webserver..`
+** The custom image must be available in the remote registry.
+** Create the `http-srv01` detached container. Use the `http-server:9.0` image from the remote registry.
+** Map the 30000 port from the local machine to the 8080 port in the container.
+** You must configure the firewall to make the container accessible from outside the server.
+
+
+* From the workstation machine, verify that the `http-srv01` web container serves the custom message that is defined in the container image.
+
+
+== Solution
+
+
+One possible solution to this exercise is provided. You might use a different method to achieve the specified outcome.
+
+
+To better prepare you for real-world challenges, the solution that is provided might not include commands, code blocks, or steps for all tasks.
+
+
+If the grading script fails, then the system displays a hint about what content to review.
+
+
+. Log in to the `serverb` machine as the `student` user. Create the `podmgr` user.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ sudo useradd podmgr
+   [sudo] password for student: student
+   [student@serverb ~]$ sudo passwd podmgr
+   New password: redhat
+   BAD PASSWORD: The password is shorter than 8 characters
+   Retype new password: redhat
+   passwd: password updated successfully
+----
+
+
+. Configure the firewall on the `serverb` machine to open TCP port 30000. Make the change persistent.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ sudo firewall-cmd --add-port=30000/tcp
+   success
+   [student@serverb ~]$ sudo firewall-cmd --add-port=30000/tcp --permanent
+   success
+----
+
+
+. Exit the `student` user session. Log in to the `serverb` machine as the `podmgr` user. Then, log in to the container registry as the `student` user and use `redhat` as the password.
+
+
+[source,bash]
+----
+   [podmgr@serverb ~]$ podman login registry.lab.example.com:5000
+   Username: student
+   Password: redhat
+   Login Succeeded!
+----
+
+
+. Create the `~/http-dev` directory. In the directory, create a `Containerfile` that matches the following content:
+
+
+[source,dockerfile]
+----
+   FROM registry.lab.example.com:5000/rhel10/httpd-24
+   RUN echo "Welcome to the Supernova containerized webserver." \
+     > /var/www/html/index.html
+----
+
+
+. Build the `http-server:9.0` custom container image and push it to the registry.
+
+
+[source,bash]
+----
+[podmgr@serverb ~]$ podman build -t http-server:9.0 ~/http-dev/
+...output omitted...
+
+[podmgr@serverb ~]$ podman image push localhost/http-server:9.0 \
+registry.lab.example.com:5000/http-server:9.0
+...output omitted...
+----
+
+
+. Create the `http-srv01` detached container. Set up port forwarding from port 30000 on the host to container port 8080.
+
+
+[source,bash]
+----
+[podmgr@serverb ~]$ podman run -d --name http-srv01 \
+-p 30000:8080 registry.lab.example.com:5000/http-server:9.0
+----
+
+
+. From another terminal on the workstation machine, verify that the `http-srv01` container serves the custom message that is defined in the container image.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://serverb.lab.example.com:30000
+Welcome to the Supernova containerized webserver.
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review4
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the workstation machine, change to the student user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review4
+----
+

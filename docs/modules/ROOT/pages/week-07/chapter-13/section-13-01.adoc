@@ -1,0 +1,225 @@
+= 13.1. Regaining Superuser Access and Resetting the Root Password
+
+
+== Objectives
+
+* Gain administrative access to a system when the superuser password is unknown or is locked.
+
+
+== Resetting the root Password from the Boot Loader
+
+One task that every system administrator should be able to accomplish is resetting a root user's lost password. This task is trivial if the administrator is still logged in, either as the root user or as an unprivileged user with full Sudo access. However, this task is a little more complex when the administrator is not logged in because it requires rebooting the system into a special state known as a _rescue environment_ or _rescue mode_.
+
+
+In Red Hat Enterprise Linux 10, you can enter rescue mode to change a forgotten root password by using one of two methods:
+
+
+* With rescue media (recommended)
+* Without rescue media
+
+
+=== With Rescue Media
+
+The recommended approach is to use rescue media, which enables you to boot a small Red Hat Enterprise Linux environment from installation media, such as a CD-ROM or an ISO file, instead of from the system's hard drive.
+
+
+To boot into rescue mode, you must be able to use one of the following installation media devices or files to boot the system:
+
+
+* For a physical machine, use installation media such an a CD-ROM or a USB flash device.
+* For a virtual machine, use ISO files.
+
+
+When using rescue media, be sure that the image is the same as the system. For example, for a RHEL 10 system, you must use a RHEL 10 image.
+
+
+As part of the network installation media, Red Hat provides a minimum installation image: `Red Hat Enterprise Linux 10.0 Boot ISO`. You can use this boot ISO image as rescue media to reboot the system and reset the root password.
+
+
+_Chapter 13 |_ Recovering Superuser Access
+
+
+To use this image as rescue media, follow these steps:
+
+
+. Reboot the system.
+
+
+. During the system reboot, select the `boot.iso` image to boot from. The process to select alternate media to boot from varies based on your environment.
+
+
+. From the GRUB2 menu, go to _Troubleshooting > Rescue a Red Hat Enterprise Linux system_.
+
+
+The image shows a GRUB version 2.12 menu screen with the following options:
+* Install Red Hat Enterprise Linux 10.0
+* Test this media & install Red Hat Enterprise Linux 10.0
+* _\_Troubleshooting -->*
+
+
+At the bottom, it says: "Use the ↑ and ↓ keys to select which entry is highlighted. Press enter to boot the selected OS, 'e' to edit the commands before booting or 'c' for a command-line."
+Figure 14. The GRUB2 menu
+
+
+The image shows a GRUB version 2.12 menu screen under the Troubleshooting submenu with the following options:
+* Install Red Hat Enterprise Linux 10.0 in basic graphics mode
+* _\_Rescue a Red Hat Enterprise Linux system*
+* Boot first drive
+* Boot second drive
+
+
+At the bottom, it says: "Use the ↑ and ↓ keys to select which entry is highlighted. Press enter to boot the selected OS, 'e' to edit the commands before booting or 'c' for a command-line. ESC to return previous menu."
+Figure 15. Selecting rescue mode
+
+
+. In the rescue environment menu, select `Continue` by pressing `1` and then press `Enter` to mount the system normally.
+
+
+Starting installer, one moment...
+libreport is not available in this environment - bug reporting disabled
+anaconda 40.22.3.26-1.el10_0 for Red Hat Enterprise Linux 10.0 started.
+* installation log files are stored in /tmp during the installation
+* shell is available on TTY2 and in second TMUX pane (ctrl+b, then press 2)
+* when reporting a bug add logs from /tmp as separate text/plain attachments
+Rescue
+
+
+The rescue environment will now attempt to find your Linux installation and
+mount it under the directory : /mnt/sysroot. You can then make any changes
+required to your system. Choose '1' to proceed with this step.
+You can choose to mount your file systems read-only instead of read-write by
+choosing '2'.
+If for some reason this process does not work choose '3' to skip directly to a
+shell.
+
+
+1) Continue
+2) Read-only mount
+3) Skip to shell
+4) Quit (Reboot)
+
+
+Please make a selection from the above: 1
+
+
+Figure 16. Entering rescue mode
+
+
+. At the shell prompt, change the root directory to the `/mnt/sysroot` directory.
+
+
+[source,bash]
+----
+bash-5.2# chroot /mnt/sysroot
+----
+
+
+. Change the root password to the desired password.
+
+
+[source,bash]
+----
+bash-5.2# passwd root
+New password: provide_password
+Retype new password: provide_password
+passwd: password updated successfully
+----
+
+
+. Ensure that all unlabeled files, including the `/etc/shadow` file at this point, is relabeled during boot.
+
+
+[IMPORTANT]
+====
+Because the system has not yet enabled SELinux, any file that you create is not labeled with an SELinux context. Some tools, such as the `passwd` command, first create a temporary file, and then replace it with the file that is intended for editing, which effectively creates a file without an SELinux context. For this reason, when you use the `passwd` command in rescue mode, the `/etc/shadow` file is not labeled with an SELinux context.
+====
+
+
+[source,bash]
+----
+bash-5.2# touch /.autorelabel
+----
+
+
+. Type the `exit` command twice to reboot your system. The first command exits the `chroot` command, and the second command exits rescue mode and reboots the system.
+
+
+[source,bash]
+----
+bash-5.2# exit
+exit
+bash-5.2# exit
+----
+
+
+At this point, the system continues booting, performs a full SELinux relabeling, and then reboots again.
+
+
+== Without Rescue Media
+
+As an alternative to using rescue media, you can also access the rescue environment by configuring the system to emulate rescue mode. To achieve this system state, pass the `init /bin/bash` option to the kernel, and then remount the root file-system in read/write mode.
+
+
+[WARNING]
+====
+This method is risky and must be performed with caution.
+====
+
+
+. Reboot the system.
+. Interrupt the boot-loader countdown by pressing `Esc`.
+. Boot with the `init=/bin/bash` argument.
+    a. In the GRUB2 menu, move the cursor to the kernel entry to boot.
+    b. Press `E` to edit the selected entry.
+    c. Move the cursor to the kernel command line (the line that starts with the `linux` text).
+    d. Remove any `console=` options from the line.
+    e. Move to the end of the line by pressing `Ctrl` + `E`.
+    f. Add the string `init=/bin/bash` to the end after space.
+    g. Press `Ctrl` + `X` to boot with the changes.
+. Wait for the system to finish booting.
+. The root (/) file system is mounted as read-only. Changing the root password requires the root file system to be mounted as read/write. Remount the root file system in read/write mode:
+
+
+[source,bash]
+----
+bash-5.2# mount -o remount,rw /
+----
+
+
+. Set a new root password.
+
+
+[source,bash]
+----
+bash-5.2# passwd
+----
+
+
+. Create the hidden `.autorelabel` file to relabel the SELinux context in all files at the next system boot.
+
+
+[source,bash]
+----
+bash-5.2# touch /.autorelabel
+----
+
+
+. Reboot the system.
+
+
+[source,bash]
+----
+bash-5.2# exec /sbin/init
+----
+
+
+The system continues booting, performs a full SELinux relabeling, and then reboots again.
+
+
+[TIP]
+====
+`dracut.cmdline(7)` man page.
+
+How to Change a Forgotten or Lost Root Password?
+====
+

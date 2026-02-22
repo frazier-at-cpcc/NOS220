@@ -1,0 +1,310 @@
+= 19.2. Lab: Fix Boot Issues and Maintain Servers
+
+
+Troubleshoot and repair boot problems, update the system's default boot target, and schedule tasks to run on a recurring schedule as a nonprivileged user.
+
+
+== Outcomes
+
+* Diagnose boot-related issues.
+* Change the default boot target.
+* Schedule recurring jobs to run as a nonprivileged user.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start compreview-review1
+----
+
+
+== Specifications
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. Your duties include maintaining server stability, troubleshooting issues, and implementing automation to support the operations of clients.
+
+
+* On the workstation machine, run the `/tmp/rhcsa-break1` script. This script creates an issue with the boot process on the serverb machine and then reboots the serverb machine.
+
+
+[source,bash]
+----
+student@workstation:~$ bash /tmp/rhcsa-break1
+----
+
+
+* A client opened a case reporting that the serverb machine is down after rebooting the machine during maintenance tasks. The case description mentions that the server is stuck at boot with errors related to mounting a partition. You have been asked to investigate and to fix the issue.
+** Access the console for the serverb machine and boot into emergency mode for maintenance. Look for any error messages on the console that relate to a problem with mounting a partition. Use `redhat` as the password.
+** Remount the root file system in read/write mode.
+** Try to mount all the other file systems and identify the file system that fails to mount.
+** Edit the `/etc/fstab` file to fix the issue. Remove or comment out the incorrect line.
+** Reboot the serverb machine and confirm that the system now boots without errors.
+
+
+* On the workstation machine, run the `/tmp/rhcsa-break2` script. This script changes the default target from the `multi-user` target to the `graphical` target on the serverb machine and then reboots the serverb machine.
+
+
+[source,bash]
+----
+student@workstation:~$ bash /tmp/rhcsa-break2
+----
+
+
+* To reduce the unnecessary consumption of CPU and memory resources on the serverb machine, you have been asked to ensure that the `multi-user` target is the default target.
+** Determine the default target on the serverb machine, and change to the `multi-user` target if it is not the default target.
+** Ensure that the configuration persists after reboot.
+
+
+* On the serverb machine, the student user stores some important documents in their home directory. To prevent data loss, the student user's home directory must be backed up. You have been assigned the task of scheduling a recurring job that meets the following criteria:
+** A backup script is available at the `/home/student/RH134/labs/compreview-review1/backup-home.sh` file. The `backup-home.sh` script backs up the `/home/student` directory from the serverb machine to the servera machine in the `/home/student/serverb-backup` directory.
+
+
+* Verify the permissions of the `backup-home.sh` script and ensure that the script is executable.
+* On the _serverb_ machine, schedule a recurring job as the _student_ user that executes the `backup-home.sh` script hourly between 7 PM and 9 PM every day, except on Saturday and Sunday.
+
+
+* Reboot the _serverb_ machine and wait for the boot to complete before grading.
+
+
+== Evaluation
+
+
+As the _student_ user on the _workstation_ machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review1
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the _workstation_ machine, change to the _student_ user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review1
+----
+
+
+== Solution
+
+
+Troubleshoot and repair boot problems, update the system's default boot target, and schedule tasks to run on a recurring schedule as a nonprivileged user.
+
+
+== Outcomes
+
+
+* Diagnose boot-related issues.
+* Change the default boot target.
+* Schedule recurring jobs to run as a nonprivileged user.
+
+
+[NOTE]
+====
+The allocated time for this activity is 30 minutes.
+
+If you need additional time to complete the task, then you must revisit the course content again, or practice more.
+====
+
+
+== Prerequisites
+
+
+[WARNING]
+====
+If you previously used this lab environment to work on other labs, then save any previous lab work that you want to keep, and you must then delete the existing lab environment and create a new one.
+
+If you already reset the lab environment, then you are ready to continue.
+====
+
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start compreview-review1
+----
+
+
+== Specifications
+
+
+You are a Linux system administrator at Quasar Technologies, an IT services company that provides managed hosting and cloud infrastructure to clients. Your duties include maintaining server stability, troubleshooting issues, and implementing automation to support the operations of clients.
+
+
+_Chapter 19_ | Comprehensive Review
+
+
+* On the workstation machine, run the `/tmp/rhcsa-break1` script. This script creates an issue with the boot process on the serverb machine and then reboots the serverb machine.
+
+
+[source,bash]
+----
+  student@workstation:~$ bash /tmp/rhcsa-break1
+----
+
+
+* A client opened a case reporting that the serverb machine is down after rebooting the machine during maintenance tasks. The case description mentions that the server is stuck at boot with errors related to mounting a partition. You have been asked to investigate and to fix the issue.
+* Access the console for the serverb machine and boot into emergency mode for maintenance. Look for any error messages on the console that relate to a problem with mounting a partition. Use `redhat` as the password.
+* Remount the root file system in read/write mode.
+* Try to mount all the other file systems and identify the file system that fails to mount.
+* Edit the `/etc/fstab` file to fix the issue. Remove or comment out the incorrect line.
+* Reboot the serverb machine and confirm that the system now boots without errors.
+
+
+* On the workstation machine, run the `/tmp/rhcsa-break2` script. This script changes the default target from the multi-user target to the graphical target on the serverb machine and then reboots the serverb machine.
+
+
+[source,bash]
+----
+  student@workstation:~$ bash /tmp/rhcsa-break2
+----
+
+
+* To reduce the unnecessary consumption of CPU and memory resources on the serverb machine, you have been asked to ensure that the multi-user target is the default target.
+* Determine the default target on the serverb machine, and change to the multi-user target if it is not the default target.
+* Ensure that the configuration persists after reboot.
+
+
+* On the serverb machine, the student user stores some important documents in their home directory. To prevent data loss, the student user's home directory must be backed up. You have been assigned the task of scheduling a recurring job that meets the following criteria:
+* A backup script is available at the `/home/student/RH134/labs/compreview-review1/backup-home.sh` file. The `backup-home.sh` script backs up the `/home/student` directory from the serverb machine to the servera machine in the `/home/student/serverb-backup` directory.
+
+
+* Verify the permissions of the `backup-home.sh` script and ensure that the script is executable.
+* On the `serverb` machine, schedule a recurring job as the `student` user that executes the `backup-home.sh` script hourly between 7 PM and 9 PM every day, except on Saturday and Sunday.
+
+
+* Reboot the `serverb` machine and wait for the boot to complete before grading.
+
+
+== Solution
+
+
+One possible solution to this exercise is provided. You might use a different method to achieve the specified outcome.
+
+
+To better prepare you for real-world challenges, the solution that is provided might not include commands, code blocks, or steps for all tasks.
+
+
+If the grading script fails, then the system displays a hint about what content to review.
+
+
+. On the `workstation` machine, run the `/tmp/rhcsa-break1` script, and wait for the `serverb` machine to boot.
+
++
+[source,bash]
+----
+   student@workstation:~$ bash /tmp/rhcsa-break1
+   ...output omitted...
+----
+
+
+. Open the `serverb` console, where the machine boots into the emergency mode, and then resolve the boot issue.
+.. Use the `mount` command to remount the root file system in read/write mode.
+.. Use the `mount` command to mount the other file systems to find the file system that the system cannot mount.
+.. Edit the `/etc/fstab` file to remove the incorrect line, and use the `systemctl daemon-reload` command to update the systemd daemon.
+.. Reboot the `serverb` machine, and wait for the boot process to complete.
+
+
+. On the `workstation` machine, run the `/tmp/rhcsa-break2` script and wait for the `serverb` machine to reboot before proceeding.
+
+
+. Set the `multi-user.target` as the default target on the `serverb` machine.
+
+
+. Reboot the `serverb` machine.
+
+
+. Wait until the `serverb` machine boots, and then log in as the `student` user.
+
+
+. Make the `backup-home.sh` script executable.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ chmod +x ~/RH134/labs/compreview-review1/backup-home.sh
+----
+
+
+. Edit the student user crontab file by using the `crontab` command.
+
+
+. Add the following content to the crontab file:
+
+
+[source,text]
+----
+   0 19-21 * * Mon-Fri /home/student/RH134/labs/compreview-review1/backup-home.sh
+----
+
+
+. Reboot the `serverb` machine and wait for the boot process to complete.
+
+
+== Evaluation
+
+
+As the `student` user on the `workstation` machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[NOTE]
+====
+If the task fails the grading script, then you receive hints about what content to review.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade compreview-review1
+----
+
+
+Evaluate the time allocated for this activity against the time it took you to complete it. If you used more time than allocated, then you must revisit the course content again, or practice more.
+
+
+== Finish
+
+
+On the `workstation` machine, change to the `student` user home directory and use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish compreview-review1
+----
+

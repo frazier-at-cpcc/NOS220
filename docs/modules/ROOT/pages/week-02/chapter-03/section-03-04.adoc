@@ -1,0 +1,176 @@
+= 3.4. Guided Exercise: Schedule Recurring User Jobs
+
+
+Schedule and inspect recurring jobs by setting up Cron jobs as a regular user.
+
+
+=== Outcomes
+
+* Schedule recurring jobs to run as a nonprivileged user.
+* Inspect the commands that a scheduled recurring job runs.
+* Remove scheduled recurring jobs.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scheduling-cron
+----
+
+
+=== Instructions
+
+. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+. Schedule a recurring job as the student user that appends the current date and time to the `/home/student/my_first_cron_job.txt` file every two minutes. Use the `date` command to display the current date and time. The job must run only from one day before to one day after the current time, not on any other day.
+
+
+    _2.1._ Use the `date` command to display the current date and time. Note the day of the week, which you need for the next steps.
+
+
+[source,bash]
+----
+[student@workstation ~]$ date
+Wed May 28 18:31:40 UTC 2025
+[student@servera ~]$
+----
+
+
+_2.2._ You can also use the `date -d "last day" +%a` command to display the day before the current time, and the `date -d "next day" +%a` command to display the day after the current time.
+
+
+[source,bash]
+----
+[student@servera ~]$ date -d "last day" +%a
+Tue
+[student@servera ~]$ date -d "next day" +%a
+Thu
+----
+
+
+_2.3._ Open the crontab file with the default text editor.
+
+
+[source,bash]
+----
+[student@servera ~]$ crontab -e
+----
+
+
+_2.4._ Insert the following line. Replace the range of days to be one day before to one day after the current day. For example, if the current day is Wednesday (Wed) then the range of days is Tue-Thu.
+
+
+[source,text]
+----
+*/2 * * * Tue-Thu /usr/bin/date >> /home/student/my_first_cron_job.txt
+----
+
+
+_2.5._ Save the changes and exit the editor. When the editor exits, the following output is shown:
+
+
+[source,text]
+----
+no crontab for student - using an empty one
+crontab: installing new crontab
+[student@servera ~]$
+----
+
+
+_3._ Use the `crontab -l` command to list the scheduled recurring jobs. Inspect the command that you scheduled to run as a recurring job in the preceding step.
+
+
+Verify that the job runs the `/usr/bin/date` command and appends its output to the `/home/student/my_first_cron_job.txt` file.
+
+
+[source,bash]
+----
+[student@servera ~]$ crontab -l
+*/2 * * * Tue-Thu /usr/bin/date >> /home/student/my_first_cron_job.txt
+----
+
+
+_4._ Instruct your shell prompt to sleep until the `/home/student/my_first_cron_job.txt` file is created because of the successful execution of the recurring job that you scheduled. Wait for your
+
+
+shell prompt to return.
+
+
+The `while` command uses `! test -f` to continue to run a loop, and sleeps for one second until the `my_first_cron_job.txt` file is created in the `/home/student` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ while ! test -f my_first_cron_job.txt; do sleep 1s; done
+----
+
+
+. Verify that the contents of the `/home/student/my_first_cron_job.txt` file match the output of the `date` command.
+
+
+[source,bash]
+----
+   [student@servera ~]$ cat my_first_cron_job.txt
+   Wed May 28 18:34:01 UTC 2025
+----
+
+
+. Remove all the scheduled recurring jobs for the student user, and verify that no recurring jobs exist for the student user.
+
+
+.. Remove all the scheduled recurring jobs for the student user.
+
+
+[source,bash]
+----
+   [student@servera ~]$ crontab -r
+   ...output omitted...
+----
+
+
+.. Verify that no recurring jobs exist for the student user.
+
+
+[source,bash]
+----
+   [student@servera ~]$ crontab -l
+   no crontab for student
+----
+
+
+.. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+   [student@servera ~]$ exit
+   logout
+   Connection to servera closed.
+   student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scheduling-cron
+----
+

@@ -1,0 +1,19 @@
+= Week 5 Overview
+
+
+
+_Chapters covered:_ Chapter 7. Archiving Files, Chapter 8. Transferring Files, Chapter 9. Tuning System Performance
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Create, list, and extract compressed tar archives
+* Transfer files securely between systems using scp and sftp
+* Synchronize files and directories between systems with rsync
+* Select and apply system tuning profiles with tuned
+* Adjust process scheduling priority with nice and renice
+

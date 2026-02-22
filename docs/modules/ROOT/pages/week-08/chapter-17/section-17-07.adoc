@@ -1,0 +1,322 @@
+= 17.7. Lab: Manage Containers with Podman
+
+
+Create, run, and build containers and container images with the latest version of container management tools.
+
+
+== Outcomes
+
+* Build a container image from a Containerfile.
+* Push a container image to a remote registry.
+* Run a detached container and expose a port to your local machine.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start containers-review
+----
+
+
+== Instructions
+
+. Log in to the `registry.lab.example.com:5000` remote registry. Use `student` as the username, and `redhat` as the password.
+
+
+. Search the remote registry for an HTTP image to run a web server, and then run a detached container by using the image.
+
+
+. Create the `custom_app` image with `1.0` as the tag by using a Containerfile present in the `~/custom_app` directory. Use the `rhel10/httpd-24` image as the base image, and add the `This is my containerized webserver.` text to the `/var/www/html/index.html` file.
+
+
+. Push the `custom_app:1.0` container image to the `registry.lab.example.com:5000` remote registry, and assign the `1.0` tag. Delete the image locally.
+
+
+. Run a detached container named `my_app` that uses the `custom_app` image. Expose the 8080 port of the container to the 8080 port in the workstation machine. Verify that the container runs the web server on the 8080 port of the workstation machine, and displays the `This is my containerized webserver.` text.
+
+
+[IMPORTANT]
+====
+Do not exit the SSH session that you use to create the container. Containers do not persist after you exit the SSH session. Exiting the SSH session before you grade this activity will result in failed tasks. Configuring persistent containers is out of the scope of this lesson.
+====
+
+
+== Evaluation
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade containers-review
+----
+
+
+== Finish
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish containers-review
+----
+
+
+== Solution
+
+
+Create, run, and build containers and container images with the latest version of container management tools.
+
+
+== Outcomes
+
+* Build a container image from a Containerfile.
+* Push a container image to a remote registry.
+* Run a detached container and expose a port to your local machine.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start containers-review
+----
+
+
+== Instructions
+
+. Log in to the `registry.lab.example.com:5000` remote registry. Use `student` as the username, and `redhat` as the password.
+
+
+.. Log in to the `registry.lab.example.com:5000` registry. Use `student` as the username and `redhat` as the password.
+
+
+    > _Note_
+    > If you are already logged in to the registry, then you do not need to authenticate again. You can proceed with the next steps.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman login registry.lab.example.com:5000
+    Username: student
+    Password: redhat
+    Login Succeeded!
+----
+
+
+. Search the remote registry for an HTTP image to run a web server, and then run a detached container by using the image.
+
+
+.. Search the `registry.lab.example.com:5000` registry for an HTTP image.
+
+
+The classroom registry includes the `rhel10/httpd-24` image that contains the httpd service.
+
+
+[source,bash]
+----
+student@workstation:~$ podman search registry.lab.example.com:5000/
+NAME                                          DESCRIPTION
+...output omitted...
+registry.lab.example.com:5000/rhel10/httpd-24
+registry.lab.example.com:5000/rhel10/rhel-bootc
+registry.lab.example.com:5000/ubi10/ubi
+registry.lab.example.com:5000/ubi8/ubi
+----
+
+
+_2.2._ Pull the matching container image to your machine.
+
+
+[source,bash]
+----
+student@workstation:~$ podman pull registry.lab.example.com:5000/rhel10/httpd-24
+...output omitted...
+Writing manifest to image destination
+53d5...720d
+----
+
+
+_2.3._ Verify that the HTTP image is listed in your machine.
+
+
+[source,bash]
+----
+student@workstation:~$ podman images
+REPOSITORY                          TAG      IMAGE ID     CREATED      SIZE
+registry...m:5000/rhel10/httpd-24   latest   53d5db9e1d42 2 months ago 326 MB
+----
+
+
+_3._ Create the `custom_app` image with `1.0` as the tag by using a Containerfile present in the `~/custom_app` directory. Use the `rhel10/httpd-24` image as the base image, and add the `This is my containerized webserver.` text to the `/var/www/html/index.html` file.
+
+
+_3.1._ Create the `~/custom_app` directory.
+
+
+[source,bash]
+----
+student@workstation:~$ mkdir custom_app
+----
+
+
+_3.2._ Create the `~/custom_app/Containerfile` file with the following content.
+
+
+The Containerfile adds a customized message to the web server main page.
+
+
+[source,dockerfile]
+----
+FROM registry.lab.example.com:5000/rhel10/httpd-24
+RUN echo "This is my containerized webserver." > /var/www/html/index.html
+----
+
+
+_3.3._ Create the container image from the container file. Define `1.0` as the tag of the image.
+
+
+[source,bash]
+----
+student@workstation:~$ podman build -t custom_app:1.0 /home/student/custom_app/.
+STEP 1/2: FROM registry.lab.example.com:5000/rhel10/httpd-24
+STEP 2/2: RUN echo "This is my containerized webserver." >
+/var/www/html/index.html
+COMMIT custom_app:1.0
+--> f8f36fe8e2ed
+Successfully tagged localhost/custom_app:1.0
+f8f3...a324
+----
+
+
+_3.4._ Verify that the container image exists locally.
+
+
+[source,bash]
+----
+student@workstation:~$ podman images
+REPOSITORY                           TAG           IMAGE ID           CREATED         SIZE
+localhost/custom_app                 1.0           f8f36fe8e2ed       17 seconds ago  326 MB
+...output omitted...
+----
+
+
+_4._ Push the `custom_app:1.0` container image to the `registry.lab.example.com:5000` remote registry, and assign the `1.0` tag. Delete the image locally.
+
+
+_4.1._ Push the `custom_app:1.0` container image to the remote registry.
+
+
+[source,bash]
+----
+student@workstation:~$ podman image push \
+localhost/custom_app:1.0 \
+registry.lab.example.com:5000/custom_app:1.0
+...output omitted...
+Writing manifest to image destination
+----
+
+
+_4.2._ Verify that the image is present in the remote registry.
+
+
+[source,bash]
+----
+student@workstation:~$ podman search registry.lab.example.com:5000/
+NAME                                                                 DESCRIPTION
+registry.lab.example.com:5000/custom_app
+...output omitted...
+----
+
+
+_4.3._ Remove the `custom_app` image locally.
+
+
+[source,bash]
+----
+student@workstation:~$ podman rmi localhost/custom_app:1.0
+Untagged: localhost/custom_app:1.0
+Deleted: f8f3...a324
+----
+
+
+_5._ Run a detached container named `my_app` that uses the `custom_app` image. Expose the 8080 port of the container to the 8080 port in the workstation machine. Verify that the container runs
+
+
+the web server on the 8080 port of the workstation machine, and displays the `This is my containerized webserver.` text.
+
+
+[IMPORTANT]
+====
+Do not exit the SSH session that you use to create the container. Containers do not persist after you exit the SSH session. Exiting the SSH session before you grade this activity will result in failed tasks. Configuring persistent containers is out of the scope of this lesson.
+====
+
+
+_5.1._ Run a detached container named `my_app` that uses the `custom_app` image. Expose the 8080 port of the container to the 8080 port in the workstation machine.
+
+
+[source,bash]
+----
+student@workstation:~$ podman run -d \
+-p 8080:8080 \
+--name my_app \
+registry.lab.example.com:5000/custom_app:1.0
+Trying to pull registry.lab.example.com:5000/custom_app:1.0...
+...output omitted...
+Writing manifest to image destination
+f033...632c
+----
+
+
+_5.2._ Verify that the `my_app` container is running.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps
+... IMAGE                                  ... STATUS          ... NAMES
+... registry...com:5000/custom_app:latest ... Up 11 seconds ... my_app
+----
+
+
+_5.3._ Verify that the container displays the `This is my containerized webserver.` content on the 8080 port of the workstation machine.
+
+
+[source,bash]
+----
+student@workstation:~$ curl localhost:8080
+This is my containerized webserver.
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade containers-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish containers-review
+----
+
+

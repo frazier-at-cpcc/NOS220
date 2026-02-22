@@ -1,0 +1,151 @@
+= 5.6. Guided Exercise: Find and Interpret System Journal Log Entries
+
+
+Find log entries of the system journal by using different criteria to review the system status.
+
+
+== Outcomes
+
+* Search the system journal for entries to record events based on different criteria.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start logs-systemd
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$
+----
+
+
+. Use the `journalctl` command `_PID=1` option to display only log events that originate from the systemd PID 1 process. To quit from the `journalctl` command, press `q`.
+
+
+   The following output might differ on your system:
+
+[source,bash]
+----
+   [student@servera ~]$ journalctl _PID=1
+   Jun 05 18:46:37 localhost systemd[1]: Finished systemd-sysctl.service...
+   Jun 05 18:46:37 localhost systemd[1]: Finished systemd-tmpfiles-setup-dev...
+   Jun 05 18:46:37 localhost systemd[1]: Starting systemd-sysusers.service...
+   Jun 05 18:46:38 localhost systemd[1]: Finished systemd-vconsole-setup...
+   Jun 05 18:46:38 localhost systemd[1]: dracut-cmdline-ask.service - dracut...
+   Jun 05 18:46:38 localhost systemd[1]: Starting dracut-cmdline.service...
+   Jun 05 18:46:38 localhost systemd[1]: Finished systemd-sysusers.service...
+   lines 1-5 q
+----
+
+
+. Use the `journalctl` command `_UID=81` option to display all log events that originated from a system service with a UID of 81.
+
+
+[source,bash]
+----
+[student@servera ~]$ journalctl _UID=81
+Jun 05 18:46:47 servera.lab.example.com dbus-broker-launch[907]: Ready
+----
+
+
+. Use the `journalctl` command `-p warning` option to display log events with the warning or a higher priority.
+
+
+[source,bash]
+----
+   [student@servera ~]$ journalctl -p warning
+   Jun 05 18:46:37 localhost kernel: acpi PNP0A03:00: fail to add MMCONFIG...
+   Jun 05 18:46:38 localhost kernel: device-mapper: core: CONFIG_IMA++...
+   Jun 05 18:46:38 localhost rpc.idmapd[450]: Setting log level to 0
+   Jun 05 18:46:38 localhost rpc.idmapd[450]: libnfsidmap: Unable to
+   determine...
+   ...output omitted...
+   Jun 05 18:46:47 servera.lab.example.com (qbalance)[935]:
+   irqbalance.service:...
+   Jun 05 18:46:47 servera.lab.example.com chronyd[955]: commandkey directive...
+   Jun 05 18:46:47 servera.lab.example.com chronyd[955]: generatecommandkey...
+   Jun 05 18:46:47 servera.lab.example.com chronyd[955]: Could not open
+   keyfile...
+   lines 1-14 q
+----
+
+
+. Display all recorded log events in the past 10 minutes from the current time.
+
+
+[source,bash]
+----
+   [student@servera ~]$ journalctl --since "-10min"
+   Jun 05 19:02:41 servera sshd-session[2261]: Connection closed by
+   172.25.250.254 port 57114
+   Jun 05 19:02:53 servera NetworkManager[1029]: <info> [1749150173.4104]...
+   Jun 05 19:02:53 servera NetworkManager[1029]: <info> [1749150173.4118]...
+   ...output omitted...
+   Jun 05 19:03:38 servera NetworkManager[1029]: <info> [1749150218.4063]...
+   Jun 05 19:03:38 servera NetworkManager[1029]: <warn> [1749150218.4075]...
+   Jun 05 19:03:38 servera NetworkManager[1029]: <info> [1749150218.4077]...
+   lines 1-14 q
+----
+
+
+. Use the `journalctl` command `--since` and `_SYSTEMD_UNIT="sshd.service"` options to display all the recorded log events that originated from the sshd service since 09:00:00 this morning.
+
+
+[NOTE]
+====
+Online classrooms typically run on the UTC time zone. To obtain results that start at 9:00:00 AM in your local time zone, adjust your `--since` value by the amount of your offset from UTC. Alternatively, ignore your local time and use a value of 9:00 to locate journal entries that occurred since 9:00:00 in the time zone (probably UTC) that the servera machine used.
+====
+
+
+[source,bash]
+----
+[student@servera ~]$ journalctl --since 9:00:00 _SYSTEMD_UNIT="sshd.service"
+Jun 05 18:47:54 servera (sshd)[1409]: sshd.service: Referenced but unset...
+Jun 05 18:47:54 servera sshd[1409]: Server listening on 0.0.0.0 port 22.
+Jun 05 18:47:54 servera sshd[1409]: Server listening on :: port 22.
+Jun 05 18:48:02 servera sshd-session[1463]: Connection closed by 172.25....
+Jun 05 18:48:14 servera sshd-session[1470]: Connection closed by 172.25....
+Jun 05 18:48:39 servera sshd-session[1492]: Connection closed by 172.25....
+Jun 05 18:48:51 servera sshd-session[1499]: Connection closed by 172.25....
+...output omitted...
+lines 1-14 q
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-systemd
+----
+

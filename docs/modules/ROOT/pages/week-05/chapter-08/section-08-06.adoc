@@ -1,0 +1,16 @@
+= 8.6. Summary
+
+
+In this lesson, you learned how to securely transfer and synchronously copy files and directories between remote systems.
+
+
+Besides providing a secure remote shell, OpenSSH also provides the `sftp` and `scp` commands to transfer files securely to and from a remote system. Starting in Red Hat Enterprise Linux 10, the use of SCP can be disabled on the system.
+
+
+The `rsync` command securely synchronizes files between a local directory and a remote directory.
+
+
+
+_Note: The following watermark text appears vertically on the left margin of the page:_
+
+

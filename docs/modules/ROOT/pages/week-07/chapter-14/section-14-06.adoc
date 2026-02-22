@@ -1,0 +1,12 @@
+= 14.6. Summary
+
+
+In this lesson, you learned about securing network connections to services by using the system firewall, and enforcing the SELinux targeted policy to protect service ports through port labeling.
+
+
+The `firewalld` service is a dynamic firewall manager that works as a front end for the Linux kernel's netfilter framework. The `firewalld` service manages network traffic rules for packet filtering, network address translation, and port translation. The `firewalld` service classifies network traffic into zones. The `firewalld` service is managed by the `firewall-cmd` command-line tool or by the web console graphical interface.
+
+
+SELinux controls network access by labeling network ports and including rules in a service's targeted policy. If a service attempts to listen on a nonstandard port, and the port is not labeled with the correct SELinux type, then SELinux might block the attempt. The `semanage port` command manages the SELinux policy with regard to port labeling.
+
+

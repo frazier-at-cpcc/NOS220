@@ -1,0 +1,16 @@
+= 12.8. Summary
+
+
+In this lesson, you learned about the Red Hat Enterprise Linux boot process, how to control which services start at boot, and how to diagnose and repair file-system issues during boot time.
+
+
+The GRUB2 boot loader is the default boot loader for RHEL 10. It is responsible for loading the kernel and the `initramfs` image, and passing control to the kernel. GRUB2 also provides a menu interface to select which boot instance to launch, and to modify boot settings at runtime. You can use the `grubby` command to perform various boot management tasks, such as adding or removing kernel arguments, changing the default boot-menu entry, and viewing information about existing boot-menu entries.
+
+
+The systemd unit takes full control of the last part of the boot sequence, based on the default target. The `systemctl get-default` command provides information about the default systemd unit target, and the `set-default` subcommand sets a new default target. Administrators can switch to a different target during runtime by using the `systemctl isolate` command.
+
+
+The boot process could be interrupted by a file-system issue, such as a corrupted file system or an incorrect `/etc/fstab` file configuration. The emergency target boots into a minimal environment that enables troubleshooting. The `xfs_repair` command checks and repairs issues with XFS file systems. The `/etc/fstab` file might list a nonexistent device, giving an error at boot time and interrupting the boot process.
+
+
+

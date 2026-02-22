@@ -1,0 +1,25 @@
+= 9.6. Summary
+
+
+In Red Hat Enterprise Linux, TuneD is a powerful tool that simplifies performance and optimizes power efficiency through predefined tuning profiles.
+
+
+Users can manage TuneD profiles by using the `tuned-adm` command-line tool or the graphical web console.
+
+
+Users can influence the scheduling priorities of individual processes through the `nice` values. The `nice` value, which ranges from -20 (least "nice", highest priority) to +19 (most "nice", lowest priority), enables users to adjust a process's readiness to yield CPU time.
+
+
+The `top` and `ps` commands inspect the priority of running processes and their `nice` values.
+
+
+The `nice` command starts a process with a specific `nice` value.
+
+
+The `renice` command changes the `nice` value of an already running process.
+
+
+Only privileged users can decrease the `nice` value of a process to increase its priority.
+
+
+

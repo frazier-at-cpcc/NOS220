@@ -1,0 +1,287 @@
+= 4.1. Managing Repeating Jobs by Using Systemd Timer Units
+
+
+== Objectives
+
+* Investigate, interpret, and manage recurring system tasks that are scheduled as the systemd timer units.
+
+
+== Systemd Timer
+
+Starting from Red Hat Enterprise Linux 10, the systemd daemon and service manager replaces the traditional `cron` daemon for most of the scheduling system tasks, via the systemd timer units.
+
+
+A systemd timer unit is defined by a unit configuration file with a file name that ends with `.timer`. Timer units activate a unit of another type, which is usually a service. By default, the unit name matches the timer unit name. Timer units enable timer-based activation of other units and describe when to run another unit. The systemd timer unit logs timer events in system journals for ease of debugging.
+
+
+[NOTE]
+====
+Fuller discussion of the systemd timer units is beyond the scope of this section. For more information, see the `systemd(1)` man page.
+====
+
+
+== List Timer Units
+
+To list all timer units that are loaded in memory, use the `systemctl list-units` command. This command lists timer units that are active, pending, or failed. You can use the `--all` option to include inactive timer units.
+
+
+[source,bash]
+----
+root@host:~# systemctl list-units -t timer
+  UNIT                             LOAD   ACTIVE SUB     DESCRIPTION
+  dnf-makecache.timer              loaded active waiting dnf makecache --timer
+  fstrim.timer                     loaded active waiting Discard unused ...
+  fwupd-refresh.timer              loaded active waiting Refresh fwupd ...
+  logrotate.timer                  loaded active waiting Daily rotation ...
+  plocate-updatedb.timer           loaded active waiting Update the plocate ...
+  raid-check.timer                 loaded active waiting Weekly RAID setup ...
+  systemd-tmpfiles-clean.timer     loaded active waiting Daily Cleanup ...
+ ...output omitted...
+----
+
+
+The column headings are as follows:
+
+
+`UNIT`
+
+****
+The full name of the unit.
+****
+
+
+`LOAD`
+
+****
+Indicates whether the unit definition was loaded.
+****
+
+
+`ACTIVE`
+
+****
+Indicates whether the unit is active at a high level.
+****
+
+
+`SUB`
+
+****
+Shows the unit-type-specific detailed state of the unit; possible values vary by unit type.
+****
+
+
+`DESCRIPTION`
+
+****
+A brief description of the unit's purpose.
+****
+
+
+=== List Timer Unit Files
+
+You can list all installed timer unit files with the `systemctl list-unit-files` command. In contrast to the `systemctl list-units` command, the `systemctl list-unit-files` command also includes unit templates.
+
+
+[source,bash]
+----
+root@host:~# systemctl list-unit-files -t timer
+UNIT FILE                         STATE       PRESET
+dnf-makecache.timer               enabled     enabled
+fstrim.timer                      enabled     enabled
+fwupd-refresh.timer               enabled     enabled
+insights-client.timer             disabled    disabled
+logrotate.timer                   enabled     enabled
+mdadm-last-resort@.timer          static      -
+mdcheck_continue.timer            disabled    disabled
+mdcheck_start.timer               disabled    disabled
+mdmonitor-oneshot.timer           disabled    disabled
+plocate-updatedb.timer            enabled     enabled
+podman-auto-update.timer          disabled    disabled
+raid-check.timer                  enabled     enabled
+rhc-canonical-facts.timer         disabled    disabled
+systemd-sysupdate-reboot.timer    disabled    disabled
+systemd-sysupdate.timer           disabled    disabled
+systemd-tmpfiles-clean.timer      static      -
+
+16 unit files listed.
+----
+
+
+The column headings are as follows:
+
+
+UNIT FILE
+
+****
+The full name of the unit file.
+****
+
+
+STATE
+
+****
+Indicates the current enablement state of the unit.
+****
+
+
+PRESET
+
+****
+Indicates whether the unit is enabled by default.
+****
+
+
+=== Start and Stop Systemd Timer Units
+
+Use the `systemctl start` command to start a timer unit. To start the log rotation timer unit named logrotate, use the following command:
+
+
+[source,bash]
+----
+root@host:~# systemctl start logrotate.timer
+----
+
+
+Use the `systemctl stop` command to stop a timer unit. To stop the log rotation timer unit named logrotate, use the following command:
+
+
+[source,bash]
+----
+root@host:~# systemctl stop logrotate.timer
+----
+
+
+== Enable and Disable Systemd Timer Units
+
+Use the `systemctl enable` command to enable a systemd timer unit at system boot time. To enable the log rotation timer unit named logrotate, use the following command:
+
+
+[source,bash]
+----
+root@host:~# systemctl enable logrotate.timer
+----
+
+
+The `systemctl enable` command alone does not start the systemd unit. To enable and start the systemd unit in one step, include the `--now` switch:
+
+
+[source,bash]
+----
+root@host:~# systemctl enable --now logrotate.timer
+----
+
+
+Use the `systemctl disable` command to disable a timer unit at system boot time. To disable the log rotation timer unit named logrotate, use the following command:
+
+
+[source,bash]
+----
+root@host:~# systemctl disable logrotate.timer
+----
+
+
+The `systemctl disable` command alone does not stop the systemd unit. To disable and stop the systemd unit in one step, include the `--now` switch:
+
+
+[source,bash]
+----
+root@host:~# systemctl disable --now logrotate.timer
+----
+
+
+== Timer Unit Status
+
+You can use the `systemctl status` command to display the current status of a timer unit and its corresponding service unit.
+
+
+To show the current status of the logrotate timer and service units, use the following command:
+
+
+[source,bash]
+----
+root@host:~# systemctl status logrotate.timer
+● logrotate.timer - Daily rotation of log files
+     Loaded: loaded (/usr/lib/.../logrotate.timer; enabled; preset: enabled)
+     Active: active (waiting) since Wed 2025-05-28 23:28:22 UTC; 54min ago
+ Invocation: 3a95de54d4c04c539d43b3808c27e99a
+    Trigger: Fri 2025-05-30 00:48:43 UTC; 24h left
+   Triggers: ● logrotate.service
+       Docs: man:logrotate(8)
+             man:logrotate.conf(5)
+
+May 28 ... workstation systemd[1]: Started logrotate.timer - Daily ...
+----
+
+
+=== Example Timer Unit Configuration File
+
+The `sysstat` package provides the systemd timer unit, which is the `sysstat-collect.timer` service, to collect system statistics every 10 minutes.
+
+
+The following output shows the contents of the `/usr/lib/systemd/system/sysstat-collect.timer` configuration file:
+
+
+[source,ini]
+----
+...output omitted...
+[Unit]
+Description=Run system activity accounting tool every 10 minutes
+
+[Timer]
+OnCalendar=*:00/10
+
+[Install]
+WantedBy=sysstat.service
+----
+
+
+The `[Unit]` and `[Install]` sections contain configuration items that are common to all the systemd units. The timer-specific options are defined in the `[Timer]` section.
+
+
+In this example, the `OnCalendar=*:00/10` option signifies that this timer unit activates the corresponding `sysstat-collect.service` service unit every 10 minutes.
+
+
+You can specify more complex time intervals. For example, when the `OnCalendar` option is set to a value of `2025-07-* 12:35,37,39:16`, the timer unit activates the corresponding service unit at the 12:35:16, 12:37:16, and 12:39:16 times, on every day of July 2025.
+
+
+You can also specify relative timers by using the `OnUnitActiveSec` option. For example, when the `OnUnitActiveSec` option is set to a value of `15min`, the timer unit triggers the corresponding service
+
+
+unit to start 15 minutes after the last time that the service unit was activated.
+
+
+For more information about timer unit options, refer to the `systemd.timer(5)` man page.
+
+
+[IMPORTANT]
+====
+Do not modify any unit configuration files in the `/usr/lib/systemd/system` directory. The systemd unit overrides all configuration changes that are made in the `/usr/lib/systemd/system` directory. To modify a systemd unit's configuration, copy its unit configuration file from the `/usr/lib/systemd/system` directory to the `/etc/systemd/system` directory, and then modify the copied file to prevent any update to the provider package from overriding the changes. If two files exist with the same name in the `/usr/lib/systemd/system` and `/etc/systemd/system` directories, then the systemd timer unit parses the file in the `/etc/systemd/system` directory.
+====
+
+
+After you change the timer unit configuration file, use the `systemctl daemon-reload` command to ensure that the systemd timer unit loads the changes.
+
+
+[source,bash]
+----
+root@host:~# systemctl daemon-reload
+----
+
+
+After reloading the systemd daemon configuration, use the `systemctl` command to enable and immediately activate the timer unit.
+
+
+[source,bash]
+----
+root@host:~# systemctl enable --now UNITNAME.timer
+----
+
+
+=== References
+
+
+* `systemctl(1)`, `systemd.directives(7)`, `systemd.time(7)`, `systemd.timer(5)`, `systemd.syntax(7)`, and `systemd.unit(5)` man pages
+* For more information about systemd unit files, refer to the _Using Systemd Unit Files to Customize and Optimize Your System_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_systemd_unit_files_to_customize_and_optimize_your_system/index
+* Upstream systemd project site: https://systemd.io/
+

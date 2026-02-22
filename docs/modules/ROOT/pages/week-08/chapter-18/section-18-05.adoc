@@ -1,0 +1,294 @@
+= 18.5. Installing Red Hat Enterprise Linux by Using Image Mode
+
+
+== Objectives
+
+* Install Red Hat Enterprise Linux on a new server by using image mode.
+
+
+== Deploying a Bootable Container
+
+A bootable container image includes the kernel, the boot loader, and other operating system components that are otherwise excluded from application containers. Although you can launch a container instance from the `bootc` image to test an application that is built into the image, ultimately a bootable container image must be deployed to a host that boots from it.
+
+
+[mermaid]
+....
+graph TD
+    CF["Containerfile"] -->|Build| BCI["Bootable<br/>container image"]
+    BCI -.-> CDI["Convert to disk image"]
+    BCI -.-> CR["Container registry"]
+    CR -.-> A["Anaconda"]
+    
+    subgraph Deploy
+    CDI -.-> ED["Edge devices"]
+    CDI -.-> PC["Public clouds"]
+    CDI -.-> VH["Virtualization<br/>hosts"]
+    A -.-> BMS["Bare metal<br/>servers"]
+    end
+
+    style BCI stroke-dasharray: 5 5
+    style Deploy fill:none,stroke:#333,stroke-width:1px
+....
+
+_Figure 32. Using a bootable container to provision a host_
+
+
+When the contents of the image are installed on a physical or a virtual machine and the system boots up, the user space deployment itself does not run as a container. At this point, the container runtime that was used to build the image is no longer relevant. When the `bootc` tool is operating in deployed mode, the kernel that was installed from the image is executed during boot, and `systemd` runs as Process ID 1 to control all services, as is customary in Red Hat Enterprise Linux. The `bootc` tool is not a persistent daemon and does not impose any runtime overhead.
+
+
+== Bare-metal Deployment by Using Anaconda Kickstart
+
+
+To provision bare-metal servers, the recommended approach is to use the Anaconda installer's Kickstart feature, which supports image mode.
+
+
+A Kickstart file helps to automate installation by providing answers to all the configuration options that the interactive installer would normally prompt the user for, such as storage configuration, user management, and package selection.
+
+
+In general, all the standard commands and sections of a typical Kickstart file can be retained and used in image mode. The one notable exception is how software to be installed is specified. Traditionally, Anaconda is used in package mode and the `%packages` section in a Kickstart file is required to define software packages that you want to install:
+
+
+----
+%packages
+@^minimal-environment
+vim-enhanced
+%end
+----
+
+
+To use Kickstart in image mode, you must remove the `%packages` section and replace it with the `ostreecontainer` command, to indicate the registry and the bootable container to deploy on the target system. The container image must be derived from the official `rhel-bootc` base image.
+
+
+----
+ostreecontainer --url=registry.lab.example.com:5000/student/webserver-bootc
+----
+
+
+This command is a reference to the `libostree` project, which `bootc` currently depends on for storing the base container image. The use of OSTree is a design choice, and its role might decrease in the future.
+
+
+[NOTE]
+====
+The direct use of the `rpm-ostree` command to make system changes or to install content is not supported.
+====
+
+
+The RHEL bootc image is generic and does not include any configuration such as a default user account. To create user accounts and set passwords or to inject SSH public keys, you can use standard Kickstart commands. The following example sets the root password and creates a user account with administrator privileges:
+
+
+----
+rootpw --iscrypted $6$KUnFfrTzO8jv.PiH$YlBbOtXBkWzoMuRfb0.SpbQ....XDR1UuchoMG1
+user --name=student --groups=wheel --iscrypted --password=$6$JJlPUjtsQ....F2co
+----
+
+
+After you successfully adjust your Kickstart file for use in image mode, you can publish the file to make it available in your environment. The most popular choice is to copy the file to a web server that can be accessed on the local network.
+
+
+To start the Anaconda installer on a target system, you can choose from several methods. You might set up PXE services for network booting as a more advanced solution, or copy the RHEL binary installation ISO to a USB drive to boot the new machine manually. In either case, when the Anaconda boot menu starts on the target system, the `inst.ks=URL` argument must be provided on the kernel command line to inform the installer where the Kickstart file is located.
+
+
+If the Kickstart file is not referenced correctly, then Anaconda starts the normal graphical user interface, which does not support image mode currently.
+
+
+[NOTE]
+====
+For more information about how to use Kickstart, refer to Automatically Installing Red Hat Enterprise Linux.
+====
+
+
+== Generating Disk Images for Hybrid Cloud Environments
+
+Portability is an important factor when using Red Hat Enterprise Linux in image mode. In addition to bare-metal systems, the bootc images can also be deployed to machines in virtualized, cloud, and edge environments. This process involves converting a bootc image to one of the native disk formats.
+
+
+The `bootc-image-builder` tool is available to generate disk images from the bootc image for various platforms:
+
+
+[cols="1,1", options="header"]
+|===
+| Image format
+| Target environment
+
+| qcow2 (default)
+| QEMU
+
+| vmdk
+| VMware vSphere
+
+| vhd
+| Microsoft Virtual PC
+
+|===
+
+
+[cols="1,1", options="header"]
+|===
+| Image format
+| Target environment
+
+| ami
+| Amazon Machine Image
+
+| gcd
+| Google Compute Engine
+
+| raw
+| Unformatted raw disk
+
+|===
+
+
+To get started with the `bootc-image-builder` tool, you must first download its container image from the Red Hat Ecosystem Catalog. This tool is intended for use as a container and it is not available as an RPM package in RHEL.
+
+
+The following steps show how to use the `podman` command to get the necessary container image. The `sudo` command is used for privilege escalation because the `bootc-image-builder` tool must run as a root container when it is launched to generate disk images.
+
+
+. Authenticate to the registry:
+
+
+[source,bash]
+----
+user@host:~$ sudo podman login registry.redhat.io
+Username: provide_username
+Password: provide_password
+Login Succeeded!
+----
+
+
+. Download the `bootc-image-builder` container image:
+
+
+[source,bash]
+----
+user@host:~$ sudo podman pull registry.redhat.io/rhel10/bootc-image-builder
+...output omitted...
+8717...d405
+----
+
+
+=== Creating a QCOW2 Disk Image
+
+The default disk image format that the `bootc-image-builder` tool generates is QCOW2. This disk format can be used to deploy virtual machines that run on Kernel-based Virtual Machine (KVM) hypervisors.
+
+
+Red Hat Enterprise Linux provides virtualization functions by using KVM. Virtualization capabilities are further expanded in the OpenShift Virtualization and Red Hat OpenStack Platform products.
+
+
+== _Chapter 18_ | Working with Image-based Red Hat Enterprise Linux
+
+
+The following example shows how to generate a QCOW2 disk image from a custom bootable container image that is derived from the official `rhel-bootc` base image.
+
+
+The RHEL bootc base image is generic and contains no user accounts. The recommended approach to create users is to supply a customization file to the `bootc-image-builder` tool with the necessary user information. Create the `config.toml` file in your project directory to define users with content similar to the following example:
+
+
+[source,toml]
+----
+[[customizations.user]]
+name = "user1"
+password = "password1"
+groups = ["wheel"]
+
+[[customizations.user]]
+name = "user2"
+password = "password2"
+groups = ["wheel"]
+----
+
+
+This example build configuration file is in the TOML data format; JSON is also supported.
+
+
+During image build, the file must be mapped into the container by using the `/config.toml` path.
+
+
+As another prerequisite, create a directory inside the project that binds to the output directory inside the container, where the `bootc-image-builder` tool writes the qcow2 disk image.
+
+
+[source,bash]
+----
+user@host:~$ mkdir output
+----
+
+
+To start the build process, run the `bootc-image-builder` container by using the following arguments:
+
+
+[source,bash]
+----
+user@host:~$ sudo podman run \
+--rm \
+-it \
+--privileged \ ①
+--security-opt label=type:unconfined_t \
+-v ./config.toml:/config.toml \ ②
+-v ./output:/output \ ③
+registry.redhat.io/rhel10/bootc-image-builder \
+--type qcow2 \ ④
+registry.lab.example.com/user/bootc-httpd:latest ⑤
+...output omitted...
+----
+
+
+① This container must run with root privileges.
+② The customization file to create user accounts is mounted into the `bootc-image-builder` container by using the expected `/config.toml` path.
+③ The output directory in the current working directory is mounted into the container by using the expected `/output` path.
+④ Specify the disk image type.
+⑤ Refer to the customized bootable container image to convert to a disk image.
+
+
+== Deploying a New Virtual Machine on KVM
+
+To test the new disk image, copy it to the file-system location where RHEL hypervisors expect to store images by default:
+
+
+[source,bash]
+----
+user@host:~$ sudo cp output/qcow2/disk.qcow2 /var/lib/libvirt/images/
+----
+
+
+Then, create a virtual machine by using the `virt-install` command. The following example defines a minimal set of settings to create the machine and to import the disk that the `bootc-image-builder` container generated.
+
+
+[source,bash]
+----
+user@host:~$ sudo virt-install \
+--name bootc-webserver \
+--memory 4096 \
+--import --disk /var/lib/libvirt/images/disk.qcow2 \
+--graphics none \
+--osinfo rhel10.0 \
+--noautoconsole \
+--noreboot
+...output omitted...
+----
+
+
+After successfully defining the new virtual machine, you can start it by using the `virsh` command.
+
+
+[source,bash]
+----
+user@host:~$ sudo virsh start bootc-webserver
+...output omitted...
+----
+
+
+=== References
+
+
+`virsh(1)`, and `virt-install(1)` man pages
+
+
+For more information about image mode, refer to the _Using Image Mode for RHEL to Build, Deploy, and Manage Operating Systems_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_image_mode_for_rhel_to_build_deploy_and_manage_operating_systems/index
+
+
+For more information about how to use Kickstart, refer to the _Automatically Installing Red Hat Enterprise Linux_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/automatically_installing_rhel/index
+
+
+For more information about virtualization, refer to the _Configuring and Managing Linux Virtual Machines_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/configuring_and_managing_windows_virtual_machines/index
+

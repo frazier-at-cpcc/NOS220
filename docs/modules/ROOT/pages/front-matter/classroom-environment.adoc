@@ -1,0 +1,225 @@
+= Orientation to the Classroom Environment
+
+
+In this course, the main computer system that is used for hands-on learning activities is the `workstation` machine.
+
+
+You also use three other machines for these activities: the `servera`, `serverb`, and `serverc` machines.
+
+
+These machines are in the `lab.example.com` DNS domain.
+
+
+
+[mermaid]
+....
+graph LR
+    Internet[internet & facility<br/>network] <--> Classroom[classroom<br/>content<br/>materials]
+    Classroom <--> Switch[student network<br/>172.25.250.0/24]
+    Switch --> Workstation[workstation]
+    Switch --> ServerA[servera]
+    Switch --> ServerB[serverb]
+    Switch --> ServerC[serverc]
+    
+    subgraph Storage
+    Classroom --- DB[( )]
+    end
+....
+
+
+Figure 1. Classroom environment
+
+
+=== Table 1. Classroom Machines
+
+
+[cols="1,1,1", options="header"]
+|===
+| Machine name
+| IP addresses
+| Role
+
+a| classroom.example.com +
+content.example.com +
+materials.example.com
+| 172.25.252.254 172.25.254.254
+| Server that hosts the required classroom materials
+
+| utility.lab.example.com
+| 172.25.250.8
+| Server that hosts course-specific support services
+
+| workstation.lab.example.com
+| 172.25.250.9
+| Graphical workstation that students use
+
+| servera.lab.example.com
+| 172.25.250.10
+| Managed server A
+
+| serverb.lab.example.com
+| 172.25.250.11
+| Managed server B
+
+| serverc.lab.example.com
+| 172.25.250.12
+| Managed server C
+
+|===
+
+
+== Controlling Your Systems
+
+
+
+In an instructor-led training classroom, you are assigned a physical computer (`foundationX.ilt.example.com`), which accesses the virtual machines that run on that host. You are automatically logged in to the physical machine as the `kiosk` user, by using `redhat` as the password. The classroom systems that you work with are virtual machines that run on that host.
+
+
+On the `foundationX` machine, you use the `rht-vmctl` and `rht-vmview` commands to work with the virtual machines. Run the commands in the following table as the `kiosk` user on the `foundationX` machine. You can use these commands with any of the virtual machines.
+
+
+_Table 2. rht-vmctl Commands_
+
+
+[cols="1,1", options="header"]
+|===
+| Action
+| Command
+
+| Start the virtual machine named server.
+| rht-vmctl start server
+
+| Display the system console for the virtual machine named server, to log in and work on that system.
+| rht-vmview view server
+
+| Reset the virtual machine named server to its initial course state and restart it.
+| rht-vmctl reset server
+
+|===
+
+
+At the start of a lab exercise, if the "reset your servera" instruction appears, then run the `rht-vmctl reset servera` command on the `foundationX` machine as the `kiosk` user. Likewise, if the "reset your workstation" instruction appears, then run the `rht-vmctl reset workstation` command on the `foundationX` machine as the `kiosk` user.
+
+
+You are assigned remote computers in a Red Hat Online Learning (ROLE) classroom. Self-paced courses are accessed through a web application that is hosted at rol.redhat.com. Log in to this site with your Red Hat Customer Portal user credentials.
+
+
+== Controlling the Virtual Machines
+
+The virtual machines in your classroom environment are controlled through web page interface controls. The state of each classroom virtual machine is displayed on the _Lab Environment_ tab.
+
+
+
+The image shows a web interface for a course lab environment management page. It includes tabs for "Course" and "Lab Environment". Below the tabs are expandable sections for "SSH Private Key & Instructions" (with a "DOWNLOAD SSH KEY" button), "Classroom Webapp" (with an "ACCESS CLASSROOM WEBAPP" button), and "Lab Controls" (with a "WATCH TUTORIAL" button). There are global control buttons for "DELETE" and "STOP". A table lists several virtual machines: classroom, servera, serverb, serverc, utility, and workstation. Each machine is shown in an "Active" state with "ACTION" and "OPEN CONSOLE" buttons.
+
+
+Figure 2. An example course lab environment management page
+
+
+== Table 3. Machine States
+
+
+[cols="1,1", options="header"]
+|===
+| Virtual machine state
+| Description
+
+| Building
+| The virtual machine is being created.
+
+| Active
+| The virtual machine is running and available. If the virtual machine just started, then it might still be starting services.
+
+| Stopped
+| The virtual machine is shut down. On starting, the virtual machine boots into the same state as before shutdown. The disk state is preserved.
+
+|===
+
+
+
+=== Table 4. Classroom Actions
+
+
+[cols="1,1", options="header"]
+|===
+| Button or action
+| Description
+
+| CREATE
+| Create the ROLE classroom. Creates and starts all the necessary virtual machines for this classroom.
+
+| CREATING
+| The ROLE classroom virtual machines are being created. Creation can take several minutes to complete.
+
+| DELETE
+| Delete the ROLE classroom. Deletes all virtual machines in the classroom. _All saved work on those systems' disks is lost._
+
+| START
+| Start all virtual machines in the classroom.
+
+| STARTING
+| All virtual machines in the classroom are starting.
+
+| STOP
+| Stop all virtual machines in the classroom.
+
+|===
+
+
+=== Table 5. Machine Actions
+
+
+[cols="1,1", options="header"]
+|===
+| Button or action
+| Description
+
+| OPEN CONSOLE
+| Connect to the system console of the virtual machine in a new browser tab. You can log in directly to the virtual machine and run commands, when required. Normally, log in to the workstation virtual machine only, and from there, use ssh to connect to the other virtual machines.
+
+| ACTION &gt; Start
+| Start (power on) the virtual machine.
+
+| ACTION &gt; Shutdown
+| Gracefully shut down the virtual machine, and preserve disk contents.
+
+|===
+
+
+
+[cols="1,1", options="header"]
+|===
+| Button or action
+| Description
+
+| _ACTION &gt; Power Off_
+| Forcefully shut down the virtual machine, and preserve disk contents. This action is equivalent to removing the power from a physical machine.
+
+| _ACTION &gt; Reset_
+| Forcefully shut down the virtual machine and reset the associated storage to its initial state. _All saved work on that system's disks is lost._
+
+|===
+
+
+At the start of an exercise, if you are instructed to reset a single virtual machine node, then click _ACTION > Reset_ for that specific virtual machine only.
+
+
+At the start of an exercise, if you are instructed to reset _all_ virtual machines, then click _ACTION > Reset_ on every virtual machine in the list.
+
+
+To return the classroom environment to its original state at the start of the course, you can click `DELETE` to remove the entire classroom environment. After the lab is deleted, click `CREATE` to provision a new set of classroom systems.
+
+
+[WARNING]
+====
+The `DELETE` operation cannot be undone. All completed work in the classroom environment is lost.
+====
+
+
+== The Auto-stop and Auto-destroy Timers
+
+The Red Hat Online Learning enrollment entitles you to a predefined allotment of computer time. To help to conserve your allotted time, the ROLE classroom uses timers, which shut down or delete the classroom environment when the appropriate timer expires.
+
+
+To adjust the timers, locate the two plus-sign `+` buttons at the bottom of the course management page. Click the auto-stop `+` button to add another hour, up to a maximum of 12 hours for the auto-stop timer. Click the auto-destroy `+` button to add another day, up to a maximum of 14 days for the auto-destroy timer. Be careful to keep the timers set when you are working, so that your environment is not unexpectedly shut down. Be careful not to set the timers unnecessarily high, which could waste your subscription time allotment.
+

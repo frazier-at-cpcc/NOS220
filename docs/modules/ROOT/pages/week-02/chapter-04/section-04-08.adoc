@@ -1,0 +1,16 @@
+= 4.8. Summary
+
+
+In this lesson, you learned about methods that are used to run recurring system tasks automatically.
+
+
+Most recurring system tasks now use systemd timer units. Timer units activate other types of units, usually service units, to carry out tasks at specific dates and times, or intervals.
+
+
+The `systemd-tmpfiles` tool provides a structured way to manage temporary directories and files. Cleaning and maintaining temporary files is crucial to help prevent disk space issues and keep working data current.
+
+
+The `crond` daemon monitors crontab files to run recurring, time-sensitive tasks on always-running systems. The `crond` daemon is also configured to use the `anacron` command to help ensure that scheduled jobs are not skipped due to the system not running at a specific time, and generally to run standardized system jobs on a preset schedule.
+
+
+

@@ -1,0 +1,12 @@
+= 3.6. Summary
+
+
+In this lesson, you learned how to create and manage deferred and recurring jobs in the system.
+
+
+The `at` command schedules a job to run one time in the future, so users can manage their own job queues. The `atd` daemon is responsible for monitoring and executing these jobs at the specified time.
+
+
+The `crond` daemon manages recurring jobs, which are scheduled by using the `crontab` command. The `crontab` command enables users to create and edit their own cron jobs, which follow a specific syntax to define the execution schedule.
+
+

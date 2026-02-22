@@ -1,0 +1,319 @@
+= 16.2. Guided Exercise: Install Red Hat Enterprise Linux Interactively
+
+
+Install Red Hat Enterprise Linux interactively on a server.
+
+
+== Outcomes
+
+* Manually install Red Hat Enterprise Linux 10.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start installing-install
+----
+
+
+== Instructions
+
+. To start a fresh installation of RHEL 10, access the `serverc` console and reboot the machine to launch PXE network booting.
+.. Locate the `serverc` console icon in your classroom environment. Open the console.
+.. To reboot, send `Ctrl` + `Alt` + `Del` to your machine by using the relevant keyboard, virtual, or menu entry.
+.. When the PXE boot-loader menu appears, select _Install RHEL 10_ and press `Enter`.
+
+
+. Select your preferred language and click _Continue_. You will see the _INSTALLATION SUMMARY_ screen.
+
+
+. Configure date and time settings.
+.. Click _Time & Date_.
+.. Select _Americas_ from the _Region_ list.
+.. Select _New York_ from the _City_ list.
+.. Click _Configure NTP_.
+.. Click _Remove_ to delete the current entry.
+.. Click _Add_. In the _Host Name_ field, enter `classroom.example.com`, and then press `Enter`.
+.. Click _Ok_, and then click _Done_.
+
+
+_4._ Set up static networking.
+
+
+_4.1._ Click `Network & Host Name` to configure the network.
+
+
+_4.2._ Enter `serverc.lab.example.com` in the `Host Name` field, and then click `Apply`.
+
+
+_4.3._ Click `Configure`, and then go to the `IPv4 Settings` tab. Select `Manual` from the `Method` list.
+
+
+_4.4._ Click `Add`, and enter the following details:
+
+
+[cols="1,1", options="header"]
+|===
+| Field
+| Value
+
+| `Address`
+| 172.25.250.12
+
+| `Netmask`
+| 24
+
+| `Gateway`
+| 172.25.250.254
+
+| `DNS servers`
+| 172.25.250.220
+
+|===
+
+
+[NOTE]
+====
+During PXE network booting, the DHCP server on the classroom network leases a dynamic IP address from a pool to the target machine. In this exercise, the `serverc.lab.example.com` machine must be set up with a static IP address for production use. Note that the settings applied here take immediate effect and the new network details will be used during installation. These settings enable you to access the repository that is hosted on the installation network. These settings will also be configured permanently in NetworkManager on the newly installed machine.
+====
+
+
+_4.5._ Click `Save` to save the network configuration, and then click `Done`.
+
+
+_5._ Verify that the content source is correctly configured.
+
+
+_5.1._ Click `Installation Source`.
+
+
+_5.2._ Verify that the `On the network` option is selected and that `content.example.com/rhel10.0/x86_64/dvd` is in the address field.
+
+
+_5.3._ Click `Done`.
+
+
+_6._ Configure the storage settings for the installation.
+
+
+_6.1._ Click `Installation Destination` to select the installation disk.
+
+
+_6.2._ Select the sda disk.
+
+
+_6.3._ In the `Storage Configuration` section, select `Custom`.
+
+
+_6.4._ Click `Done`.
+
+
+_6.5._ On the `MANUAL PARTITIONING` screen, select `Standard Partition` from the list of partitioning schemes.
+
+
+_6.6._ Click `Click here to create them automatically` to create a default scheme based on the method that was selected in the previous step. Analyze the scheme that the installer creates. Note that the installer defines partition sizes automatically, depending on the disk capacity and amount of RAM that is installed.
+
+
+_6.7._ Leave all settings unchanged. Click `Done`.
+
+
+_6.8._ Click `Accept Changes` in the `SUMMARY OF CHANGES` window.
+
+
+_7._ Configure the selection of software to install on the machine.
+
+
+_7.1._ Click `Software Selection`, and then select `Minimal Install` from the `Base Environment` list.
+
+
+_7.2._ Click `Done`.
+
+
+_8._ Enable the root user in the machine.
+
+
+_8.1._ Click `Root Account`, and select the `Enable root account` option.
+
+
+_8.2._ Enter `redhat` in the `Root Password` field.
+
+
+_8.3._ Enter `redhat` in the `Confirm` field.
+
+
+_8.4._ Leave the `Allow root SSH login with password` checkbox unchecked.
+
+
+_8.5._ Click `Done` twice because the password fails the dictionary check.
+
+
+_9._ Add the student user and set student as the password. Make sure that the student user has administrative privileges.
+
+
+_9.1._ Click `User Creation`.
+
+
+_9.2._ Enter `student` in the `Full Name` field. The student username automatically populates the `User name` field.
+
+
+.. Enter student in the _Password_ field.
+
+
+.. Enter student in the _Confirm password_ field.
+
+
+.. Leave the Add administrative privileges option checked. The student user requires sudo access and that option is now enabled by default.
+
+
+.. Click _Done_ twice because the password fails the dictionary check.
+
+
+. Begin the installation and monitor the process.
+
+
+.. Click _Begin Installation_.
+
+
+.. While the machine is being installed, switch to the tmux terminal with `Ctrl` + `Alt` + `F1` by using the relevant keyboard, virtual, or menu entry.
+
+
+.. Switch to terminal 2 by pressing `Ctrl` + `B`, and then pressing `2` to access the interactive shell. Go to the `/tmp` directory and review the contents of the `anaconda.log`, `storage.log`, `program.log`, and `packaging.log` files. You can use the `tail`, `cat`, or `less` commands to accomplish this task.
+
+
+.. Review terminals 3 to 6 by pressing `Ctrl` + `B`, and then pressing the number key of the window to access. Review the output from each terminal, and compare the output to the files that you reviewed in the previous step. The `less` command enables you to see previous log messages that are not displayed on these screens.
+
+
+.. Enter `Ctrl` + `Alt` + `F6` by using the relevant keyboard, virtual, or menu entry to return to the graphical installer. Wait for the process to complete.
+
+
+. Click _Reboot System_ when the installation is complete.
+
+
+. Boot from local disk and log in to the machine.
+
+
+.. The PXE boot-loader menu appears again because this machine is intentionally configured to always boot from the network. Select _Boot from local disk_ to start the newly installed operating system.
+
+
+. Verify the system settings that were defined during installation.
+
+
+.. When the machine displays the login prompt, log in as the student user with student as the password.
+
+
+----
+serverc login: student
+Password: student
+...output omitted...
+[student@serverc ~]$
+----
+
+
+_13.2._ Run the `id` command as the root user. Use `redhat` as the password. If the command executes successfully, then the root account is enabled.
+
+
+----
+[student@serverc ~]$ su - -c id
+Password: redhat
+uid=0(root) gid=0(root) groups=0(root)
+context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+----
+
+
+_13.3._ Verify that the student user can run administrative commands by using the `sudo id` command. Use `student` as the password. A uid of 0(root) shows that the student user has administrative privileges.
+
+
+----
+[student@serverc ~]$ sudo id
+[sudo] password for student: student
+uid=0(root) gid=0(root) groups=0(root)
+context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+----
+
+
+_13.4._ Use the `lsblk` command to verify the partitioning scheme that you accepted during installation.
+
+
+----
+[student@serverc ~]$ lsblk --output NAME,FSTYPE,SIZE,MOUNTPOINTS /dev/sda
+NAME   FSTYPE SIZE MOUNTPOINTS
+sda           10G 
+├─sda1         1M 
+├─sda2 xfs     1G /boot
+├─sda3 swap    1G [SWAP]
+└─sda4 xfs     8G /
+----
+
+
+_14._ Verify the network configuration that was provided during installation.
+
+
+_14.1._ Use the `ip` command to verify the IP address configuration.
+
+
+[source,bash]
+----
+[student@serverc ~]$ ip addr show ens3
+2: ens3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP
+group default qlen 1000
+    link/ether 52:54:00:00:fa:0c brd ff:ff:ff:ff:ff:ff
+    altname enp0s3
+    altname enx52540000fa0c
+    inet 172.25.250.12/24 brd 172.25.250.255 scope global noprefixroute ens3
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:fe00:fa0c/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+----
+
+
+_14.2._ Use the `hostname` command to verify the hostname of the machine.
+
+
+[source,bash]
+----
+[student@serverc ~]$ hostname
+serverc.lab.example.com
+----
+
+
+_14.3._ Verify the DNS settings by displaying the contents of the `/etc/resolv.conf` file.
+
+
+[source,bash]
+----
+[student@serverc ~]$ cat /etc/resolv.conf
+# Generated by NetworkManager
+search lab.example.com
+nameserver 172.25.250.220
+----
+
+
+_14.4._ Verify the IP route settings.
+
+
+[source,bash]
+----
+[student@serverc ~]$ ip route show
+default via 172.25.250.254 dev ens3 proto static metric 100
+172.25.250.0/24 dev ens3 proto kernel scope link src 172.25.250.12 metric 100
+----
+
+
+_15._ Close the `serverc` console.
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish installing-install
+----
+

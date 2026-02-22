@@ -1,0 +1,7 @@
+= 11.1. Creating Logical Volumes
+
+
+== Objectives
+
+* Describe how Logical Volume Manager works, and use LVM to create a logical volume, format the volume with a file system, and mount the volume.
+

@@ -1,0 +1,21 @@
+= Week 5 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 7.2. Manage Compressed Tar Archives
+* [ ] 8.2. Transfer Files Between Systems
+* [ ] 8.4. Synchronize Content Between Systems
+* [ ] 9.2. Set a Tuning Profile
+* [ ] 9.4. Influence Process Scheduling
+
+
+== Labs (Graded)
+
+
+* [ ] 8.5. Lab: Transfer Files
+* [ ] 9.5. Lab: Tune System Performance
+
+
+

@@ -1,0 +1,423 @@
+= 5.11. Lab: Analyze and Store Logs
+
+
+Configure the system to update the time zone.
+
+
+Configure the system journal to persistently store the event logs after a reboot.
+
+
+Configure the syslog service to redirect all the log events of a specific priority to a file.
+
+
+== Outcomes
+
+* Update the time zone on an existing server.
+* Configure system journals to persist to storage and to rotate more often.
+* Configure a new log file to store all messages for authentication failures.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start logs-review
+----
+
+
+== Instructions
+
+. Pretend that the `serverb` machine is relocated to Jamaica and that you must update to the `America/Jamaica` time zone. Elevate the privileges of the student user to run the `timedatectl` command to update the time zone. Use `student` as the password.
+
+
+    Verify that you correctly set the appropriate time zone.
+
+
+. View the recorded log events in the previous 30 minutes.
+
+
+. As the root user, configure persistent journals with automatic rotation. Verify that the journal is persistent after rebooting.
+
+
+. Create the `/etc/rsyslog.d/auth-errors.conf` file. Configure the `rsyslog` service to write messages to the `/var/log/auth-errors` file. Use the `authpriv` facility with the `alert` priority in the configuration file.
+
+
+****
+Enter the `Logging test authpriv.alert` log message in the system log by using the `authpriv` facility with the `alert` priority. Use `student` as the password.
+****
+
+
+. Return to the workstation system as the student user.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade logs-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-review
+----
+
+
+== Solution
+
+
+Configure the system to update the time zone.
+
+
+Configure the system journal to persistently store the event logs after a reboot.
+
+
+Configure the `syslog` service to redirect all the log events of a specific priority to a file.
+
+
+== Outcomes
+
+* Update the time zone on an existing server.
+* Configure system journals to persist to storage and to rotate more often.
+* Configure a new log file to store all messages for authentication failures.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start logs-review
+----
+
+
+== Instructions
+
+. Pretend that the serverb machine is relocated to Jamaica and that you must update to the `America/Jamaica` time zone. Elevate the privileges of the student user to run the `timedatectl` command to update the time zone. Use `student` as the password.
+
+
+    Verify that you correctly set the appropriate time zone.
+
+
+    _1.1._ Log in to the serverb machine as the student user.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@serverb
+    ...output omitted...
+    [student@serverb ~]$
+----
+
+
+    _1.2._ Select the appropriate time zone for Jamaica.
+
+
+[source,bash]
+----
+[student@serverb ~]$ tzselect
+Please identify a location so that time zone rules can be set correctly.
+Please select a continent, ocean, "coord", or "TZ".
+ 1) Africa
+ 2) Americas
+ 3) Antarctica
+ 4) Asia
+ 5) Atlantic Ocean
+ 6) Australia
+ 7) Europe
+ 8) Indian Ocean
+ 9) Pacific Ocean
+10) coord - I want to use geographical coordinates.
+11) TZ - I want to specify the timezone using the Posix TZ format.
+#? 2
+Please select a country whose clocks agree with yours.
+ 1) Anguilla                19) Dominican Republic     37) Peru
+ 2) Antigua & Barbuda       20) Ecuador                38) Puerto Rico
+ 3) Argentina               21) El Salvador            39) St Barthelemy
+ 4) Aruba                   22) French Guiana          40) St Kitts & Nevis
+ 5) Bahamas                 23) Greenland              41) St Lucia
+ 6) Barbados                24) Grenada                42) St Maarten (Dutch)
+ 7) Belize                  25) Guadeloupe             43) St Martin (French)
+ 8) Bolivia                 26) Guatemala              44) St Pierre & Miquelon
+ 9) Brazil                  27) Guyana                 45) St Vincent
+10) Canada                  28) Haiti                  46) Suriname
+11) Caribbean NL            29) Honduras               47) Trinidad & Tobago
+12) Cayman Islands          30) Jamaica                48) Turks & Caicos Is
+13) Chile                   31) Martinique             49) United States
+14) Colombia                32) Mexico                 50) Uruguay
+15) Costa Rica              33) Montserrat             51) Venezuela
+16) Cuba                    34) Nicaragua              52) Virgin Islands (UK)
+17) Curaçao                 35) Panama                 53) Virgin Islands (US)
+18) Dominica                36) Paraguay
+#? 30
+
+The following information has been given:
+
+        Jamaica
+
+Therefore TZ='America/Jamaica' will be used.
+Selected time is now:      Mon Jun  9 11:50:06 EST 2025.
+Universal Time is now:     Mon Jun  9 16:50:06 UTC 2025.
+Is the above information OK?
+1) Yes
+2) No
+#? 1
+
+You can make this change permanent for yourself by appending the line
+----
+
+
+----
+        TZ='America/Jamaica'; export TZ
+to the file '.profile' in your home directory; then log out and log in again.
+
+Here is that TZ value again, this time on standard output so that you
+can use the /usr/bin/tzselect command in shell scripts:
+America/Jamaica
+----
+
+
+_1.3._ Elevate the student user privileges to update the time zone to America/Jamaica. Use `student` as the password.
+
+
+----
+[student@serverb ~]$ sudo timedatectl set-timezone America/Jamaica
+[sudo] password for student: student
+[student@serverb ~]$
+----
+
+
+_1.4._ Verify that you successfully set the time zone to America/Jamaica.
+
+
+----
+[student@serverb ~]$ timedatectl
+               Local time: Mon 2025-06-09 11:51:02 EST
+           Universal time: Mon 2025-06-09 16:51:02 UTC
+                 RTC time: Mon 2025-06-09 16:51:02
+                Time zone: America/Jamaica (EST, -0500)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+_2._ View the recorded log events in the previous 30 minutes.
+
+
+----
+[student@serverb ~]$ journalctl --since "-30min"
+...output omitted...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4336] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4372] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4372] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4372] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4384] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4386] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4387] ...
+Jun 09 11:25:23 serverb NetworkManager[1034]: <info> [1749486323.4389] ...
+lines 1-44/44 q
+----
+
+
+_3._ As the root user, configure persistent journals with automatic rotation. Verify that the journal is persistent after rebooting.
+
+
+_3.1._ Switch to the root user. Use `student` as the password.
+
+
+
+[source,bash]
+----
+[student@serverb ~]$ sudo -i
+[sudo] password for student: student
+[root@serverb ~]#
+----
+
+
+_3.2._ Create the `/var/log/journal` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkdir /var/log/journal
+----
+
+
+_3.3._ Flush the current journal to storage.
+
+
+[source,bash]
+----
+[root@serverb ~]# journalctl --flush
+----
+
+
+_3.4._ Restart the `systemd-journald` service to apply the configuration changes.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl restart systemd-journald
+----
+
+
+_3.5._ Restart the serverb machine.
+
+
+The SSH connection terminates as soon as you restart the serverb machine.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl reboot
+...output omitted...
+Connection to serverb closed.
+student@workstation:~$
+----
+
+
+_3.6._ Wait for the serverb machine to reboot, and then log in to the serverb machine as the student user.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@serverb
+...output omitted...
+[student@serverb ~]$
+----
+
+
+_3.7._ Verify that the journal files are persistently stored to local storage. The journal subdirectory name might be different from what is shown here.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ls -l /var/log/journal
+total 4
+... root systemd-journal 53 Jun 10 22:30 da54d37671ac4429bcdfacfe7bebb5a1
+----
+
+
+_3.8._ Check the contents of the hexadecimal directory.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ls -l /var/log/journal/da54d37671ac4429bcdfacfe7bebb5a1
+total 16388
+... 1 root systemd-journal 8388608 Jun 10 22:35 system.journal
+... 1 root root            8388608 Jun 10 22:35 user-1000.journal
+----
+
+
+. Create the `/etc/rsyslog.d/auth-errors.conf` file. Configure the `rsyslog` service to write messages to the `/var/log/auth-errors` file. Use the `authpriv` facility with the `alert` priority in the configuration file.
+
+
+   Enter the `Logging test authpriv.alert` log message in the system log by using the `authpriv` facility with the `alert` priority. Use `student` as the password.
+
+
+   _4.1._ Switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+   [student@serverb ~]$ sudo -i
+   [sudo] password for student: student
+   [root@serverb ~]#
+----
+
+
+   _4.2._ Create the `/etc/rsyslog.d/auth-errors.conf` file by using the `sudo` command. Use `student` as the password.
+
+
+   Specify the new `/var/log/auth-errors` file as the destination for authentication and security messages. The file must appear as follows:
+
+
+[source,text]
+----
+   authpriv.alert /var/log/auth-errors
+----
+
+
+   _4.3._ Restart the `rsyslog` service to apply the configuration file changes.
+
+
+[source,bash]
+----
+   [root@serverb ~]# systemctl restart rsyslog
+----
+
+
+   _4.4._ Use the `logger -p` command to write the `Logging test authpriv.alert` message to the `/var/log/auth-errors` file. Use the `authpriv` facility with the `alert` priority.
+
+
+[source,bash]
+----
+   [root@serverb ~]# logger -p authpriv.alert "Logging test authpriv.alert"
+----
+
+
+   _4.5._ Verify that the `/var/log/auth-errors` file contains a log entry with the message that you previously specified.
+
+
+[source,bash]
+----
+[root@serverb ~]# tail /var/log/auth-errors
+Jun  9 11:53:41 serverb student[4058]: Logging test authpriv.alert
+----
+
+
+. Return to the workstation system as the student user.
+
+
+[source,bash]
+----
+   [root@serverb ~]# exit
+   logout
+   [student@serverb ~]$ exit
+   logout
+   Connection to serverb closed.
+   student@workstation:~$
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade logs-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-review
+----
+

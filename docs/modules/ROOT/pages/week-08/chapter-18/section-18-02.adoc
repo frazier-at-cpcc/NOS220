@@ -1,0 +1,136 @@
+= 18.2. Quiz: Image Mode for Red Hat Enterprise Linux
+
+
+Choose the correct answers to the following questions:
+
+
+. _What is an advantage of using image mode over package mode when deploying Red Hat Enterprise Linux?_
+* [ ] _a._ Image mode limits infrastructure drift.
+* [ ] _b._ Image mode requires no reboot after updates.
+* [ ] _c._ Image mode enables manual configuration changes without restrictions.
+* [ ] _d._ Image mode eliminates the need for a container registry.
+
+
+. _Which tool builds and tags a container image for Red Hat Enterprise Linux in image mode?_
+* [ ] _a._ Docker
+* [ ] _b._ OpenShift
+* [ ] _c._ Podman
+* [ ] _d._ Kubernetes
+
+
+. _What is not a benefit of limiting infrastructure drift?_
+* [ ] _a._ Software updates are provided in the form of container images.
+* [ ] _b._ Administrators can deploy local software packages as needed.
+* [ ] _c._ The root file system is read-only.
+* [ ] _d._ Rollbacks are supported when an upgrade goes wrong.
+
+
+. _Which components must be included in a bootable container image for Red Hat Enterprise Linux?_
+* [ ] _a._ Only the boot loader and application software.
+* [ ] _b._ Only application software and its dependencies.
+* [ ] _c._ The kernel and application software only.
+* [ ] _d._ The kernel, boot loader, and other operating system components that are typically excluded from application containers.
+
+
+_5. If the operating system is considered immutable when using image mode, how can administrators implement any changes?_
+
+
+[ ] _a._ The superuser can still make changes by using special local tools.
+
+
+[ ] _b._ Changes are possible only by updating the Containerfile and rebuilding the image that the server is associated with.
+
+
+[ ] _c._ The `/etc` and `/var` directories are designated to store local data.
+
+
+[ ] _d._ No changes are allowed in image mode.
+
+
+_6. What function does the `bootc` command serve in image mode? Select all valid answers._
+
+
+[ ] _a._ Checks for available updates.
+
+
+[ ] _b._ Downloads RPM packages.
+
+
+[ ] _c._ Installs image updates.
+
+
+[ ] _d._ Performs rollbacks.
+
+
+_7. Which tool deploys Red Hat Enterprise Linux in image mode to a bare-metal target?_
+
+
+[ ] _a._ The `bootc-image-builder` tool
+
+
+[ ] _b._ Anaconda Kickstart
+
+
+[ ] _c._ The standard binary installation DVD
+
+
+[ ] _d._ A vmdk disk image that is built in image mode
+
+
+== Solution
+
+
+. What is an advantage of using image mode over package mode when deploying Red Hat Enterprise Linux?
+** [x] _a. Image mode limits infrastructure drift._
+** [ ] b. Image mode requires no reboot after updates.
+** [ ] c. Image mode enables manual configuration changes without restrictions.
+** [ ] d. Image mode eliminates the need for a container registry.
+
+
+. Which tool builds and tags a container image for Red Hat Enterprise Linux in image mode?
+** [ ] a. Docker
+** [ ] b. OpenShift
+** [x] _c. Podman_
+** [ ] d. Kubernetes
+
+
+. What is _not_ a benefit of limiting infrastructure drift?
+** [ ] a. Software updates are provided in the form of container images.
+** [x] _b. Administrators can deploy local software packages as needed._
+** [ ] c. The root file system is read-only.
+** [ ] d. Rollbacks are supported when an upgrade goes wrong.
+
+
+. Which components must be included in a bootable container image for Red Hat Enterprise Linux?
+** [ ] a. Only the boot loader and application software.
+** [ ] b. Only application software and its dependencies.
+** [ ] c. The kernel and application software only.
+** [x] _d. The kernel, boot loader, and other operating system components that are typically excluded from application containers._
+
+
+_5. If the operating system is considered immutable when using image mode, how can administrators implement any changes?_
+
+
+* [x] _a._ The superuser can still make changes by using special local tools.
+* [x] _b._ Changes are possible only by updating the Containerfile and rebuilding the image that the server is associated with.
+* [x] _c. The `/etc` and `/var` directories are designated to store local data._
+* [x] _d._ No changes are allowed in image mode.
+
+
+_6. What function does the `bootc` command serve in image mode? Select all valid answers._
+
+
+* [x] _a. Checks for available updates._
+* [x] _b._ Downloads RPM packages.
+* [x] _c. Installs image updates._
+* [x] _d. Performs rollbacks._
+
+
+_7. Which tool deploys Red Hat Enterprise Linux in image mode to a bare-metal target?_
+
+
+* [x] _a._ The `bootc-image-builder` tool
+* [x] _b. Anaconda Kickstart_
+* [x] _c._ The standard binary installation DVD
+* [x] _d._ A vmdk disk image that is built in image mode
+

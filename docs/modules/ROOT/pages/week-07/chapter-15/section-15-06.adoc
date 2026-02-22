@@ -1,0 +1,18 @@
+= 15.6. Summary
+
+
+In this lesson, you learned about the Network File System, and how to mount and unmount file systems manually and persistently.
+
+
+An NFS server exports directories for remote mounting. An NFS client mounts exported directories to a local mount point directory.
+
+
+The automounter service (`autofs`) mounts and unmounts file systems and NFS exports on demand. The `autofs` service provides support to users who do not have permission to mount NFS shares.
+
+
+The automounter unmounts file systems when they are no longer in use to protect them from unexpected corruption.
+
+
+The `autofs` service supports direct and indirect mount-point mapping. A _direct_ mount is a known location with a permanent mount point. An _indirect_ mount is a mount location that is not known until the mount demand occurs.
+
+
