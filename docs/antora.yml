@@ -1,0 +1,11 @@
+name: nos220
+title: NOS 220 - Linux Administration I
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    icons: font
+    source-highlighter: highlight.js
+    sectnums: ''
+    sectnumlevels: 4
