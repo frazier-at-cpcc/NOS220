@@ -1,8 +1,0 @@
-= Week 3: System Logging and Time Synchronization
-
-include::week-03-overview.adoc[leveloffset=+1]
-
-include::chapter-05/_chapter-05.adoc[leveloffset=+1]
-
-include::week-03-assignments.adoc[leveloffset=+1]
-
