@@ -1,0 +1,12 @@
+= 17.8. Summary
+
+
+In this lesson, you learned to manage container images and to run containers.
+
+
+You can obtain container images from trusted registries, such as the `registry.redhat.io` and `registry.access.redhat.com` registries that Red Hat provides.
+
+
+By using the `podman` command, you can search for, create, and delete container images, and run detached containers with their ports exposed to the host.
+
+

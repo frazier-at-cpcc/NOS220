@@ -1,0 +1,25 @@
+= Week 1 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 1.2. Change the Shell Environment
+* [ ] 1.4. Write Simple Bash Scripts
+* [ ] 1.6. Run Loops and Conditional Commands
+* [ ] 2.2. Match Text with Regular Expressions
+
+
+== Labs (Graded)
+
+
+* [ ] 1.7. Lab: Shell Scripting and the Command Line
+
+
+== Quizzes
+
+
+* [ ] 2.3. Quiz: Matching Text with Regular Expressions
+
+
+

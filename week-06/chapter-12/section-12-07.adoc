@@ -1,0 +1,254 @@
+= 12.7. Lab: Control and Troubleshoot the Boot Process
+
+
+Manage the booting of a system, to control the services and to repair boot-time problems by troubleshooting the issues.
+
+
+== Outcomes
+
+* Diagnose and fix boot issues.
+* Set the default systemd unit target.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start boot-review
+----
+
+
+== Instructions
+
+. Open the `serverb` machine console. Reboot the `serverb` machine.
+
+
+    The boot process fails to complete. Fix the boot issue so that the system boots as expected.
+
+
+. Change the default systemd unit target on the `serverb` machine for the system to automatically start a graphical interface when it boots.
+
+
+    No graphical interface is installed on the `serverb` machine. Set only the default target, and do not install the packages.
+
+
+. After completing the tasks of this activity, return to the workstation machine as the student user.
+
+
+== Evaluation
+
+As the student user on the workstation machine, use the lab command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade boot-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish boot-review
+----
+
+
+
+[The following text appears vertically along the left margin of the page:]
+
+
+== Solution
+
+
+Manage the booting of a system, to control the services and to repair boot-time problems by troubleshooting the issues.
+
+
+== Outcomes
+
+* Diagnose and fix boot issues.
+* Set the default systemd unit target.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start boot-review
+----
+
+
+== Instructions
+
+. Open the serverb machine console. Reboot the serverb machine.
+
+
+   The boot process fails to complete. Fix the boot issue so that the system boots as expected.
+
+
+.. Reboot the serverb machine, by sending `Ctrl` + `Alt` + `Del` to your system by using the relevant button or menu entry.
+
+
+   Notice that a start job does not seem to complete and the system eventually opens an emergency shell.
+
+
+.. Log in to the emergency shell. Use redhat as the password.
+
+
+----
+   ...output omitted...
+   Give root password for maintenance
+   (or press Control-D to continue): redhat
+   [root@serverb ~]#
+----
+
+
+.. Check whether the root file system needs to be mounted in read/write mode.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount
+/dev/sda3 on / type xfs
+(rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+...output omitted...
+----
+
+
+_1.4._ Try to mount all the file systems. Use the `mount` command `-a` option to mount all the listed file systems in the `/etc/fstab` file that are not yet mounted. The device UUID might be different on your system.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount -a
+mount: /olddata: can't find UUID=4d5c85a5-8921-4a06-8aff-80567e9689bc.
+----
+
+
+_1.5._ Edit the `/etc/fstab` file to remove or comment out the incorrect line that mounts the `/olddata` mount point.
+
+
+[source,bash]
+----
+...output omitted...
+# UUID=4d5c85a5-8921-4a06-8aff-80567e9689bc  /olddata  xfs  defaults  0 0
+----
+
+
+_1.6._ Reload the systemd unit to register the new `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl daemon-reload
+----
+
+
+_1.7._ Verify that the `/etc/fstab` file is now correct by attempting to mount all entries.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount -a
+----
+
+
+_1.8._ Reboot the `serverb` machine and wait for the boot to complete. The system must now boot as expected.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl reboot
+----
+
+
+_1.9._ Close the `serverb` machine console.
+
+
+_2._ Change the default systemd unit target on the `serverb` machine for the system to automatically start a graphical interface when it boots.
+
+
+No graphical interface is installed on the `serverb` machine. Set only the default target, and do not install the packages.
+
+
+_2.1._ From the `workstation` machine, log in to the `serverb` machine as the `student` user and switch to the `root` user. Use `student` as the password.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@serverb
+...output omitted...
+[student@serverb ~]$ sudo -i
+[sudo] password for student: student
+[root@serverb ~]#
+----
+
+
+_2.2._ Set the graphical target as the default target.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl set-default graphical.target
+Removed /etc/systemd/system/default.target.
+Created symlink /etc/systemd/system/default.target →
+/usr/lib/systemd/system/graphical.target.
+----
+
+
+_2.3._ Verify that the graphical target is set.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl get-default
+graphical.target
+----
+
+
+_3._ After completing the tasks of this activity, return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@serverb ~]# exit
+logout
+[student@serverb ~]$ exit
+logout
+Connection to serverb closed.
+student@workstation:~$
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade boot-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish boot-review
+----
+

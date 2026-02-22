@@ -1,0 +1,228 @@
+= 5.10. Guided Exercise: Maintain Synchronized Time
+
+
+Configure the system to synchronize the time zone by using the NTP.
+
+
+== Outcomes
+
+* Change the time zone on a server.
+* Configure the server to synchronize its time with an NTP time source.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start logs-maintain
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
++
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+----
+
+
+. For this exercise, pretend that the servera machine is relocated to Haiti and that you need to update the time zone.
+
+
+.. Select the appropriate time zone for Haiti.
+
+
+[source,bash]
+----
+[root@servera ~]# tzselect
+Please identify a location so that time zone rules can be set correctly.
+Please select a continent, ocean, "coord", or "TZ".
+ 1) Africa
+ 2) Americas
+ 3) Antarctica
+ 4) Asia
+ 5) Atlantic Ocean
+ 6) Australia
+ 7) Europe
+ 8) Indian Ocean
+ 9) Pacific Ocean
+10) coord - I want to use geographical coordinates.
+11) TZ - I want to specify the timezone using the Posix TZ format.
+#? 2
+Please select a country whose clocks agree with yours.
+ 1) Anguilla             19) Dominican Republic 37) Peru
+ 2) Antigua & Barbuda    20) Ecuador            38) Puerto Rico
+ 3) Argentina            21) El Salvador        39) St Barthelemy
+ 4) Aruba                22) French Guiana      40) St Kitts & Nevis
+ 5) Bahamas              23) Greenland          41) St Lucia
+ 6) Barbados             24) Grenada            42) St Maarten (Dutch)
+ 7) Belize               25) Guadeloupe         43) St Martin (French)
+ 8) Bolivia              26) Guatemala          44) St Pierre & Miquelon
+ 9) Brazil               27) Guyana             45) St Vincent
+10) Canada               28) Haiti              46) Suriname
+11) Caribbean NL         29) Honduras           47) Trinidad & Tobago
+12) Cayman Islands       30) Jamaica            48) Turks & Caicos Is
+13) Chile                31) Martinique         49) United States
+14) Colombia             32) Mexico             50) Uruguay
+15) Costa Rica           33) Montserrat         51) Venezuela
+16) Cuba                 34) Nicaragua          52) Virgin Islands (UK)
+17) Curaçao              35) Panama             53) Virgin Islands (US)
+18) Dominica             36) Paraguay
+#? 28
+
+The following information has been given:
+
+        Haiti
+
+Therefore TZ='America/Port-au-Prince' will be used.
+Selected time is now:     Fri Jun  6 13:49:36 EDT 2025.
+Universal Time is now:    Fri Jun  6 17:49:36 UTC 2025.
+Is the above information OK?
+1) Yes
+2) No
+#? 1
+
+You can make this change permanent for yourself by appending the line
+----
+
+
+[source,text]
+----
+      TZ='America/Port-au-Prince'; export TZ
+to the file '.profile' in your home directory; then log out and log in again.
+
+Here is that TZ value again, this time on standard output so that you
+can use the /usr/bin/tzselect command in shell scripts:
+America/Port-au-Prince
+----
+
+
+_2.2._ Update the `America/Port-au-Prince` time zone.
+
+
+[source,bash]
+----
+[root@servera ~]# timedatectl set-timezone America/Port-au-Prince
+----
+
+
+_2.3._ Verify that you correctly set the time zone to `America/Port-au-Prince`.
+
+
+[source,text]
+----
+[root@servera ~]# timedatectl
+               Local time: Fri 2025-06-06 13:50:22 EDT
+           Universal time: Fri 2025-06-06 17:50:22 UTC
+                 RTC time: Fri 2025-06-06 17:50:22
+                Time zone: America/Port-au-Prince (EDT, -0400)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+_3._ Configure the `chronyd` service to synchronize the system time with the `classroom.example.com` server as the NTP time source.
+
+
+_3.1._ Edit the `/etc/chrony.conf` configuration file to specify the `classroom.example.com` server as the NTP time source. Include the `iburst` option to speed up initial time synchronization:
+
+
+[source,text]
+----
+...output omitted...
+server classroom.example.com iburst
+...output omitted...
+----
+
+
+_3.2._ Use the `timedatectl` command to enable time synchronization.
+
+
+[source,bash]
+----
+[root@servera ~]# timedatectl set-ntp true
+----
+
+
+_4._ Verify that the NTP configuration synchronizes with the `classroom.example.com` time source in the classroom environment.
+
+
+_4.1._ Verify that time synchronization is enabled.
+
+
+[NOTE]
+====
+If the output shows that the clock is not synchronized, then wait for a few seconds and rerun the `timedatectl` command. It takes a few seconds to successfully synchronize the time settings with the time source.
+====
+
+
+[source,bash]
+----
+[root@servera ~]# timedatectl
+               Local time: Fri 2025-06-06 13:51:13 EDT
+           Universal time: Fri 2025-06-06 17:51:13 UTC
+                 RTC time: Fri 2025-06-06 17:51:13
+                Time zone: America/Port-au-Prince (EDT, -0400)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+_4.2._ Verify that the servera machine currently synchronizes its time settings with the `classroom.example.com` time source.
+
+
+The output shows an asterisk character (*) in the source state field (MS) for the `classroom.example.com` NTP time source. The asterisk indicates that the local system time successfully synchronizes with the NTP time source.
+
+
+[source,text]
+----
+[root@servera ~]# chronyc sources -v
+
+  .-- Source mode '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '+*' = current best, ' ' = combined, '-' = not combined,
+| /               'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 \    |          \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample
+===============================================================================
+^* classroom.example.com         3    9   377   469   +107us[ +130us] +/-   13ms
+----
+
+
+_5._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish logs-maintain
+----
+

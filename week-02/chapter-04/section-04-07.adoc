@@ -1,0 +1,134 @@
+= 4.7. Quiz: Scheduling User Tasks
+
+
+Choose the correct answers to the following questions:
+
+
+. Which directory is used to configure custom temporary locations, and to override vendor-provided defaults for the `systemd-tmpfiles-clean` service?
+* [ ] _a._ `/usr/lib/tmpfiles.d/`
+* [ ] _b._ `/var/tmpfiles.d/`
+* [ ] _c._ `/etc/tmpfiles.d/`
+* [ ] _d._ `/run/tmpfiles.d/`
+
+
+. Which configuration file defines the settings for the system jobs that run daily, weekly, and monthly?
+* [ ] _a._ `/etc/crontab`
+* [ ] _b._ `/etc/anacrontab`
+* [ ] _c._ `/etc/inittab`
+* [ ] _d._ `/etc/sysconfig/crond`
+
+
+. Which systemd unit regularly triggers the cleanup of temporary files?
+* [ ] _a._ `systemd-tmpfiles-clean.timer`
+* [ ] _b._ `systemd-tmpfiles-clean.service`
+* [ ] _c._ `dnf-makecache.timer`
+* [ ] _d._ `unbound-anchor.timer`
+
+
+. Which command enables and starts a systemd unit in one step?
+* [ ] _a._ `systemd --enable --start`
+* [ ] _b._ `systemctl --now`
+* [ ] _c._ `systemctl enable --now`
+* [ ] _d._ `system.d enable --start`
+
+
+_5. Which command ensures that the systemd daemon loads a new configuration?_
+
+
+[ ] _a._ `sysctl reload`
+
+
+[ ] _b._ `systemctl daemon --reload`
+
+
+[ ] _c._ `systemd reload-daemon`
+
+
+[ ] _d._ `systemctl daemon-reload`
+
+
+_6. Which directory are custom crontab files placed in?_
+
+
+[ ] _a._ `/etc/crontab.d`
+
+
+[ ] _b._ `/etc/cron.d`
+
+
+[ ] _c._ `/etc/cron.custom`
+
+
+[ ] _d._ `/etc/crontab`
+
+
+_7. What crontab file notation indicates a step value of 7?_
+
+
+[ ] _a._ `*/7`
+
+
+[ ] _b._ `seven`
+
+
+[ ] _c._ `7`
+
+
+[ ] _d._ `7 * * * *`
+
+
+== Solution
+
+
+. Which directory is used to configure custom temporary locations, and to override vendor-provided defaults for the `systemd-tmpfiles-clean` service?
+* [x] _a._ `/usr/lib/tmpfiles.d/`
+* [x] _b._ `/var/tmpfiles.d/`
+* [x] _c. `/etc/tmpfiles.d/`_
+* [x] _d._ `/run/tmpfiles.d/`
+
+
+. Which configuration file defines the settings for the system jobs that run daily, weekly, and monthly?
+* [x] _a._ `/etc/crontab`
+* [x] _b. `/etc/anacrontab`_
+* [x] _c._ `/etc/inittab`
+* [x] _d._ `/etc/sysconfig/crond`
+
+
+. Which systemd unit regularly triggers the cleanup of temporary files?
+* [x] _a. `systemd-tmpfiles-clean.timer`_
+* [x] _b._ `systemd-tmpfiles-clean.service`
+* [x] _c._ `dnf-makecache.timer`
+* [x] _d._ `unbound-anchor.timer`
+
+
+. Which command enables and starts a systemd unit in one step?
+* [x] _a._ `systemd --enable --start`
+* [x] _b._ `systemctl --now`
+* [x] _c. `systemctl enable --now`_
+* [x] _d._ `system.d enable --start`
+
+
+. Which command ensures that the systemd daemon loads a new configuration?
+* [x] _a._ `sysctl reload`
+* [x] _b._ `systemctl daemon --reload`
+* [x] _c._ `systemd reload-daemon`
+* [x] _d. `systemctl daemon-reload`_
+
+
+_6._ Which directory are custom crontab files placed in?
+
+
+[x] _a._ `/etc/crontab.d`
+[v] _b. `/etc/cron.d`_
+[x] _c._ `/etc/cron.custom`
+[x] _d._ `/etc/crontab`
+
+
+_7._ What crontab file notation indicates a step value of 7?
+
+
+[v] _a. `_/7`*
+[x] _b._ `seven`
+[x] _c._ `7`
+[x] _d._ `7 * * * *`
+

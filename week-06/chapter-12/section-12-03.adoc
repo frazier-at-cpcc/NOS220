@@ -1,0 +1,268 @@
+= 12.3. Exploring the Boot Process and Selecting a Boot Target
+
+
+== Objectives
+
+* Describe how a Red Hat Enterprise Linux system starts, change the default boot target, and manually boot the system to a target other than the default.
+
+
+== System Initialization in Red Hat Enterprise Linux 10
+
+After the system is powered on, and the boot loader is started, the system initialization process begins.
+
+
+The following list gives a high-level overview of the system initialization process in Red Hat Enterprise Linux 10.
+
+
+* The boot loader loads the kernel and the `initramfs` image from disk and places them in memory. The `initramfs` image is an archive with the kernel modules for all the required hardware at boot, initialization scripts, and more. In RHEL 10, the `initramfs` image contains a bootable root file system with a running kernel and a systemd unit. You can use the `lsinitrd` command to inspect the `initramfs` image and to extract its contents.
+* The boot loader passes control to the kernel, along with any specified options on the kernel command line, and the location of the `initramfs` image in memory.
+* The kernel initializes all hardware for which it can find a driver in the `initramfs` image, and then executes the `/sbin/init` script from the `initramfs` image as PID 1. You can override this script by using the `init=` kernel parameter. In RHEL 10, the `/sbin/init` script is a symbolic link to the systemd unit.
+* The systemd unit from the `initramfs` image executes all units for the `initrd.target` target. This unit includes mounting the root file system on the `/sysroot` directory, which is listed in the `/etc/fstab` file on the disk.
+* The kernel switches (pivots) the root file system from the `initramfs` image to the root file system in the `/sysroot` directory. The systemd unit then re-executes itself by using the installed copy of the systemd unit on the disk.
+* Then, the systemd unit is in full control of the boot process. The systemd unit looks for a default target, which is either configured on the system or is passed from the kernel command line. The systemd unit then starts (and stops) units to comply with the configuration for that target, and automatically resolves dependencies between units.
+
+
+* These targets typically start a text-based login or a graphical login screen, thus completing the boot process.
+
+
+== Selecting a systemd Target
+
+
+A systemd target is a set of systemd units that the system must start to reach an intended state.
+
+
+The following table lists the most important targets.
+
+
+_Table 16. Commonly Used Targets_
+
+
+[cols="1,1", options="header"]
+|===
+| Target
+| Purpose
+
+| graphical.target
+a| This target supports multiple users, and provides graphical and +
+text-based logins.
+
+| multi-user.target
+a| This target supports multiple users, and provides text-based +
+logins only.
+
+| rescue.target
+a| This target provides a single-user system to enable repairing your +
+system.
+
+| emergency.target
+a| This target starts the most minimal system for repairing your +
+system when the rescue.target unit fails to start.
+
+|===
+
+
+A target can be a part of another target. For example, the `graphical.target` unit includes the `multi-user.target` unit, which depends on the `basic.target` unit and others.
+
+
+You can view these dependencies with the following command:
+
+
+[source,bash]
+----
+user@host:~$ systemctl list-dependencies graphical.target | grep target
+graphical.target
+* └─multi-user.target
+*     ├─basic.target
+*     │ ├─paths.target
+*     │ ├─slices.target
+*     │ ├─sockets.target
+*     │ ├─sysinit.target
+*     │ │ ├─cryptsetup.target
+*     │ │ ├─integritysetup.target
+*     │ │ └─local-fs.target
+...output omitted...
+----
+
+
+To list the available targets, use the following command:
+
+
+[source,bash]
+----
+user@host:~$ systemctl list-units --type=target --all
+UNIT                      LOAD      ACTIVE   SUB    DESCRIPTION
+-----------------------------------------------------------------------
+basic.target              loaded    active   active Basic System
+...output omitted...
+cloud-config.target       loaded    active   active Cloud-config availability
+cloud-init.target         loaded    active   active Cloud-init target
+cryptsetup-pre.target     loaded    inactive dead   Local Encrypted Volumes (Pre)
+cryptsetup.target         loaded    active   active Local Encrypted Volumes
+...output omitted...
+----
+
+
+== Select a Target at Runtime
+
+
+On a running system, administrators can switch to a different target by using the `systemctl isolate` command.
+
+
+[source,bash]
+----
+root@host:~# systemctl isolate multi-user.target
+----
+
+
+Isolating a target stops all services that the target does not require (and its dependencies), and starts any required services that are not yet started.
+
+
+Not all targets can be isolated. You can isolate only targets where the `AllowIsolate=yes` option is set in their unit files.
+
+
+For example, you can isolate the graphical target:
+
+
+[source,bash]
+----
+user@host:~$ systemctl cat graphical.target
+# /usr/lib/systemd/system/graphical.target
+...output omitted...
+[Unit]
+Description=Graphical Interface
+Documentation=man:systemd.special(7)
+Requires=multi-user.target
+Wants=display-manager.service
+Conflicts=rescue.service rescue.target
+After=multi-user.target rescue.service rescue.target display-manager.service
+AllowIsolate=yes
+----
+
+
+But you cannot isolate the `cryptsetup` target:
+
+
+[source,bash]
+----
+user@host:~$ systemctl cat cryptsetup.target
+# /usr/lib/systemd/system/cryptsetup.target
+...output omitted...
+[Unit]
+Description=Local Encrypted Volumes
+Documentation=man:systemd.special(7)
+----
+
+
+=== Set a Default Target
+
+When the system starts, the systemd unit activates the `default.target` target. Typically, the `default.target` file in the `/etc/systemd/system` directory is a symbolic link to either the `graphical.target` or the `multi-user.target` targets.
+
+
+Instead of editing this symbolic link manually, the `systemctl` command provides two subcommands to manage this link: `get-default` and `set-default`.
+
+
+Use the `systemctl` command to get the default target:
+
+
+[source,bash]
+----
+root@host:~# systemctl get-default
+multi-user.target
+----
+
+
+Use the `systemctl` command to set `graphical.target` as the default target:
+
+
+[source,bash]
+----
+root@host:~# systemctl set-default graphical.target
+Removed '/etc/systemd/system/default.target'.
+Created symlink '/etc/systemd/system/default.target' →
+'/usr/lib/systemd/system/graphical.target'.
+----
+
+
+Use the `systemctl` command to verify the default target:
+
+
+[source,bash]
+----
+root@host:~# systemctl get-default
+graphical.target
+----
+
+
+=== Use the Emergency and Rescue Targets
+
+By appending either the `systemd.unit=rescue.target` or `systemd.unit=emergency.target` options to the kernel command line from the boot loader, the system enters into a rescue or emergency shell instead of a standard boot process. Both of these shells require the root password.
+
+
+The emergency target mounts the root file system in read-only mode. At this point, the root user cannot change the `/etc/fstab` file until the drive is remounted in read/write mode by using the `mount -o remount,rw /` command.
+
+
+In contrast, the rescue target waits for the `sysinit.target` unit to complete, so that more of the system is initialized, such as the logging service or the mounting of file systems with read/write access.
+
+
+Administrators can use these shells to fix issues that prevent the system from booting as expected, for example, a dependency loop between services, or an incorrect entry in the `/etc/fstab` file. After you exit from these shells, the system continues with the standard boot process.
+
+
+=== Select a Different Target at Boot Time
+
+To select a different target at boot time, append the `systemd.unit=target.target` option to the kernel command line from the boot loader.
+
+
+For example, to boot the system into a rescue shell where you can change the system configuration with almost no services running, append the following option to the kernel command line from the boot loader:
+
+
+[source,text]
+----
+systemd.unit=rescue.target
+----
+
+
+This configuration change affects only a single boot, and is a useful tool to troubleshoot the boot process.
+
+
+To use this method to select a different target, follow these steps:
+
+
+. Boot or reboot the system.
+. In the GRUB2 menu, interrupt the countdown by pressing any key (except `Enter`, which initiates a regular boot).
+. Move the cursor to the kernel entry to start.
+. Press `E` to edit the current entry.
+. Move the cursor to the line that starts with `linux`, which is the kernel command line.
+. Append `systemd.unit=target.target`; for example, `systemd.unit=emergency.target`.
+. Press `Ctrl` + `X` to boot with these changes.
+
+
+== Power off and Reboot
+
+
+To power off or reboot a running system from the command line, you can use the `systemctl` command.
+
+
+The `systemctl poweroff` command stops all running services, unmounts all file systems (or remounts them as read-only when they cannot be unmounted), and then powers down the system.
+
+
+The `systemctl reboot` command stops all running services, unmounts all file systems, and then reboots the system.
+
+
+You can also use the shorter version of these commands, `poweroff` and `reboot`, which are symbolic links to the `systemctl` unit equivalents.
+
+
+[NOTE]
+====
+The `systemctl halt` and `halt` commands are also available to stop the system. Unlike the `poweroff` command, these commands do not power off the system; they bring down a system to a point where it is safe to power it off manually.
+====
+
+
+=== References
+
+
+`bootup(7)`, `dracut.bootup(7)`, `lsinitrd(1)`, `systemd.target(5)`, `systemd.special(7)`, `sulogin(8)`, and `systemctl(1)` man pages
+
+
+For more information, refer to the _Managing systemd_ chapter in the _Using systemd Unit Files to Customize and Optimize Your System_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_systemd_unit_files_to_customize_and_optimize_your_system/index#managing-systemd
+
+

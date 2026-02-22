@@ -1,0 +1,10 @@
+= Week 2: Task Scheduling
+
+include::week-02-overview.adoc[leveloffset=+1]
+
+include::chapter-03/_chapter-03.adoc[leveloffset=+1]
+
+include::chapter-04/_chapter-04.adoc[leveloffset=+1]
+
+include::week-02-assignments.adoc[leveloffset=+1]
+

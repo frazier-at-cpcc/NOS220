@@ -1,0 +1,30 @@
+= Chapter 16. Installing Red Hat Enterprise Linux
+
+
+== Goal
+
+
+Install Red Hat Enterprise Linux in package mode, either interactively or by using Kickstart.
+
+
+== Sections
+
+
+* Installing Red Hat Enterprise Linux Interactively (and Guided Exercise)
+* Automating Red Hat Enterprise Linux Installation with Kickstart (and Guided Exercise)
+* Installing Red Hat Enterprise Linux (Quiz)
+
+
+
+include::section-16-01.adoc[leveloffset=+1]
+
+include::section-16-02.adoc[leveloffset=+1]
+
+include::section-16-03.adoc[leveloffset=+1]
+
+include::section-16-04.adoc[leveloffset=+1]
+
+include::section-16-05.adoc[leveloffset=+1]
+
+include::section-16-06.adoc[leveloffset=+1]
+

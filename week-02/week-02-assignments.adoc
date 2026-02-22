@@ -1,0 +1,21 @@
+= Week 2 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 3.2. Schedule a Future User Job
+* [ ] 3.4. Schedule Recurring User Jobs
+* [ ] 4.2. Manage Repeating Jobs by Using Systemd Timer Units
+* [ ] 4.4. Manage Temporary Files
+* [ ] 4.6. Schedule a Recurring System Task with Cron
+
+
+== Quizzes
+
+
+* [ ] 3.5. Quiz: Scheduling User Tasks
+* [ ] 4.7. Quiz: Scheduling User Tasks
+
+
+

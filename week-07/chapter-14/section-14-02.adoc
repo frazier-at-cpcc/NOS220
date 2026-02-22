@@ -1,0 +1,224 @@
+= 14.2. Guided Exercise: Manage a Server Firewall
+
+
+Accept or reject connections to local network services by using the `firewalld` service.
+
+
+== Outcomes
+
+* Configure firewall rules to control access to services.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start netsecurity-firewalls
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Install the `httpd` and `mod_ssl` packages. These packages provide the Apache web server and the necessary extensions for the web server to serve content over SSL.
+
+
+[source,bash]
+----
+    [root@servera ~]# dnf install httpd mod_ssl
+    ...output omitted...
+    Is this ok [y/N]: y
+    ...output omitted...
+    Complete!
+----
+
+
+. Create the `/var/www/html/index.html` file. Add one line of text: `I am servera.`
+
+
+[source,bash]
+----
+[root@servera ~]# echo 'I am servera.' > /var/www/html/index.html
+----
+
+
+. Start and enable the httpd service.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl enable --now httpd
+Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.
+----
+
+
+. Open another terminal window to log in as the student user on the workstation machine. Try to access the web server that is running on the servera machine by using both the 80/TCP clear-text port and the 443/TCP SSL encapsulated port. Accessing the web server fails from both ports.
+
+
+.. Use the curl command, which fails to access the web server from the 80/TCP port.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl http://servera.lab.example.com
+    curl: (7) Failed to connect to servera.lab.example.com port 80 after 3 ms: Could not connect to server
+----
+
+
+.. Use the curl command `-k` option, for avoiding strict host checking; it fails through the 443/TCP port.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl -k https://servera.lab.example.com
+    curl: (7) Failed to connect to servera.lab.example.com port 443 after 2 ms: Could not connect to server
+----
+
+
+. On the servera machine, verify that the firewalld service is enabled and running.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl status firewalld
+● firewalld.service - firewalld - dynamic firewall daemon
+     Loaded: loaded (/usr/lib/systemd/system/firewalld.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2025-07-09 11:55:22 UTC; 5min ago
+ Invocation: 45bec9233c7b4294a4315f735ef115c8
+       Docs: man:firewalld(1)
+...output omitted...
+----
+
+
+. On the servera machine, add the https service to the public firewall zone.
+
+
+.. Verify that the default firewall zone is set to the public zone.
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --get-default-zone
+public
+----
+
+
+_7.2._ If the earlier step does not return `public` as the default zone, then correct it with the following command:
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --set-default-zone public
+success
+----
+
+
+_7.3._ Add the `https` service to the permanent configuration for the public network zone. Confirm your configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --permanent --add-service=https
+success
+----
+
+
+_7.4._ Update the `firewalld` service with the configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --reload
+success
+----
+
+
+_7.5._ Verify that the `https` service is added to the public zone.
+
+
+[source,text]
+----
+[root@servera ~]# firewall-cmd --permanent --zone=public --list-all
+public (default)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces:
+  sources:
+  services: cockpit dhcpv6-client https ssh
+  ports:
+  protocols:
+  forward: yes
+  masquerade: no
+  forward-ports:
+  source-ports:
+  icmp-blocks:
+  rich rules:
+----
+
+
+_8._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+. Verify that you can access the web server that is running on the servera machine through the 443/TCP port.
+
+
+.. Try to access web server by using the `http://servera.lab.example.com` URL. The curl command still fails because it references the 80/TCP port.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl http://servera.lab.example.com
+    curl: (7) Failed to connect to servera.lab.example.com port 80 after 2 ms: Could
+    not connect to server
+----
+
+
+.. Verify that you can access the web server by using the `https://servera.lab.example.com` URL through the 443/TCP port without strict host checking. The curl command must succeed.
+
+
+[source,bash]
+----
+    student@workstation:~$ curl -k https://servera.lab.example.com
+    I am servera.
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish netsecurity-firewalls
+----
+

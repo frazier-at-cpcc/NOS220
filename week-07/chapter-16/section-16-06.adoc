@@ -1,0 +1,17 @@
+= 16.6. Summary
+
+
+In this lesson, you learned to install Red Hat Enterprise Linux 10 interactively and through Kickstart automation.
+
+
+By using the Anaconda graphical installer, you can interactively set up and configure installation parameters before the process starts.
+
+
+The Kickstart feature enables you to perform an unattended installation by providing the information that the installer requires in a text file.
+
+
+
+_Note: The following watermark text appears vertically on the left margin of the page:_
+
+
+

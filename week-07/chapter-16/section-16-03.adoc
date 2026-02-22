@@ -1,0 +1,612 @@
+= 16.3. Automating Red Hat Enterprise Linux Installation with Kickstart
+
+
+== Objectives
+
+* Describe and configure Kickstart to automatically install Red Hat Enterprise Linux.
+
+
+== Introduction to Kickstart
+
+The _Kickstart_ feature of Red Hat Enterprise Linux automates a system installation that would typically require user interaction. You can use a single text file to provide answers to common installation questions, such as disk configuration, network settings, package selection, and users to create. The Kickstart feature is similar to an answer file that is used for an unattended installation of Microsoft Windows.
+
+
+A Kickstart file begins with the command section, which defines several aspects of how to install the target system. The installer ignores comment lines, which start with the number sign (#). In addition to commands, you can also provide additional sections. Each of these sections must begin with a specific directive that starts with the percent sign (%). The `%end` directive marks the end of each section.
+
+
+The `%packages` section specifies the software to include for installation. You can provide a detailed list of individual packages by name, without versions. The installer resolves any dependencies that the packages require. You can also use wildcards to match multiple packages. You can also define larger sets of packages in the form of groups or environments. The at sign (@) denotes package groups (either by group or ID), and the character combination of the at sign followed by a caret (@^) denotes environment groups (groups of package groups).
+
+
+----
+%packages
+@^graphical-server-environment
+vim*
+%end
+----
+
+
+Groups have mandatory, default, and optional components. Typically, Kickstart installs mandatory and default components. To exclude a package or a package group from the installation, precede it with a hyphen (-). Excluded packages or package groups might still install if they are mandatory dependencies of other requested packages.
+
+
+A Kickstart configuration file can include a `%pre` and a `%post` section to run automated scripts that further configure the system. Scripts can use any available interpreter on the system, including Bash or Python.
+
+
+The `%pre` scripts execute before any disk partitioning is done. Typically, you use `%pre` scripts to initialize a storage or network device that the remainder of the installation requires. The `%post` scripts execute after the initial installation is complete.
+
+
+Anaconda executes the preinstallation scripts outside the chroot environment that contains the file system of the target system. As a result, fewer commands might be available compared to postinstallation scripts, which run in the chroot environment and have access to all the tools on the newly installed system.
+
+
+Administrators often use `%post` scripts to automate common changes during Kickstart. However, be aware that copying scripts or RPM packages from the installation media does not work in the chroot environment that is used in the final phase of the installation. Therefore, such tasks must be done in a `%pre` script.
+
+
+Lastly, you can specify as many sections as you need, in any order. For example, you can have two `%post` sections, and they are interpreted in order of appearance.
+
+
+=== Installation Commands
+
+The following Kickstart commands configure the installation source and method.
+
+
+`url`
+
+****
+Specifies the URL that points to the installation media that is hosted on a remote HTTP or FTP server.
+
+```
+url --url="http://classroom.example.com/rhel10.0/x86_64/dvd/"
+```
+****
+
+
+`repo`
+
+****
+Specifies where to find additional packages for installation. This option must point to a valid DNF repository.
+****
+
+
+----
+repo --name="appstream" --
+baseurl=http://classroom.example.com/rhel10.0/x86_64/dvd/AppStream/
+----
+
+
+`text`
+
+****
+Forces a text mode installation.
+****
+
+
+== Device and Partitioning Commands
+
+The following Kickstart commands configure devices and partitioning schemes.
+
+
+`clearpart`
+
+****
+Removes partitions from the system before creating partitions.
+
+```
+clearpart --all --drives=vda,vdb
+```
+****
+
+
+`part`
+
+****
+Specifies the size, format, and name of a partition. Required unless the autopart or mount commands are present.
+
+```
+part /home --fstype=xfs --label=homes --size=4096 --maxsize=8192 --grow
+```
+****
+
+
+`autopart`
+
+****
+Automatically creates a root partition, a swap partition, and an appropriate boot partition for the architecture. On large enough drives (50 GB+), this command also creates a /home partition.
+****
+
+
+`ignoredisk`
+
+****
+Prevents Anaconda from modifying disks, and is useful alongside the autopart command.
+
+```
+ignoredisk --drives=sdc
+```
+****
+
+
+`bootloader`
+
+****
+Defines where to install the boot loader. Required.
+
+```
+bootloader --location=mbr --boot-drive=sda
+```
+****
+
+
+`volgroup, logvol`
+
+****
+Create LVM volume groups and logical volumes.
+****
+
+
+----
+part pv.01 --size=8192
+volgroup myvg pv.01
+logvol / --vgname=myvg --fstype=xfs --size=2048 --name=rootvol --grow
+logvol /var --vgname=myvg --fstype=xfs --size=4096 --name=varvol
+----
+
+
+`zerombr`
+
+****
+Initialize disks whose formatting is unrecognized.
+****
+
+
+== Network Commands
+
+The following Kickstart commands configure networking-related features.
+
+
+`network`
+
+****
+Configures network information for the target system. Activates network devices in the installer environment.
+
+```
+network --device=enp1s0 --bootproto=dhcp
+```
+****
+
+
+`firewall`
+
+****
+Defines the firewall configuration for the target system.
+
+```
+firewall --enabled --service=ssh,http
+```
+****
+
+
+== Location and Security Commands
+
+The following Kickstart commands configure security, language, and region settings.
+
+
+`lang`
+
+****
+Sets the language to use on the installed system. Required.
+
+```
+lang en_US
+```
+****
+
+
+`keyboard`
+
+****
+Sets the system keyboard type. Required.
+
+```
+keyboard --vckeymap=us
+```
+****
+
+
+`timezone`
+
+****
+Defines the time zone and whether the hardware clock uses UTC. Required.
+****
+
+
+----
+timezone --utc Europe/Amsterdam
+----
+
+
+=== timesource
+
+Enables or disables NTP. If you enable NTP, then you must specify NTP servers or pools. Optional.
+
+
+----
+timesource --ntp-server classroom.example.com
+----
+
+
+=== authselect
+
+Sets up authentication options. Options that the authselect command recognizes are valid for this command. Refer to the authselect(8) man page. Optional.
+
+
+=== rootpw
+
+Defines the initial root user password. Starting in RHEL 10, this command is optional, because the root account is disabled by default.
+
+
+----
+rootpw --lock
+----
+
+
+----
+rootpw --plaintext redhat
+----
+
+
+----
+rootpw --iscrypted $6$KUnFfrTzO8jv.PiH$YlBbOtXBkWzoMuRfb0.SpbQ....XDR1UuchoMG1
+----
+
+
+=== selinux
+
+Sets the SELinux mode for the installed system.
+
+
+----
+selinux --enforcing
+----
+
+
+=== services
+
+Modifies the default set of services to run under the default systemd target.
+
+
+----
+services --disabled=rsyslog --enabled=NetworkManager,firewalld
+----
+
+
+=== group, user
+
+Creates a local group or user on the system.
+
+
+----
+group --name=admins --gid=10001
+user --name=jdoe --gecos="John Doe" --groups=admins
+----
+
+
+[NOTE]
+====
+In RHEL 10, make sure to create a user that belongs to the `wheel` administrative group if you decide to keep the root account locked.
+====
+
+
+=== Miscellaneous Commands
+
+The following Kickstart commands configure logging the host power state on completion.
+
+
+==== `logging`
+
+This command defines how Anaconda handles logging during the installation. Optional.
+
+
+----
+logging --host=loghost.example.com
+----
+
+
+==== `firstboot`
+
+Controls whether the GNOME Initial Setup application should start the first time that the system boots. This command requires the `initial-setup` package.
+
+
+----
+firstboot --disabled
+----
+
+
+==== `reboot`, `poweroff`, `halt`
+
+Specify the final action when the installation completes. The default setting is the `halt` option, which waits for the user to press a key before rebooting.
+
+
+[NOTE]
+====
+There are many more Kickstart commands available. Commands might also support complex options that are hard to remember without consulting references. For more information, refer to Kickstart Commands and Options Reference.
+====
+
+
+=== Example Kickstart File
+
+In the following example, the command section of the Kickstart file is followed by package selection, an add-on section to configure the kdump feature of the Linux kernel, and a postinstallation script.
+
+
+[source,bash]
+----
+# version=RHEL10
+
+# Installation mode
+graphical
+
+# Keyboard layouts
+keyboard --vckeymap=us --xlayouts='us'
+
+# System language
+lang en_US.UTF-8
+
+# System timezone
+timezone America/New_York --utc
+
+# Network information
+network  --bootproto=dhcp --device=enp1s0 --ipv6=auto --activate
+network  --hostname=serverb.lab.example.com
+
+# Use network installation
+url --url="http://content.example.com/rhel10.0/x86_64/dvd/"
+
+# Storage commands
+zerombr
+clearpart --all --initlabel
+autopart
+ignoredisk --only-use=vda
+
+# Root password
+rootpw --iscrypted --allow-ssh
+$y$j9T$jfY1BtZko.0LZxZLBCGeb7vM$7agy5.gxAgxgk9lGXCak1DPOVb1j7uf8HPb7vWXc46B
+user --groups=wheel --name=student --password=$y$j9T$EQF0SpVuDKgpRnc2gmxnUnGV$6BqUu.HhnduZszglv6t1Vy6ptF8GQeQkk8maJXWM/y5 --iscrypted --gecos="student"
+
+%packages
+@^minimal-environment
+vim-enhanced
+-hyperv*
+%end
+
+# Configure the kernel crash dumping mechanism
+%addon com_redhat_kdump --enable --reserve-mb='auto'
+%end
+----
+
+
+----
+%post
+echo "This system was deployed using Kickstart on $(date)" > /etc/motd
+%end
+----
+
+
+[NOTE]
+====
+In a Kickstart file, missing required values cause the installer to interactively prompt for an answer or to stop the installation entirely.
+====
+
+
+== Kickstart Installation Workflow
+
+Use the following steps to automate the installation of Red Hat Enterprise Linux with the Kickstart feature:
+
+
+. Create a Kickstart file.
+. Publish the Kickstart file on removable media or a network server so that the Anaconda installer can access it.
+. Boot the Anaconda installer and point it to the Kickstart file.
+
+
+== Create a Kickstart File
+
+You can use either of these methods to create a Kickstart file:
+
+
+* Use the Kickstart Generator website.
+* Use a text editor to create your own version.
+
+
+The Kickstart Generator site at https://access.redhat.com/labs/kickstartconfig presents dialog boxes for user inputs, and creates a Kickstart configuration file based on the user's choices. Each dialog box corresponds to the configurable items in the Anaconda installer.
+
+
+The image shows a screenshot of the Red Hat Customer Portal Kickstart Generator web interface.
+
+
+_Kickstart Generator_
+Generate a custom kickstart file based on your configuration parameters.
+Learn more about Kickstart Installations and how to use the generated config file, please see Red Hat Enterprise Linux Install guide.
+To learn how to use this application, please watch our video.
+
+
+[cols="1,1", options="header"]
+|===
+| Red Hat Enterprise Linux 10
+| Show Text
+
+|===
+
+* Basic Configuration
+* Installation
+* Partition
+* BootLoader
+* Packages
+* Authentication
+* Network
+* Security
+* Display
+* Pre-Installation Script
+
+
+[cols="1,1", options="header"]
+|===
+| Field
+| Value
+
+| Default Language
+| English (USA)
+
+| Keyboard
+| English (US)
+
+| Time Zone
+| America/New York
+
+| [x] Use UTC clock
+| 
+
+| Root Password *
+| [ ] &lt;br/&gt; ! Root Password is required.
+
+| Repeat Root Password *
+| [ ]
+
+| [ ] Do not reboot system after installation
+| 
+
+| [ ] Perform installation in text mode (Graphical is default)
+| 
+
+|===
+
+
+Creating a Kickstart file from scratch can be complex, so the recommended practice is to start with updating an existing sample file. Every installation creates a `/root/anaconda-ks.cfg` file that captures the Anaconda configuration that was used during the installation of the host system. This file is a good starting point to create a Kickstart file.
+
+
+The `ksvalidator` utility checks for syntax errors in a Kickstart file. It ensures that keywords and options are correctly used, but it does not validate URL paths, individual packages, groups, nor any part of `%post` or `%pre` scripts. For example, if the `firewall --disabled` directive is misspelled, then the `ksvalidator` command might produce one of the following errors:
+
+
+[source,bash]
+----
+user@host:~$ ksvalidator /tmp/anaconda-ks.cfg
+The following problem occurred on line 10 of the kickstart file:
+
+Unknown command: frewall
+
+user@host:~$ ksvalidator /tmp/anaconda-ks.cfg
+The following problem occurred on line 10 of the kickstart file:
+
+no such option: --dsabled
+----
+
+
+The `ksverdiff` utility displays syntax differences between different operating system versions. For example, the following command displays the Kickstart syntax changes between RHEL 9 and RHEL 10:
+
+
+[source,bash]
+----
+user@host:~$ ksverdiff -f RHEL9 -t RHEL10
+The following commands were removed in RHEL10:
+auth authconfig autostep btrfs method nvdimm
+
+The following commands were deprecated in RHEL10:
+vnc
+
+The following commands were added in RHEL10:
+
+The following options were added to the autopart command in RHEL10:
+--hibernation
+...output omitted...
+----
+
+
+The `pykickstart` package provides the `ksvalidator` and `ksverdiff` utilities.
+
+
+== Publish the Kickstart File
+
+The Kickstart file must be made available for the Anaconda installer to access it. The following list describes several options for storing the file:
+
+
+* A network server that is available during installation by using the FTP, HTTP, or NFS protocols.
+* A removable USB disk or CD-ROM.
+* A local hard disk on the system.
+
+
+The installer must access the Kickstart file to begin an automated installation. In enterprise environments, the file is usually made available via an FTP, HTTP, or NFS server.
+
+
+A Kickstart file can also be published on removable media. A USB drive might be more convenient than burning the file to optical media such as a CD-ROM or DVD disc.
+
+
+For a quick rebuild of a single system, you might choose to provide the Kickstart file on one of the local drives.
+
+
+=== Start the Installer and Point to the Kickstart File
+
+When you boot the target system by using the installation media, you must inform the Anaconda installer where to locate the Kickstart file by passing the `inst.ks=LOCATION` parameter to the kernel.
+
+
+Consider the following examples to specify the correct location of your published Kickstart file:
+
+
+* `inst.ks=http://server/dir/file`
+* `inst.ks=ftp://server/dir/file`
+* `inst.ks=nfs:server:/dir/file`
+* `inst.ks=hd:device:/dir/file`
+* `inst.ks=cdrom:device`
+
+
+The appropriate `inst.ks` argument can be added in the boot-loader stage. From the installation menu, select the Install menu item, and press `C` to edit the kernel arguments.
+
+
+****
+_GRUB version 2.12_
+
+\*Install Red Hat Enterprise Linux 10.0
+Test this media & install Red Hat Enterprise Linux 10.0
+Troubleshooting -->
+
+Use the $\blacktriangle$ and $\blacktriangledown$ keys to select which entry is highlighted.
+Press enter to boot the selected OS, 'e' to edit the commands
+before booting or 'c' for a command-line.
+****
+
+
+_Figure 25. Selecting the boot-loader menu item to edit_
+
+
+Append the `inst.ks=` argument without changing anything else. Press `Ctrl` + `X` to start the boot process.
+
+
+[source,text]
+----
+                                GRUB version 2.12
+
+ setparams 'Install Red Hat Enterprise Linux 10.0'
+
+         linux /images/pxeboot/vmlinuz inst.stage2=hd:LABEL=RHEL-10-0-BaseOS\
+ -x86_64 quiet inst.ks=http://classroom.example.com/kickstart.cfg_
+         initrd /images/pxeboot/initrd.img
+
+      Minimum Emacs-like screen editing is supported. TAB lists
+      completions. Press Ctrl-x or F10 to boot, Ctrl-c or F2 for a
+      command-line or ESC to discard edits and return to the GRUB menu.
+----
+
+_Figure 26. Specifying the Kickstart file location_
+
+
+After specifying the Kickstart file location, the Anaconda installer will start. If the referenced Kickstart file includes all the required commands, then Anaconda does not prompt for further input.
+
+
+During installation, you still have the option to use the standard Anaconda-related keyboard shortcuts from `Ctrl` + `Alt` + `F1` to `Ctrl` + `Alt` + `F6` to switch between screens and to get a root shell to issue troubleshooting commands. Using the shell directly to look at log files and issue commands is an invaluable resource to troubleshoot installation issues or failures. For example, incorrect syntax in Kickstart files or storage configuration that cannot be accomplished by using the available hard drives can cause the installation to fail. The installer also reports errors caused by malformed postinstallation scripts.
+
+
+After the installation process has finished successfully, you might have to press _Reboot_ to continue unless the Kickstart file specified the `reboot` command.
+
+
+[TIP]
+====
+For further information, refer to the _Automated Installation Workflow_ chapter in the _Automatically Installing Red Hat Enterprise Linux_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/automatically_installing_rhel/index#automated-installation-workflow
+
+For further information, refer to the _Kickstart Commands and Options Reference_ chapter in the _Automatically Installing Red Hat Enterprise Linux_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/automatically_installing_rhel/index#kickstart-commands-and-options-reference
+====
+

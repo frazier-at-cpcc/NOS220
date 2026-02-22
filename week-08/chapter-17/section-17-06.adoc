@@ -1,0 +1,418 @@
+= 17.6. Guided Exercise: Create and Manage Container Images
+
+
+Manage downloaded container images and create a simple container image.
+
+
+== Outcomes
+
+* Create a simple container image by using a Containerfile.
+* Create and run a container by using the container image.
+* Push a container image to a local registry.
+* Edit a container image configuration.
+* Inspect container images.
+* Remove container images.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start containers-image
+----
+
+
+== Instructions
+
+. Log in to the `registry.lab.example.com:5000` remote registry and search for available images.
+.. Log in to the `registry.lab.example.com:5000` registry. Use `student` as the username, and `redhat` as the password.
+
+
+   > _Note_
+   > If you are already logged in to the registry, then you do not need to authenticate again. You can proceed with the next steps.
+
+
+[source,bash]
+----
+student@workstation:~$ podman login registry.lab.example.com:5000
+Username: student
+Password: redhat
+Login Succeeded!
+----
+
+
+_1.2._ Search the remote registry for available `ubi` images.
+
+
+[source,bash]
+----
+student@workstation:~$ podman search registry.lab.example.com:5000/ubi
+NAME                                    DESCRIPTION
+registry.lab.example.com:5000/ubi10/ubi
+registry.lab.example.com:5000/ubi8/ubi
+----
+
+
+_2._ Create a container image named `my_image` by using a `Containerfile`, and assign the `1.0` tag. Use the `ubi8/ubi` image as the base image, and configure the container to print the `This container uses the ubi8/ubi image` message.
+
+
+_2.1._ Create the `~/my_image` directory.
+
+
+[source,bash]
+----
+student@workstation:~$ mkdir my_image
+----
+
+
+_2.2._ Create the `~/my_image/Containerfile` file. In the first half of the file, add `registry.lab.example.com:5000/ubi8/ubi` as the base image.
+
+
+[source,dockerfile]
+----
+# Set the base image
+FROM registry.lab.example.com:5000/ubi8/ubi
+----
+
+
+_2.3._ In the second half of the file, configure the container to print the `This container uses the ubi8/ubi image` message on standard output.
+
+
+[source,dockerfile]
+----
+# Print a message to standard output
+CMD echo "This container uses the ubi8/ubi image"
+----
+
+
+_2.4._ The completed `Containerfile` must match the following content:
+
+
+[source,dockerfile]
+----
+# Set the base image
+FROM registry.lab.example.com:5000/ubi8/ubi
+
+# Print a message to standard output
+CMD echo "This container uses the ubi8/ubi image"
+----
+
+
+_2.5._ Save and close the `Containerfile`.
+
+
+_2.6._ Create the container image from the Containerfile. Use 1.0 as the tag of the image.
+
+
+[source,bash]
+----
+student@workstation:~$ podman build -t my_image:1.0 /home/student/my_image/.
+STEP 1/2: FROM registry.lab.example.com:5000/ubi8/ubi
+...output omitted...
+STEP 2/2: CMD echo "This container uses the ubi8/ubi image"
+COMMIT my_image:1.0
+--> 2970cf11e4d0
+Successfully tagged localhost/my_image:1.0
+2970...c308
+----
+
+
+_2.7._ Verify that the image with the 1.0 tag exists in local storage.
+
+
+[source,bash]
+----
+student@workstation:~$ podman images
+REPOSITORY          TAG   IMAGE ID     CREATED        SIZE
+localhost/my_image  1.0   2970cf11e4d0 8 seconds ago 235 MB
+...output omitted...
+----
+
+
+_3._ Use the local `my_image:1.0` image to create and run a container. Verify that the message `This container uses the ubi8/ubi image` prints on standard output.
+
+
+_3.1._ Use the `podman run` command to create a container from the local `my_image:1.0` image. Verify that the message `This container uses the ubi8/ubi image` prints on standard output.
+
+
+[source,bash]
+----
+student@workstation:~$ podman run my_image:1.0
+This container uses the ubi8/ubi image
+----
+
+
+_3.2._ Verify that the container exited. Use the `--format` option to show only essential information.
+
+
+Note the container ID, which you use in a future step. The container ID might differ on your machine.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a \
+--format "table {{.ID}}\t{{.Image}}\t{{.Status}}"
+CONTAINER ID  IMAGE                   STATUS
+36e9d348661c  localhost/my_image:1.0  Exited (0) 8 seconds ago
+----
+
+
+_4._ Delete the container by using the container ID, and verify that the container is deleted.
+
+
+_4.1._ Remove the exited container. Use your container ID, which you retrieved in a previous step.
+
+
+[source,bash]
+----
+student@workstation:~$ podman rm 36e9d348661c
+36e9d348661c
+----
+
+
+_4.2._ Verify that the container is removed from local storage.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS   PORTS     NAMES
+----
+
+
+_5._ Push the `my_image` container image to the `registry.lab.example.com:5000` remote registry and assign the `1.0` tag.
+
+
+_5.1._ Push the `my_image` container image to the remote registry. Set the image tag to `1.0`.
+
+
+[source,bash]
+----
+student@workstation:~$ podman image push \
+localhost/my_image:1.0 \
+registry.lab.example.com:5000/my_image:1.0
+...output omitted...
+Writing manifest to image destination
+----
+
+
+_5.2._ Verify that the `my_image` container image is present in the remote registry.
+
+
+[source,bash]
+----
+student@workstation:~$ podman search registry.lab.example.com:5000/my_image
+NAME                                      DESCRIPTION
+registry.lab.example.com:5000/my_image
+----
+
+
+_6._ Create a second container image named `my_image` by modifying the existing `~/my_image/Containerfile` file, and assign the `1.1` tag. Use the `ubi10/ubi` image as the base image. Configure the container to print the `This container uses the ubi10/ubi image` message. Verify that two versions of the `my_image` container image exist in local storage with different image tags.
+
+
+_6.1._ Update the contents of the `~/my_image/Containerfile` file. In the first half of the file, add `registry.lab.example.com:5000/ubi10/ubi` as the base image.
+
+
+[source,dockerfile]
+----
+# Set the base image
+FROM registry.lab.example.com:5000/ubi10/ubi
+----
+
+
+_6.2._ In the second half of the file, configure the container to print the `This container uses the ubi10/ubi image` message on standard output.
+
+
+----
+# Print a message to stdout
+CMD echo "This container uses the ubi10/ubi image"
+----
+
+
+_6.3._ The completed Containterfile must match the following content:
+
+
+----
+# Set the base image
+FROM registry.lab.example.com:5000/ubi10/ubi
+
+# Echo a message to stdout
+CMD echo "This container uses the ubi10/ubi image"
+----
+
+
+_6.4._ Save and close the Containerfile.
+
+
+_6.5._ Create the container image from the Containerfile. Define `1.1` as the tag of the image.
+
+
+----
+student@workstation:~$ podman build -t my_image:1.1 /home/student/my_image/.
+STEP 1/2: FROM registry.lab.example.com:5000/ubi10/ubi
+...output omitted...
+STEP 2/2: CMD echo "This container uses the ubi10/ubi image"
+COMMIT my_image:1.1
+--> eaa23f9aa253
+Successfully tagged localhost/my_image:1.1
+eaa2...0a5f
+----
+
+
+_6.6._ Verify that two versions of the `my_image` container image exist in local storage, one with the `1.0` tag, and one with the `1.1` tag.
+
+
+----
+student@workstation:~$ podman images
+REPOSITORY                  TAG     IMAGE ID        CREATED           SIZE
+localhost/my_image          1.1     eaa23f9aa253    42 seconds ago    216 MB
+localhost/my_image          1.0     2970cf11e4d0    6 minutes ago     235 MB
+...output omitted...
+----
+
+
+_7._ Use the local `my_image:1.1` image to create and run a container. Verify that the `This container uses the ubi10/ubi image` message prints on standard output.
+
+
+_7.1._ Use the `podman run` command to create a container from the local `my_image:1.1` image. Verify that the message `This container uses the ubi10/ubi image` prints on standard output.
+
+
+[source,bash]
+----
+student@workstation:~$ podman run my_image:1.1
+This container uses the ubi10/ubi image
+----
+
+
+_7.2._ Verify that the container exited. Use the `--format` option to show only essential information.
+
+
+Note the container ID, which you use in a future step. The container ID might differ on your machine.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a \
+--format "table {{.ID}}\t{{.Image}}\t{{.Status}}"
+CONTAINER ID  IMAGE                   STATUS
+f1e565f3e550  localhost/my_image:1.1  Exited (0) 7 seconds ago
+----
+
+
+_8._ Delete the container and verify that the container is deleted.
+
+
+_8.1._ Remove the exited container. Use your container ID, which you retrieved in a previous step.
+
+
+[source,bash]
+----
+student@workstation:~$ podman rm f1e565f3e550
+f1e565f3e550
+----
+
+
+_8.2._ Verify that the container is removed from local storage.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a
+CONTAINER ID  IMAGE  COMMAND  CREATED  STATUS  PORTS  NAMES
+----
+
+
+_9._ Push the `my_image` container image to the `registry.lab.example.com:5000` remote registry, and assign the `1.1` tag. Verify that two versions of the `my_image` container image exist in the remote registry, one with the `1.0` tag, and one with the `1.1` tag.
+
+
+_9.1._ Push the `my_image` container image to the remote registry. Set the image tag to `1.1`.
+
+
+[source,bash]
+----
+student@workstation:~$ podman image push \
+localhost/my_image:1.1 \
+registry.lab.example.com:5000/my_image:1.1
+Getting image source signatures
+...output omitted...
+Writing manifest to image destination
+----
+
+
+_9.2._ Verify that two versions of the `my_image` container image exist in the remote registry, one with the `1.0` tag, and one with the `1.1` tag. Use the `--list-tags` option and specify the image name `my_image` to list all tag values.
+
+
+[source,bash]
+----
+student@workstation:~$ podman search --list-tags \
+registry.lab.example.com:5000/my_image
+NAME                                    TAG
+registry.lab.example.com:5000/my_image  1.0
+registry.lab.example.com:5000/my_image  1.1
+----
+
+
+. Inspect the two versions of the `my_image` container image. Examine the `Cmd` section of each image.
+
+
+.. Use the `podman image inspect` command to inspect the local `my_image:1.0` container image. Examine the `Cmd` section.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman image inspect my_image:1.0
+    ...output omitted...
+                  "Cmd": [
+                         "/bin/sh",
+                         "-c",
+                         "echo \"This container uses the ubi8/ubi image\""
+                  ],
+    ...output omitted...
+----
+
+
+.. Use the `podman image inspect` command to inspect the local `my_image:1.1` container image. Examine the `Cmd` section.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman image inspect my_image:1.1
+    ...output omitted...
+                  "Cmd": [
+                         "/bin/sh",
+                         "-c",
+                         "echo \"This container uses the ubi10/ubi image\""
+                  ],
+    ...output omitted...
+----
+
+
+. Remove both versions of the `my_image` image from local storage.
+
+
+.. Use the `podman rmi` command to remove both versions of the `my_image` image from local storage.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman rmi my_image:1.0 my_image:1.1
+    Untagged: localhost/my_image:1.0
+    Untagged: localhost/my_image:1.1
+    Deleted: 2970...c308
+    Deleted: eaa2...0a5f
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish containers-image
+----
+

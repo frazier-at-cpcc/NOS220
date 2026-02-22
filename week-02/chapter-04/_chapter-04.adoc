@@ -1,0 +1,35 @@
+= Chapter 4. Scheduling System Tasks
+
+
+== Goal
+
+
+Schedule system programs that must run on a recurring basis to support daemons or operating system functions.
+
+
+== Sections
+
+
+* Managing Repeating Jobs by Using Systemd Timer Units (and Guided Exercise)
+* Managing Temporary Files (and Guided Exercise)
+* Scheduling Recurring System Tasks with Cron (and Guided Exercise)
+* Scheduling User Tasks (Quiz)
+
+
+
+include::section-04-01.adoc[leveloffset=+1]
+
+include::section-04-02.adoc[leveloffset=+1]
+
+include::section-04-03.adoc[leveloffset=+1]
+
+include::section-04-04.adoc[leveloffset=+1]
+
+include::section-04-05.adoc[leveloffset=+1]
+
+include::section-04-06.adoc[leveloffset=+1]
+
+include::section-04-07.adoc[leveloffset=+1]
+
+include::section-04-08.adoc[leveloffset=+1]
+

@@ -1,0 +1,196 @@
+= 8.5. Lab: Transfer Files
+
+
+Securely synchronize a local file or directory with a remote copy.
+
+
+== Outcomes
+
+* Synchronize a directory from a remote host to a local host.
+* Securely copy a file to a remote host.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start rcopy-review
+----
+
+
+== Instructions
+
+. On the serverb machine, synchronize the `/etc` directory tree from the servera machine to the `/configsync` directory by using the `rsync` command in archive mode.
+. Securely copy the `/root/securedoc` file from the serverb machine to the `/home/student` directory on the workstation machine by using the `sftp` command. Use `student` as the password.
+. Return to the workstation machine as the student user.
+. View the contents of the `securedoc` file on the workstation machine.
+
+
+== Evaluation
+
+As the student user on the workstation machine, use the lab command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade rcopy-review
+----
+
+
+== Finish
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish rcopy-review
+----
+
+
+== Solution
+
+
+Securely synchronize a local file or directory with a remote copy.
+
+
+== Outcomes
+
+* Synchronize a directory from a remote host to a local host.
+* Securely copy a file to a remote host.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start rcopy-review
+----
+
+
+== Instructions
+
+. On the serverb machine, synchronize the `/etc` directory tree from the servera machine to the `/configsync` directory by using the `rsync` command in archive mode.
+
+
+.. Log in to the serverb machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@serverb
+    ...output omitted...
+    [student@serverb ~]$ sudo -i
+    [sudo] password for student: student
+    [root@serverb ~]#
+----
+
+
+.. Create the `/configsync` directory to store the synchronized files from the servera machine.
+
+
+[source,bash]
+----
+    [root@serverb ~]# mkdir /configsync
+----
+
+
+.. Synchronize the `/etc` directory tree from the servera machine to the `/configsync` directory on the serverb machine.
+
+
+[source,bash]
+----
+[root@serverb ~]# rsync -av root@servera:/etc /configsync
+...output omitted...
+receiving incremental file list
+etc/
+etc/.pwd.lock
+etc/.rht_authorized_keys
+etc/.updated
+...output omitted...
+sent 16,649 bytes  received 22,010,221 bytes  14,684,580.00 bytes/sec
+total size is 21,925,844  speedup is 1.00
+----
+
+
+_1.4._ View the contents of the `/configsync` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# ls -l /configsync
+total 12
+drwxr-xr-x. 111 root root 8192 Jul 11 06:29 etc
+----
+
+
+_2._ Securely copy the `/root/securedoc` file from the serverb machine to the `/home/student` directory on the workstation machine by using the `sftp` command. Use `student` as the password.
+
+
+[source,bash]
+----
+[root@serverb ~]# sftp student@workstation
+...output omitted...
+student@workstation's password: student
+Connected to workstation.
+sftp> put securedoc
+Uploading securedoc to /home/student/securedoc
+securedoc                       100%   30     68.9KB/s   00:00
+sftp> exit
+----
+
+
+_3._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@serverb ~]# exit
+[student@serverb ~]$ exit
+student@workstation:~$
+----
+
+
+_4._ View the contents of the `securedoc` file on the workstation machine.
+
+
+[source,bash]
+----
+student@workstation:~$ cat securedoc
+Secure copy file from serverb
+----
+
+
+== Evaluation
+
+
+_Chapter 8_ | Transferring Files
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade rcopy-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish rcopy-review
+----
+

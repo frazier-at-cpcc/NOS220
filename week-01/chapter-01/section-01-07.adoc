@@ -1,0 +1,286 @@
+= 1.7. Lab: Shell Scripting and the Command Line
+
+
+Write and run a simple shell script to use a Bash control structure with a for loop.
+
+
+== Outcomes
+
+* Create a Bash script and redirect its output to a file.
+* Use loops to simplify your code.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scripts-review
+----
+
+
+== Instructions
+
+. Create the executable `/home/student/bin/bash-lab.sh` script file on the workstation machine. Add a `#!` directive to execute under the `/bin/bash` interpreter. The script must be empty besides the `#!` directive.
+
+
+. Edit your newly created script file to store the following information from the _servera_ and _serverb_ machines on the workstation machine. Store the output of the listed commands from the following table in the `/home/student/output-servera` and `/home/student/output-serverb` files respectively on the workstation machine. Print a sequence of hash signs (#) to differentiate the output of the successive commands in the output file.
+
+
+[cols="1,1", options="header"]
+|===
+| Command
+| Notes
+
+| hostname --fqdn
+| Store the entire output.
+
+| echo #####
+| Append the hash signs to differentiate the following command.
+
+|===
+
+
+[cols="1,1", options="header"]
+|===
+| Command
+| Notes
+
+| hostname --ip-address
+| Store the entire output.
+
+| echo #####
+| Append the hash signs to differentiate the following command.
+
+| uname --machine
+| Store the entire output.
+
+|===
+
+
+Save the required information to the `output-servera` and `output-serverb` files in the `/home/student` directory on workstation.
+
+
+****
+[!NOTE]
+_Note_
+Remember to use a loop to simplify your script. You can use shell variables to store the output file name and SSH destination.
+****
+
+
+. Execute the `/home/student/bin/bash-lab.sh` script and review the output content on the workstation machine. The `/home/student/bin` directory is already included in the student user's PATH environment variable.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade scripts-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scripts-review
+----
+
+
+== Solution
+
+
+Write and run a simple shell script to use a Bash control structure with a for loop.
+
+
+== Outcomes
+
+* Create a Bash script and redirect its output to a file.
+* Use loops to simplify your code.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scripts-review
+----
+
+
+== Instructions
+
+. Create the executable `/home/student/bin/bash-lab.sh` script file on the workstation machine. Add a `#!` directive to execute under the `/bin/bash` interpreter. The script must be empty besides the `#!` directive.
+
+
+    _1.1._ On the workstation machine, create the `/home/student/bin/` directory if it does not exist.
+
+
+[source,bash]
+----
+    student@workstation:~$ mkdir -p /home/student/bin
+----
+
+
+    _1.2._ Use a text editor to create and edit the `/home/student/bin/bash-lab.sh` script file, and add the following content:
+
+
+[source,bash]
+----
+    #!/usr/bin/bash
+----
+
+
+    _1.3._ Make your script file executable by using the `chmod` command.
+
+
+[source,bash]
+----
+    student@workstation:~$ chmod +x ~/bin/bash-lab.sh
+----
+
+
+. Edit your newly created script file to store the following information from the servera and serverb machines on the workstation machine. Store the output of the listed commands from the following table in the `/home/student/output-servera` and `/home/student/output-
+
+
+serverb files respectively on the workstation machine. Print a sequence of hash signs (#) to differentiate the output of the successive commands in the output file.
+
+
+[cols="1,1", options="header"]
+|===
+| Command
+| Notes
+
+| hostname --fqdn
+| Store the entire output.
+
+| echo #####
+a| Append the hash signs to differentiate the following +
+command.
+
+| hostname --ip-address
+| Store the entire output.
+
+| echo #####
+a| Append the hash signs to differentiate the following +
+command.
+
+| uname --machine
+| Store the entire output.
+
+|===
+
+
+Save the required information to the `output-servera` and `output-serverb` files in the `/home/student` directory on workstation.
+
+
+[NOTE]
+====
+Remember to use a loop to simplify your script. You can use shell variables to store the output file name and SSH destination.
+====
+
+
+_2.1._ Use a text editor to append the following lines to the `/home/student/bin/bash-lab.sh` script file. The number of hash signs is arbitrary.
+
+
+[NOTE]
+====
+The following output is an example of how you can achieve the requested script. In Bash scripting, you can take different approaches and obtain the same result.
+====
+
+
+[source,bash]
+----
+#!/usr/bin/bash
+USER='student'
+PREFIX='/home/student/output'
+
+for SERVER in servera serverb; do
+  OUTPUT=${PREFIX}-${SERVER}
+  DESTINATION=${USER}@${SERVER}
+
+  ssh ${DESTINATION} "hostname --fqdn" > ${OUTPUT}
+  echo "#####" >> ${OUTPUT}
+  ssh ${DESTINATION} "hostname --ip-address" >> ${OUTPUT}
+  echo "#####" >> ${OUTPUT}
+  ssh ${DESTINATION} "uname --machine" >> ${OUTPUT}
+done
+----
+
+
+_3._ Execute the `/home/student/bin/bash-lab.sh` script and review the output content on the workstation machine. The `/home/student/bin` directory is already included in the student user's PATH environment variable.
+
+
+_3.1._ On the workstation machine, execute the `/home/student/bin/bash-lab.sh` script without the bash command and without a path.
+
+
+[source,bash]
+----
+student@workstation:~$ bash-lab.sh
+...output omitted...
+----
+
+
+_3.2._ Review the content of the `/home/student/output-servera` file.
+
+
+[source,bash]
+----
+student@workstation:~$ cat /home/student/output-servera
+servera.lab.example.com
+#####
+172.25.250.10
+#####
+x86_64
+----
+
+
+_3.3._ Review the content of the `/home/student/output-serverb` file.
+
+
+[source,bash]
+----
+student@workstation:~$ cat /home/student/output-serverb
+serverb.lab.example.com
+#####
+172.25.250.11
+#####
+x86_64
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade scripts-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scripts-review
+----
+

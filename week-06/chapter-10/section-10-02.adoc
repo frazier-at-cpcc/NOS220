@@ -1,0 +1,278 @@
+= 10.2. Guided Exercise: Create and Manage File Systems on Standard Partitions
+
+
+Create storage partitions, format them with file systems, and mount the file systems when the computer boots.
+
+
+=== Outcomes
+
+* Create a partition by using the MBR partition scheme.
+* Format the partition with the XFS file system.
+* Persistently mount the file system.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start storage-partitions
+----
+
+
+=== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Create the MBR partition scheme on the `/dev/sdb` device.
+
++
+[source,bash]
+----
+   [root@servera ~]# parted /dev/sdb mklabel msdos
+   Information: You may need to update /etc/fstab.
+----
+
+
+. Create a 1 GB primary partition. For correct alignment, start the partition at the 2048 sector. Set the partition file-system type to XFS. Use the parted command in interactive mode to create the partition.
+
+
+Alternatively, you can perform the same operation by using the `parted /dev/sdb mkpart primary xfs 2048s 1001 MB` noninteractive command.
+
+
+_3.1._ Use the `parted` command to create the partition on the `/dev/sdb` disk.
+
+
+----
+[root@servera ~]# parted /dev/sdb
+GNU Parted 3.6
+Using /dev/sdb
+Welcome to GNU Parted! Type 'help' to view a list of commands.
+----
+
+
+_3.2._ Use the `mkpart` subcommand to create a primary partition.
+
+
+----
+(parted) mkpart
+Partition type?  primary/extended? primary
+----
+
+
+_3.3._ Set the file-system type label to `xfs`.
+
+
+----
+File system type?  [ext2]? xfs
+----
+
+
+_3.4._ Start the partition at the `2048s` sector.
+
+
+----
+Start? 2048s
+----
+
+
+_3.5._ Because the partition starts at the 2048 sector, set the end position to 1001 MB to configure a partition size of 1000 MB (1 GB).
+
+
+----
+End? 1001MB
+----
+
+
+_3.6._ Exit the `parted` command.
+
+
+----
+(parted) quit
+Information: You may need to update /etc/fstab.
+----
+
+
+_4._ Verify your work by listing the partitions on the `/dev/sdb` device.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: msdos
+Disk Flags:
+
+Number  Start   End     Size    Type     File system  Flags
+ 1      1049kB  1001MB  1000MB  primary  xfs
+----
+
+
+. Use the `udevadm` command to register the new partition.
+
+
+[source,bash]
+----
+   [root@servera ~]# udevadm settle
+----
+
+
+. Format the new partition with the XFS file system.
+
+
+[source,bash]
+----
+   [root@servera ~]# mkfs.xfs /dev/sdb1
+   meta-data=/dev/sdb1              isize=512    agcount=4, agsize=61056 blks
+            =                       sectsz=512   attr=2, projid32bit=1
+            =                       crc=1        finobt=1, sparse=1, rmapbt=1
+            =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1
+            =                       exchange=0
+   data     =                       bsize=4096   blocks=244224, imaxpct=25
+            =                       sunit=0      swidth=0 blks
+   naming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0
+   log      =internal log           bsize=4096   blocks=16384, version=2
+            =                       sectsz=512   sunit=0 blks, lazy-count=1
+   realtime =none                   extsz=4096   blocks=0, rtextents=0
+   Discarding blocks...Done.
+----
+
+
+. Configure the new file system to persistently mount to the `/archive` directory.
+
+
+.. Create the `/archive` directory.
+
+
+[source,bash]
+----
+   [root@servera ~]# mkdir /archive
+----
+
+
+.. Print the UUID of the `/dev/sdb1` device, and note the UUID for future steps. The device UUID might be different on your system.
+
+
+[source,bash]
+----
+[root@servera ~]# lsblk --fs /dev/sdb
+NAME   FSTYPE FSVER LABEL UUID ...
+sdb
+└─sdb1 xfs                291bb68e-91b9-4522-8566-7cc1d848babd
+----
+
+
+_7.3._ Add an entry to the `/etc/fstab` file. Replace the UUID with the one that you retrieved in the previous step.
+
+
+[source,text]
+----
+...output omitted...
+UUID=291bb68e-91b9-4522-8566-7cc1d848babd /archive xfs defaults 0 0
+----
+
+
+_7.4._ Update the systemd daemon for the system to register the `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_7.5._ Mount the new file system that you added to the `/etc/fstab` file.
+
+
+[source,bash]
+----
+[root@servera ~]# mount /archive
+----
+
+
+_7.6._ Verify that the new file system is mounted on the `/archive` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# mount | grep /archive
+/dev/sdb1 on /archive type xfs
+(rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+----
+
+
+_8._ Reboot the servera machine. Log in to the servera machine as the student user. Verify that the `/dev/sdb1` partition is mounted on the `/archive` directory.
+
+
+_8.1._ Reboot the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+Connection to servera closed by remote host.
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+_8.2._ Wait for the servera machine to reboot, and log in as the student user.
+
+
+[source,bash]
+----
+student@workstation:~$ ssh student@servera
+...output omitted...
+[student@servera ~]$
+----
+
+
+_8.3._ Verify that the `/dev/sdb1` partition is mounted on the `/archive` directory. To display the output of the `mount` command, do not provide a trailing slash with the partition.
+
+
+[source,bash]
+----
+[student@servera ~]$ mount | grep /archive
+/dev/sdb1 on /archive type xfs
+(rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+----
+
+
+_9._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish storage-partitions
+----
+

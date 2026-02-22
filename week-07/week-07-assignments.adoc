@@ -1,0 +1,29 @@
+= Week 7 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 13.2. Regain Superuser Access and Reset the Root Password
+* [ ] 14.2. Manage a Server Firewall
+* [ ] 14.4. SELinux Port Labeling
+* [ ] 15.2. Mount NFS File Systems
+* [ ] 15.4. Automount Storage Devices
+* [ ] 16.2. Install Red Hat Enterprise Linux Interactively
+* [ ] 16.4. Automate Red Hat Enterprise Linux Installation with Kickstart
+
+
+== Labs (Graded)
+
+
+* [ ] 14.5. Lab: Manage Network Security
+* [ ] 15.5. Lab: Access Network-attached Storage
+
+
+== Quizzes
+
+
+* [ ] 16.5. Quiz: Installing Red Hat Enterprise Linux
+
+
+

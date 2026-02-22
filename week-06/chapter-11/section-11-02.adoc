@@ -1,0 +1,350 @@
+= 11.2. Guided Exercise: Create Logical Volumes
+
+
+Create logical volumes, format them with a file system, and mount the volumes.
+
+
+== Outcomes
+
+* Create physical volumes, volume groups, and logical volumes with LVM tools.
+* Create file systems on logical volumes and persistently mount them.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start lvm-create
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Label the `/dev/sdb` storage device with the gpt label, and create two physical device partitions with a size of 256 MiB. Set both the partitions to the Linux LVM partition type, and register the partitions with the kernel.
+
+
+   _2.1._ Use the gpt label for the `/dev/sdb` partition:
+
+
+[source,bash]
+----
+   [root@servera ~]# parted /dev/sdb mklabel gpt
+   Information: You may need to update /etc/fstab.
+----
+
+
+   _2.2._ Create the first partition with a size of 256 MiB.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb mkpart first 1MiB 257MiB
+Information: You may need to update /etc/fstab.
+----
+
+
+_2.3._ Set the first partition to the Linux LVM partition type.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb set 1 lvm on
+Information: You may need to update /etc/fstab.
+----
+
+
+_2.4._ Create the second partition with a size of 256 MiB.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb mkpart second 257MiB 513MiB
+Information: You may need to update /etc/fstab.
+----
+
+
+_2.5._ Set the second partition to the Linux LVM partition type.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb set 2 lvm on
+Information: You may need to update /etc/fstab.
+----
+
+
+_2.6._ Register the new partitions with the kernel.
+
+
+[source,bash]
+----
+[root@servera ~]# udevadm settle
+----
+
+
+_2.7._ List the partitions on the `/dev/sdb` storage device using MiB as the display unit. In the Number column, the 1 and 2 values correspond to the `/dev/sdb1` and `/dev/sdb2` device partitions. The Flags column indicates the partition type.
+
+
+[source,text]
+----
+[root@servera ~]# parted /dev/sdb unit mib print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5120MiB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags:
+
+Number  Start      End     Size        File system  Name      Flags
+ 1      1.00MiB    257MiB  256MiB                   first     lvm
+ 2      257MiB     513MiB  256MiB                   second    lvm
+----
+
+
+_3._ Label the two new partitions as physical volumes.
+
+
+
+<aside>
+</aside>
+
+
+[source,bash]
+----
+[root@servera ~]# pvcreate /dev/sdb1 /dev/sdb2
+ Physical volume "/dev/sdb1" successfully created.
+ Physical volume "/dev/sdb2" successfully created.
+ Creating devices file /etc/lvm/devices/system.devices
+----
+
+
+. Create the `vg_servera` volume group by using the two new PVs.
+
+
+[source,bash]
+----
+[root@servera ~]# vgcreate vg_servera /dev/sdb1 /dev/sdb2
+ Volume group "vg_servera" successfully created
+----
+
+
+. Create the `lv_servera` logical volume by using the `vg_servera` VG with a size of 400 MiB. The `/dev/vg_servera/lv_servera` LV is created without a file system.
+
+
+[source,bash]
+----
+[root@servera ~]# lvcreate -n lv_servera -L 400M vg_servera
+ Logical volume "lv_servera" created.
+----
+
+
+. Format the newly created LV with the XFS file system, and mount it persistently on the `/data` directory.
+
+
+.. Format the `lv_servera` LV with the XFS file system.
+
+
+[source,bash]
+----
+   [root@servera ~]# mkfs -t xfs /dev/vg_servera/lv_servera
+   ...output omitted...
+   meta-data=/dev/vg_servera/lv_servera isize=512       agcount=4, agsize=25600 blks
+            =                   sectsz=512              attr=2, projid32bit=1
+   ...output omitted...
+   data     =                   bsize=4096              blocks=102400, imaxpct=25
+            =                   sunit=0                 swidth=0 blks
+   ...output omitted...
+----
+
+
+.. Create the `/data` directory as a mount point.
+
+
+[source,bash]
+----
+   [root@servera ~]# mkdir /data
+----
+
+
+.. To persistently mount the newly created file system, add the following content in the `/etc/fstab` file:
+
+
+[source,text]
+----
+   /dev/vg_servera/lv_servera /data xfs defaults 0 0
+----
+
+
+.. Update the systemd daemon with the new `/etc/fstab` configuration file.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_6.5._ Mount the `lv_servera` LV.
+
+
+[source,bash]
+----
+[root@servera ~]# mount /data
+----
+
+
+_7._ Verify that the mounted file system is accessible by copying the configuration files from the `/etc` directory.
+
+
+_7.1._ Verify that you can copy the configuration files to the `/data` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# cp -a /etc/*.conf /data
+----
+
+
+_7.2._ Display the number of files in the `/data` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# ls /data | wc -l
+30
+----
+
+
+_8._ Display the information for the LVM.
+
+
+_8.1._ View the `/dev/sdb2` PV information. The output shows that the `vg_servera` VG uses the PV. The PV has a size of 256 MiB and a physical extent size of 4 MiB.
+
+
+The PV contains 63 PEs, of which 27 PEs are available for allocation, and 36 PEs are currently allocated to LVs. Use the following calculation for allocating the volume size in MiB:
+* Total 252 MiB (63 PEs x 4 MiB)
+* Free 104 MiB (26 PEs x 4 MiB)
+* Allocated 148 MiB (37 PEs x 4 MiB)
+
+
+[source,bash]
+----
+[root@servera ~]# pvdisplay /dev/sdb2
+  --- Physical volume ---
+  PV Name               /dev/sdb2
+  VG Name               vg_servera
+  PV Size               256.00 MiB / not usable 4.00 MiB
+  Allocatable           yes
+  PE Size               4.00 MiB
+  Total PE              63
+  Free PE               26
+  Allocated PE          37
+  PV UUID               1u3ddN-vh6P-enWw-LO0N-XqkS-lQVg-yWzU6N
+----
+
+
+_8.2._ View the VG information for the `vg_servera` VG. The output shows a VG size of 504 MiB with a PE size of 4 MiB. The available size from the VG is 104 MiB.
+
+
+[source,bash]
+----
+[root@servera ~]# vgdisplay vg_servera
+  --- Volume group ---
+  VG Name               vg_servera
+  System ID             
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  2
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                1
+  Open LV               1
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               504.00 MiB
+  PE Size               4.00 MiB
+  Total PE              126
+  Alloc PE / Size       100 / 400.00 MiB
+  Free  PE / Size       26 / 108.00 MiB
+  VG UUID               7pCGdT-20Mc-gQox-ZmJg-O8Rt-dExh-pJNH5N
+----
+
+
+_8.3._ View the information for the `lv_servera` LV. The output shows the VG name for creating the LV. It also shows an LV size of 400 MiB and an LE size of 100.
+
+
+[source,bash]
+----
+[root@servera ~]# lvdisplay /dev/vg_servera/lv_servera
+  --- Logical volume ---
+  LV Path                /dev/vg_servera/lv_servera
+  LV Name                lv_servera
+  VG Name                vg_servera
+  LV UUID                JAxU5K-zg0x-zyoa-Liti-Lc0M-6vBs-g22itT
+  LV Write Access        read/write
+  LV Creation host, time servera, 2025-06-19 20:58:52 +0000
+  LV Status              available
+  # open                 1
+  LV Size                400.00 MiB
+  Current LE             100
+  Segments               2
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     8192
+  Block device           253:0
+----
+
+
+_8.4._ View the free disk space in human-readable units. The output shows the total size of 336 MiB with the available size of 310 MiB.
+
+
+[source,bash]
+----
+[root@servera ~]# df -h /data
+Filesystem                          Size  Used Avail Use% Mounted on
+/dev/mapper/vg_servera-lv_servera   336M   27M  310M   8% /data
+----
+
+
+_9._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+=== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish lvm-create
+----
+

@@ -1,0 +1,12 @@
+= 13.3. Summary
+
+
+In this lesson, you learned to recover or reset the root user's password.
+
+
+You can use the `boot.iso` image as the rescue media to reset the root password. Boot into rescue mode, and then mount the system in read/write mode. At the shell prompt, change the root directory to the `/mnt/sysroot` directory and set the root user's password.
+
+
+You can also recover or reset the root password without using rescue media. Pass the `init=/bin/bash` option to the kernel, and then remount the root file system in read/write mode to change the root password. Relabel all files on the next reboot to set the correct SELinux context.
+
+

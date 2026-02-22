@@ -1,0 +1,14 @@
+= Week 7: System Recovery, Network Security, NFS, and Installation
+
+include::week-07-overview.adoc[leveloffset=+1]
+
+include::chapter-13/_chapter-13.adoc[leveloffset=+1]
+
+include::chapter-14/_chapter-14.adoc[leveloffset=+1]
+
+include::chapter-15/_chapter-15.adoc[leveloffset=+1]
+
+include::chapter-16/_chapter-16.adoc[leveloffset=+1]
+
+include::week-07-assignments.adoc[leveloffset=+1]
+

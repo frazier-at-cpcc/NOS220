@@ -1,0 +1,193 @@
+= 2.2. Guided Exercise: Match Text with Regular Expressions
+
+
+Use regular expressions to match text in files and in the shell pipeline.
+
+
+== Outcomes
+
+* Efficiently search for text in log files and configuration files.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start regexes-regex
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Use the `/etc/passwd` and `/etc/group` files to find the UID and GID for the apache user and group.
+
+
+    Use the `grep` command to query for information that matches the expression.
+
+
+[source,bash]
+----
+    [root@servera ~]# grep apache /etc/passwd /etc/group
+    /etc/passwd:apache:x:48:48:Apache:/usr/share/httpd:/sbin/nologin
+    /etc/group:apache:x:48:
+----
+
+
+. Check the status for the httpd service and get some contextual information for your findings. Use the `systemctl status` command to get the status of the httpd service.
+
+
+    Use the `grep` command with the `-B` and `-A` options to get the two lines _before_ and three lines _after_ the line that matches the Active expression. Pay attention to case sensitivity when using the
+
+
+grep command.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl status httpd | grep Active -B 2 -A 3
+● httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+     Active: active (running) since Wed 2025-05-28 22:47:18 UTC; 3min 48s ago
+ Invocation: c7f967ed86a44e85ab5bc9845f601127
+       Docs: man:httpd.service(8)
+   Main PID: 1842 (httpd)
+----
+
+
+. Search the `/etc/httpd/conf/httpd.conf` configuration file to find the location of the `ServerRoot` and `DocumentRoot` directories for the `httpd` server.
+
+
+   Use the `grep` command `-i` option to ignore case distinctions.
+
+
+[source,bash]
+----
+   [root@servera ~]# grep -i -e ^serverroot -e ^documentroot \
+   /etc/httpd/conf/httpd.conf
+   ServerRoot "/etc/httpd"
+   DocumentRoot "/var/www/html"
+----
+
+
+. Confirm that the `httpd` service stores the event logs in the `/var/log/messages` file.
+
+
+.. Use the `grep` command to search for the lines that match the expression. Redirect the output to the `/tmp/httpd.log` file.
+
+
+[source,bash]
+----
+   [root@servera ~]# grep httpd /var/log/messages > /tmp/httpd.log
+----
+
+
+.. Use the `cat` command to display the contents of the `/tmp/httpd.log` file.
+
+
+[source,bash]
+----
+   [root@servera ~]# cat /tmp/httpd.log
+   May 28 ... servera systemd[1]: Starting httpd.service - The Apache HTTP Server...
+   May 28 ... servera (httpd)[1842]: httpd.service: Referenced but unset ...
+   May 28 ... servera httpd[1842]: Server configured, listening on: port 80
+   May 28 ... servera systemd[1]: Started httpd.service - The Apache HTTP Server.
+----
+
+
+. Use the `ps ax` command to confirm that the `httpd` server is currently running.
+
+
+   Use the `grep` command to limit the output to the necessary lines.
+
+
+[source,bash]
+----
+[root@servera ~]# ps ax | grep httpd
+ 1842 ?        Ss      0:00 /usr/sbin/httpd -DFOREGROUND
+ 1843 ?        S       0:00 /usr/sbin/httpd -DFOREGROUND
+ 1844 ?        Sl      0:00 /usr/sbin/httpd -DFOREGROUND
+ 1845 ?        Sl      0:00 /usr/sbin/httpd -DFOREGROUND
+ 1846 ?        Sl      0:00 /usr/sbin/httpd -DFOREGROUND
+ 2548 pts/2    S+      0:00 grep --color=auto httpd
+----
+
+
+. Check the email address that is configured for the server administrator in the `/etc/httpd/conf/httpd.conf` file.
+
+
+   Use the `vim` command to open the file and then the slash character (`/`) to search the file.
+
+
+   Look for the line that starts with the `ServerAdmin` expression.
+
+
+[source,text]
+----
+   [root@servera ~]# vim /etc/httpd/conf/httpd.conf
+
+   ...output omitted...
+   # 'Main' server configuration
+   #
+   # The directives in this section set up the values used by the 'main'
+   # server, which responds to any requests that aren't handled by a
+   # <VirtualHost> definition. These values also provide defaults for
+   # any <VirtualHost> containers you may define later in the file.
+   #
+   # All of these directives may appear inside <VirtualHost> containers,
+   # in which case these default settings will be overridden for the
+   # virtual host being defined.
+   #
+
+   #
+   # ServerAdmin: Your address, where problems with the server should be
+   # e-mailed. This address appears on some server-generated pages, such
+   # as error documents. e.g. admin@your-domain.com
+   #
+   ServerAdmin root@localhost
+   ...output omitted...
+
+   /^ServerAdmin
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish regexes-regex
+----
+

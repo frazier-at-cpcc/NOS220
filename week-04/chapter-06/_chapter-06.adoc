@@ -1,0 +1,45 @@
+= Chapter 6. Managing Security with SELinux
+
+
+== Goal
+
+
+Protect systems and manage security by using SELinux.
+
+
+== Sections
+
+
+* Operating SELinux (and Guided Exercise)
+* Controlling SELinux File Contexts (and Guided Exercise)
+* Tuning the SELinux Policy by Adjusting Booleans (and Guided Exercise)
+* Investigating and Resolving SELinux Issues (and Guided Exercise)
+
+
+== Lab
+
+
+* Manage Security with SELinux
+
+
+
+include::section-06-01.adoc[leveloffset=+1]
+
+include::section-06-02.adoc[leveloffset=+1]
+
+include::section-06-03.adoc[leveloffset=+1]
+
+include::section-06-04.adoc[leveloffset=+1]
+
+include::section-06-05.adoc[leveloffset=+1]
+
+include::section-06-06.adoc[leveloffset=+1]
+
+include::section-06-07.adoc[leveloffset=+1]
+
+include::section-06-08.adoc[leveloffset=+1]
+
+include::section-06-09.adoc[leveloffset=+1]
+
+include::section-06-10.adoc[leveloffset=+1]
+

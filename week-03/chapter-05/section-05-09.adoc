@@ -1,0 +1,274 @@
+= 5.9. Maintaining Synchronized Time
+
+
+== Objectives
+
+* Maintain accurate time synchronization by using the Network Time Protocol (NTP), and configure the system time zone to ensure correct timestamps for logged events.
+
+
+== Administer Local Clocks and Time Zones
+
+System time synchronization is critical for log file analysis across multiple systems. To work correctly, some services might also require correct time synchronization. Machines use NTP to provide and obtain correct time information over the internet. A machine might get accurate time information from public NTP services, such as the NTP Pool Project. Another option is to configure a system to synchronize directly with a high-quality hardware clock, so that it can provide accurate time information to local clients.
+
+
+The `timedatectl` command shows an overview of the current time-related system settings, including the current time, time zone, and NTP synchronization settings of the system.
+
+
+[source,bash]
+----
+user@host:~$ timedatectl
+               Local time: Wed 2022-03-16 05:53:05 EDT
+           Universal time: Wed 2022-03-16 09:53:05 UTC
+                 RTC time: Wed 2022-03-16 09:53:05
+                Time zone: America/New_York (EDT, -0400)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+== Configuring the System Time Zone
+
+You can list a database of time zones with the `timedatectl` command `list-timezones` option:
+
+
+[source,bash]
+----
+user@host:~$ timedatectl list-timezones
+Africa/Abidjan
+Africa/Accra
+Africa/Addis_Ababa
+Africa/Algiers
+Africa/Asmara
+Africa/Bamako
+...output omitted...
+----
+
+
+The Internet Assigned Numbers Authority (IANA) provides a public time zone database, and the `timedatectl` command bases the time zone names on that database. IANA names time zones based on the continent or ocean, and then typically the largest city within the time zone region. For example, most of the US Mountain time zone is `America/Denver`.
+
+
+Some localities inside the time zone have different daylight saving time rules. For example, in the US, much of the state of Arizona is in the US Mountain time zone; however it does not observe daylight saving time. Therefore, much of the state of Arizona uses the `America/Phoenix` time zone, which correctly accounts for the time difference.
+
+
+Use the `tzselect` command to identify the correct time zone name. This command interactively prompts the user with questions about the system's location, and outputs the name of the correct time zone. It does not change the system's time zone setting.
+
+
+The root user can change the system setting to update the current time zone with the `timedatectl` command `set-timezone` option.
+
+
+For example, the following `timedatectl` command updates the current time zone to `America/Phoenix`.
+
+
+[source,bash]
+----
+root@host:~# timedatectl set-timezone America/Phoenix
+root@host:~# timedatectl
+               Local time: Wed 2025-04-02 03:05:55 MST
+           Universal time: Wed 2025-04-02 10:05:55 UTC
+                 RTC time: Wed 2025-04-02 10:05:55
+                Time zone: America/Phoenix (MST, -0700)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+[NOTE]
+====
+You can set a server's time zone to Coordinated Universal Time (UTC). The `tzselect` command does not include the name of the UTC time zone. Use the `timedatectl` command `set-timezone` option to set the system's current time zone to UTC.
+====
+
+
+== Manually Configuring System Time
+
+Use the `timedatectl` command `set-time` option to change the system's current time. You might specify the time in the _"YYYY-MM-DD hh:mm:ss"_ format, where you can omit either the date or the time.
+
+
+For example, the following `timedatectl` command changes the local system time to `09:00:00`.
+
+
+[source,bash]
+----
+root@host:~# timedatectl set-time 9:00:00
+root@host:~# timedatectl
+               Local time: Wed 2025-04-02 09:00:27 MST
+           Universal time: Wed 2025-04-02 16:00:27 UTC
+                 RTC time: Wed 2025-04-02 16:00:27
+                Time zone: America/Phoenix (MST, -0700)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+----
+
+
+[IMPORTANT]
+====
+The previous example might fail with the `Failed to set time: Automatic time synchronization is enabled` error message. In that case, first disable the automatic time synchronization before manually setting the date or time, which is explained after this note.
+====
+
+
+The `timedatectl` command `set-ntp` option enables or disables NTP synchronization for automatic time changes. The `set-ntp` option requires either a `true` or a `false` argument to turn NTP synchronization on or off.
+
+
+For example, the following `timedatectl` command turns off NTP synchronization.
+
+
+[source,bash]
+----
+root@host:~# timedatectl set-ntp false
+----
+
+
+[NOTE]
+====
+In Red Hat Enterprise Linux, the `timedatectl` command `set-ntp` option adjusts whether the `chronyd` NTP service is enabled. Other Linux distributions might use this setting to adjust a different NTP service or a Simple Network Time Protocol (SNTP) service.
+
+Enabling or disabling NTP with other utilities in RHEL, such as in the graphical GNOME Settings application (which the `gnome-control-center` command provides), also updates this setting.
+====
+
+
+== Configure and Monitor the Chronyd Service
+
+
+The `chronyd` service synchronizes the inaccurate local Real-Time Clock (RTC) with the configured NTP servers. If no network connectivity is available, then the `chronyd` service calculates the RTC clock drift, and records it in the `/var/lib/chrony/drift` file (which the `driftfile` setting specifies in the `/etc/chrony.conf` configuration file).
+
+
+NTP servers can also be NTP clients. An NTP server can get its time information from high-performance reference clock hardware (which is typically based on an atomic clock or a GPS signal), or from an NTP server that might have access to such hardware.
+
+
+The _stratum_ of the NTP time source indicates its proximity to a time source. The stratum determines the number of hops that the machine is away from a high-performance reference clock. The reference clock is a "stratum 0" time source. An NTP server that is directly attached to the reference clock is a "stratum 1" time source. A machine that synchronizes time from a stratum 1 NTP server is a "stratum 2" time source, and so on.
+
+
+=== Selecting NTP Time Sources
+
+
+Many organizations do not run their own stratum 1 NTP servers. High-performance reference clocks can be expensive, and many public time sources are available on the internet. It is often simpler to synchronize time from public NTP sources.
+
+
+****
+[!NOTE]
+_Note_
+This section does not cover how to directly connect an NTP server to high-performance reference clock hardware, only to other NTP servers that might have access to such a clock. For more information about hardware reference clock configuration, read the documentation for the `refclock` directive on the `chrony.conf(5)` man page.
+****
+
+
+If you are not running a stratum 1 server, then must configure your NTP server to get its time from another NTP time source. Although you can get the time from a single source, it is better to configure three or more sources if one of the sources is malfunctioning, and to better correct for variable network lag.
+
+
+The following key directives add higher-stratum servers to your `/etc/chrony.conf` configuration file:
+
+
+* The `server` directive adds a single NTP server (you can use this directive more than once).
+* The `pool` directive specifies a DNS name that resolves to multiple NTP servers, and that list can change over time.
+
+
+By default, the `chronyd` service uses a pool of servers from the NTP Pool Project to synchronize time and requires no additional configuration. The `pool 2.rhel.pool.ntp.org iburst` line in the `/etc/chrony.conf` configuration file configures this service.
+
+
+****
+[!NOTE]
+_Note_
+The `2.rhel.pool.ntp.org` name resolves to the IPv4 or IPv6 addresses of four public NTP servers. These addresses are selected at random from a larger pool of public NTP servers.
+****
+
+
+If your machines run on an isolated network so that the pool servers cannot be reached, then you must configure your own NTP servers.
+
+
+The `server` directive in the `/etc/chronyd.conf` file specifies a single NTP server. You can define multiple servers in the `chronyd` configuration file, one per line.
+
+
+The first argument of the `server` line is the IP address or DNS name of an NTP server. Following the server IP address or name, you can list a series of options for the server. Red Hat recommends adding the `iburst` option to this directive, which configures `chronyd` to make 4 to 8 quick measurements so
+
+
+_Chapter 5_ | Analyzing and Storing Logs
+
+
+that it can synchronize the clock more quickly. For more information about the chronyd configuration file options, read the `chrony.conf(5)` man page.
+
+
+As an example, if the server `ntp.example.com iburst` line is in the `/etc/chrony.conf` configuration file, the chronyd service uses the `ntp.example.com` server as an NTP time source.
+
+
+----
+# Use public servers from the pool.ntp.org project.
+pool 2.rhel.pool.ntp.org iburst
+server ntp.example.com iburst
+...output omitted...
+----
+
+
+Restart the service after pointing the chronyd service to the new time source.
+
+
+----
+root@host:~# systemctl restart chronyd
+----
+
+
+=== Inspecting NTP Synchronization Status
+
+
+The `chronyc` command acts as a client to the `chronyd` service. After setting up NTP synchronization, verify that the local system is seamlessly using the new NTP servers to synchronize the system clock, by using the `chronyc command sources` option. For more verbose output with additional explanations about the output, use the `chronyc command sources -v` option.
+
+
+----
+root@host:~# chronyc sources -v
+
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /                'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      \          |  yyyy = measured offset,
+||                                \      \         |  zzzz = estimated error.
+||                                 \      \        | /
+MS Name/IP address         Stratum Poll Reach LastRx Last sample
+===============================================================================
+^* ntp.example.com               2    6   377     20    -28us[ +361ns] +/-   14ms
+^- 192.0.2.10                    2   10   377    936  -2329us[-2329us] +/-  120ms
+^+ 2001:0db8:5:1890:f888:3e>     2   10   377   1009   -777us[ -673us] +/-   27ms
+^+ clock3.example.net            2   10   377    149  -1220us[-1220us] +/-   36ms
+^- 2001:0db8:88:f031:3333:a>     2   10   377    767  -1300us[-1300us] +/-  118ms
+----
+
+
+The asterisk character (*) in the Source state (MS) field indicates that the chronyd service uses the `ntp.example.com` server as its best current time source that is selected for synchronization.
+
+
+Sources with the plus character (+) in that field are also contributing to synchronization.
+
+
+Sources with the minus character (-) in that field are usable for synchronization but are not currently contributing to it (probably better sources are present).
+
+
+If an x or a tilde (~) is in that field, then the `chronyd` service determined that something seems wrong with the time that this remote NTP server provided.
+
+
+If a question mark (?) is in that field, then the server cannot currently be used. It takes a few queries before a new server becomes usable, which is why the `iburst` option is helpful to quickly start time synchronization. If a server stays in the ? state for a long time, then it might be down or unreachable.
+
+
+[NOTE]
+====
+A value in the Reach column of less than 377 means that fewer than eight of the most recent eight polls were successful, which can help diagnose servers in the ? state. Refer to the section of the `chronyc(1)` man page about the sources subcommand for details.
+====
+
+
+In the Name/IP address column, if an IPv6 address is long, it is truncated, and the end of the address is marked with a greater-than (>) character. To display the entire address, run the `chronyc` command `-n sources` option, which turns off DNS name resolution and displays untruncated IP addresses. This command can make the output of the command more difficult to read.
+
+
+[IMPORTANT]
+====
+You must specify the `-n` option between the `chronyc` and `sources` commands to work as expected.
+
+### References
+`timedatectl(1)`, `tzselect(8)`, `chronyd(8)`, `chrony.conf(5)`, and `chronyc(1)` man pages
+
+Are the rhel.pool.ntp.org NTP Servers Supported by Red Hat?
+
+NTP Pool Project
+
+Time Zone Database
+====
+

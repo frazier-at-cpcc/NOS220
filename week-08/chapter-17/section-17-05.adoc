@@ -1,0 +1,354 @@
+= 17.5. Creating and Managing Container Images
+
+
+== Objectives
+
+* Manage downloaded container images and create a simple container image.
+
+
+== Containers and Container Images
+
+Recall that a _container_ is an isolated runtime environment where applications are executed as isolated processes. This isolation of the runtime environment ensures that applications do not interrupt any other containers or system processes. A _container image_ contains a packaged version of your application, along with all the dependencies that the application requires to run. Images can exist without containers; however, containers require container images to build a runtime environment and to execute applications.
+
+
+== Working with Container Images
+
+The Podman tool performs many operations on container images.
+
+
+* Pull an image from a registry
+* List images in a registry
+* Inspect a local or remote image's contents
+* Copy images or image layers
+* Tag an image with an additional name
+* Save or load an image to or from a container archive
+* Share images through a registry
+
+
+== Searching, Pulling, and Listing Images
+
+You can run a container to deploy an application without explicitly pulling a container image. In some cases, you might not be sure which images are available in the container registry or you are not sure which image to use.
+
+
+You can search for images in a registry by using the `podman search` command followed by the URL of the registry. Make sure that the URL that you define includes a trailing forward slash (/).
+
+
+[source,bash]
+----
+user@host:~$ podman search registry.redhat.io/rhel10
+NAME                                     DESCRIPTION
+registry.redhat.io/rhel10/buildah        rhcc_registry.access...
+registry.redhat.io/rhel10/toolbox        rhcc_registry.access...
+registry.redhat.io/rhel10/net-snmp       rhcc_registry.access...
+...output omitted...
+----
+
+
+Red Hat offers a Universal Base Image (UBI) as a foundation for new container applications. Each Red Hat UBI is compliant with the Open Container Initiative (OCI) and is freely redistributable. To search for a Universal Base Image, add the `ubi` keyword to the `podman search` command:
+
+
+[source,bash]
+----
+user@host:~$ podman search registry.redhat.io/ubi
+NAME                                     DESCRIPTION
+registry.redhat.io/ubi8/ubi              Provides the latest release of th...
+registry.redhat.io/ubi9/ubi              rhcc_registry.access.redhat.com_u...
+registry.redhat.io/ubi10/ubi             rhcc_registry.access.redhat.com_u...
+...output omitted...
+----
+
+
+You can fetch container images from image registries by using the `podman pull` command. The containerized RHEL 10 image is referenced in the form of `name:tag`, where _name_ is the name of the image and _tag_ is the tag (also known as the _version_) of the image.
+
+
+Tags identify different versions of an image. Often, tags are specific version numbers, such as `10.0`. The `latest` tag refers to the latest version of an image. When no tag is provided, Podman uses the `latest` tag by default.
+
+
+For example, the following command pulls a containerized version of the latest Red Hat Enterprise Linux 10. The containerized version is a bootable container (bootc) image.
+
+
+[source,bash]
+----
+user@host:~$ podman pull registry.redhat.io/rhel10/rhel-bootc
+...output omitted...
+a93f...d5b0
+----
+
+
+Note that the version is not specified, so the `latest` version is automatically pulled. To pull a specific version of the image, specify the exact version, for example:
+
+
+[source,bash]
+----
+user@host:~$ podman pull registry.redhat.io/rhel10/rhel-bootc:10.0
+...output omitted...
+a93f...d5b0
+----
+
+
+After you run the pull command, the image is stored locally. You can list all the images in your system by using the `podman images` command:
+
+
+[source,bash]
+----
+user@host:~$ podman images
+REPOSITORY                     TAG       IMAGE ID      CREATED       SIZE
+registry...rhel10/rhel-bootc   10.0      a93f5ef0baa4  3 weeks ago   1.43 GB
+registry...rhel10/rhel-bootc   latest    a93f5ef0baa4  3 weeks ago   1.43 GB
+----
+
+
+=== Inspecting Images
+
+You can inspect the contents of a container image by using the `podman image inspect` command. The contents are rendered in JSON format.
+
+
+[source,bash]
+----
+user@host:~$ podman image inspect rhel-bootc:latest
+[
+    {
+        "Id": "a93f...d5b0",
+        "Digest": "sha256:510f...c913",
+        "RepoTags": [
+            "registry.redhat.io/rhel10/rhel-bootc:10.0",
+            "registry.redhat.io/rhel10/rhel-bootc:latest"
+        ],
+        "RepoDigests": [
+            "registry.redhat.io/rhel10/rhel-bootc@sha256:510f...c913",
+            "registry.redhat.io/rhel10/rhel-bootc@sha256:8578...7556"
+        ],
+...output omitted...
+    }
+]
+----
+
+
+By using the `--format` option with a Go template, you can inspect the values of specific keys.
+
+
+The following example returns the name of the container image:
+
+
+[source,bash]
+----
+user@host:~$ podman image inspect rhel-bootc:latest \
+--format "{{.Config.Labels.name}}"
+rhel10/rhel-bootc
+----
+
+
+The following example returns the creation date and time of the container image:
+
+
+[source,bash]
+----
+user@host:~$ podman image inspect rhel-bootc:latest \
+--format "{{.Created}}"
+2025-05-15 15:00:38.956441305 +0000 UTC
+----
+
+
+The following example returns the description of the container image:
+
+
+[source,bash]
+----
+user@host:~$ podman image inspect rhel-bootc:latest \
+--format "{{.Config.Labels.description}}"
+RHEL bootc container
+----
+
+
+To inspect a remote image, first pull the image from the remote repository, for example:
+
+
+[source,bash]
+----
+user@host:~$ podman image pull registry.redhat.io/rhel10/rhel-bootc:latest
+...output omitted...
+a93f...d5b0
+----
+
+
+Next, use the `podman image inspect` command to inspect the pulled image, for example:
+
+
+[source,bash]
+----
+user@host:~$ podman image inspect rhel-bootc:latest
+[
+    {
+        "Id": "a93f...d5b0",
+        "Digest": "sha256:510f...c913",
+        "RepoTags": [
+            "registry.redhat.io/rhel10/rhel-bootc:latest",
+            "registry.redhat.io/rhel10/rhel-bootc:10.0"
+        ],
+        "RepoDigests": [
+            "registry.redhat.io/rhel10/rhel-bootc@sha256:510f...c913",
+            "registry.redhat.io/rhel10/rhel-bootc@sha256:8578...7556"
+        ],
+...output omitted...
+    }
+]
+----
+
+
+[NOTE]
+====
+You can also omit the content type for the `podman inspect` command. If the type is not defined, then Podman inspects containers, images, volumes, network, and pods in that order.
+====
+
+
+== Tagging Images
+
+You can assign a new name and tag to a container image by using the `podman tag` command, followed by the current image ID, and the new container image name and tag to use.
+
+
+[source,bash]
+----
+user@host:~$ podman tag c6222576494f fedora:latest
+----
+
+
+== Creating an Image from a Containerfile
+
+You can create a container image by using a Containerfile. A Containerfile contains all the instructions that are required to assemble an image.
+
+
+All Containerfile files start with a base image as their foundation. In this example, the Universal Base Image `ubi10` is pulled from the `registry.redhat.io` repository to local storage:
+
+
+[source,bash]
+----
+user@host:~$ podman image pull registry.redhat.io/ubi10/ubi
+...output omitted...
+da86...50d1
+----
+
+
+The additional libraries, binaries, and files that are required to run an application can then be layered on top of this base image. The following Containerfile uses the `ubi10` base image, installs the `httpd` web server package, copies an `index.html` file to the web server root directory, exposes port 80 for the `httpd` process, and sets the entrypoint to run the `httpd` process in the foreground.
+
+
+[source,dockerfile]
+----
+# Use the ubi10 base image
+FROM ubi10/ubi
+
+# Install httpd
+RUN dnf install -y httpd
+
+# Copy a temporary index.html file to the web server root
+COPY index.html /var/www/html/index.html
+
+# Expose port 80 for httpd
+EXPOSE 80
+
+# Set the entrypoint to run httpd in the foreground
+ENTRYPOINT ["/usr/sbin/httpd", "-DFOREGROUND"]
+----
+
+
+Use the `podman build` command with the Containerfile file to create the actual container image.
+
+
+[source,bash]
+----
+user@host:~$ podman build -t my-httpd -f Containerfile
+STEP 1/5: FROM ubi10/ubi
+STEP 2/5: RUN dnf install -y httpd
+--> Using cache 84ad...b195
+--> 84ada70bc51a
+STEP 3/5: COPY index.html /var/www/html/index.html
+--> cd70d8bde15a
+STEP 4/5: EXPOSE 80
+--> 4df4dd4a9158
+STEP 5/5: ENTRYPOINT ["/usr/sbin/httpd", "-DFOREGROUND"]
+COMMIT my-httpd
+--> 3067a8d97686
+Successfully tagged localhost/my-httpd:latest
+3067...1366
+----
+
+
+Use the `podman image list` command to list images that are in storage.
+
+
+[source,bash]
+----
+user@host:~$ podman image list
+REPOSITORY                                             TAG     ...  SIZE
+localhost/my-httpd                                     latest  ...  273 MB
+...output omitted...
+----
+
+
+Use the `podman run` command to create a running instance of a container image with an ephemeral, writable layer.
+
+
+[source,bash]
+----
+user@host:~$ podman run my-httpd
+----
+
+
+== Sharing Images Through a Registry
+
+
+When an image is ready to be shared with others, use the `podman image push` command to push an image, a manifest list, or an image index to a registry.
+
+
+The following command pushes the `my-httpd` image to the `registry.redhat.io` registry and places it at the root of the registry:
+
+
+[source,bash]
+----
+user@host:~$ podman image push my-httpd registry.redhat.io/my-httpd
+----
+
+
+== Deleting and Pruning Images
+
+
+The `podman rmi` command removes an image, as well as any untagged and unreferenced parent images, from local storage.
+
+
+The following command removes the image with an ID of _4e138cd2375b_:
+
+
+[source,bash]
+----
+user@host:~$ podman rmi 4e138cd2375b
+----
+
+
+The `podman image prune` command removes all images from local storage that are without tags and that are not referenced by other images. These images are also referred to as _dangling_ images.
+
+
+The following command prunes all dangling images from local storage:
+
+
+[source,bash]
+----
+user@host:~$ podman image prune
+----
+
+
+To delete all images that are not used by any container, add the `--all` option.
+
+
+=== References
+
+
+`podman(1)`, `podman-build(1)`, `podman-image-inspect(1)`, `podman-image-prune(1)`, `podman-images(1)`, `podman-inspect(1)`, `podman-pull(1)`, `podman-push(1)`, `podman-rmi(1)`, `podman-run(1)`, `podman-search(1)`, and `podman-tag(1)` man pages
+
+
+For more information about containers in RHEL 10, refer to the various _Containers_ sections in the _Release Notes for Red Hat Enterprise Linux 10.0_ at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/10.0_release_notes/index
+
+
+For more information about container image types, refer to the _Types of Container Images_ chapter in the _Building, Running, and Managing Containers_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/building_running_and_managing_containers/index#types-of-container-images
+
+
+For more information about working with container images, refer to the _Working with Container Images_ chapter in the _Building, Running, and Managing Containers_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/building_running_and_managing_containers/index#working-with-container-images
+

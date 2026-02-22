@@ -1,0 +1,38 @@
+= Chapter 18. Working with Image-based Red Hat Enterprise Linux
+
+
+== Goal
+
+
+Create, use, install, and upgrade containers and servers that use image-based installation management.
+
+
+== Sections
+
+
+* Image Mode for Red Hat Enterprise Linux (and Quiz)
+* Creating Installable Images for Image Mode (and Guided Exercise)
+* Installing Red Hat Enterprise Linux by Using Image Mode (and Guided Exercise)
+* Managing Image Mode-based Systems (and Guided Exercise)
+
+
+
+
+include::section-18-01.adoc[leveloffset=+1]
+
+include::section-18-02.adoc[leveloffset=+1]
+
+include::section-18-03.adoc[leveloffset=+1]
+
+include::section-18-04.adoc[leveloffset=+1]
+
+include::section-18-05.adoc[leveloffset=+1]
+
+include::section-18-06.adoc[leveloffset=+1]
+
+include::section-18-07.adoc[leveloffset=+1]
+
+include::section-18-08.adoc[leveloffset=+1]
+
+include::section-18-09.adoc[leveloffset=+1]
+

@@ -1,0 +1,26 @@
+= Chapter 2. Using Regular Expressions for Practical Applications
+
+
+== Goal
+
+
+Efficiently complete system administration tasks by using regular expressions to match text.
+
+
+== Sections
+
+
+* Matching Text with Regular Expressions (and Guided Exercise)
+* Matching Text with Regular Expressions (Quiz)
+
+
+
+
+include::section-02-01.adoc[leveloffset=+1]
+
+include::section-02-02.adoc[leveloffset=+1]
+
+include::section-02-03.adoc[leveloffset=+1]
+
+include::section-02-04.adoc[leveloffset=+1]
+

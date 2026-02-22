@@ -1,0 +1,306 @@
+= 15.4. Guided Exercise: Automount Storage Devices
+
+
+Automatically mount storage devices when they are accessed and unmount them when they are no longer in active use, by configuring the automounter.
+
+
+== Outcomes
+
+* Install the required packages for the automounter.
+* Configure direct and indirect automounter maps, with resources from a preconfigured NFSv4 server.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start nfsclient-autofs
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and install the `autofs` package. Use `student` as the password.
+
+
+.. Log in to the servera machine as the student user.
+
++
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$
+----
+
+
+.. Install the `autofs` package. Use `student` as the password.
+
++
+[source,bash]
+----
+    [student@servera ~]$ sudo dnf install autofs
+    [sudo] password for student: student
+    ...output omitted...
+    Is this ok [y/N]: y
+    ...output omitted...
+    Complete!
+----
+
+
+. Manually mount the `serverb:/shares` NFS export on the `/home/student/nfs` directory. Use the `grep` command to view all instances of the text RED in the `/home/student/nfs` directory.
+
+
+_2.1._ Manually mount the `serverb:/shares` NFS export on the `/home/student/nfs` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo mount -t nfs serverb:/shares /home/student/nfs
+----
+
+
+_2.2._ Find all instances of the text RED in the `/home/student/nfs` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ grep -r RED /home/student/nfs
+/home/student/nfs/west/field.txt:You are standing in an open field west of a RED
+house, with a boarded front door.
+/home/student/nfs/west/mailbox/leaflet.txt:WELCOME TO RED HAT!
+/home/student/nfs/west/mailbox/leaflet.txt:RED HAT Enterprise Linux is an
+operating system of powerful tools and convenience. With it, you will explore
+some of the most amazing technology ever seen. No computer should be without
+one!
+/home/student/nfs/south/house.txt:You are facing the south side of a RED house.
+There is no door here, and all the windows are boarded.
+----
+
+
+_3._ Create both a direct and an indirect autofs mount for the `serverb:/shares` NFS export. The direct mount must mount on the `/home/student/direct` directory. The indirect mount must mount on the `/home/student/indirect` directory. Synchronously mount both the mounts in read/write mode.
+
+
+_3.1._ Switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo -i
+[sudo] password for student: student
+[root@servera ~]#
+----
+
+
+_3.2._ Add the following content in the `/etc/auto.master` file:
+
+
+[source,text]
+----
+/- /etc/auto.direct
+/home/student/indirect /etc/auto.indirect
+----
+
+
+_3.3._ Configure a map file to mount the `serverb:/shares` NFS export for the direct automount. Create the `/etc/auto.direct` file with the following content:
+
+
+[source,text]
+----
+/home/student/direct -fstype=nfs,rw,sync serverb:/shares
+----
+
+
+_3.4._ Configure a map file to mount the `serverb:/shares` NFS export for the indirect automount. Create the `/etc/auto.indirect` file with the following content:
+
+
+----
+* -fstype=nfs,rw,sync serverb:/shares/&
+----
+
+
+_3.5._ Start and enable the autofs service.
+
+
+----
+[root@servera ~]# systemctl enable --now autofs
+Created symlink '/etc/systemd/system/multi-user.target.wants/autofs.service' →
+'/usr/lib/systemd/system/autofs.service'.
+----
+
+
+_3.6._ Return to the servera machine as the student user.
+
+
+----
+[root@servera ~]# exit
+[student@servera ~]$
+----
+
+
+_4._ In the `/home/student/direct` directory, view all instances of the text RED. The NFS export does not mount until you access files within the mount.
+
+
+_4.1._ Verify that no exports on the serverb machine are mounted on the direct directory.
+
+
+----
+[student@servera ~]$ mount | grep serverb
+serverb:/shares on /home/student/nfs type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/south on /home/student/nfs/south type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/west on /home/student/nfs/west type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+----
+
+
+_4.2._ Find all instances of the text RED in the `/home/student/direct` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ grep -r RED /home/student/direct
+/home/student/direct/south/house.txt:You are facing the south side of a RED
+house. There is no door here, and all the windows are boarded.
+/home/student/direct/west/field.txt:You are standing in an open field west of a
+RED house, with a boarded front door.
+/home/student/direct/west/mailbox/leaflet.txt:WELCOME TO RED HAT!
+/home/student/direct/west/mailbox/leaflet.txt:RED HAT Enterprise Linux is an
+operating system of powerful tools and convenience. With it, you will explore
+some of the most amazing technology ever seen. No computer should be without
+one!
+----
+
+
+=== 4.3. Verify that the NFS exports are now mounted.
+
+
+[source,bash]
+----
+[student@servera ~]$ mount | grep serverb
+serverb:/shares on /home/student/nfs type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/south on /home/student/nfs/south type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/west on /home/student/nfs/west type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares on /home/student/direct type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/south on /home/student/direct/south type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+serverb:/shares/west on /home/student/direct/west type nfs4
+(rw,relatime,vers=4.2,rsize=262144,wsize=262144,namlen=255,hard,proto=tcp,
+timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,
+addr=172.25.250.11)
+----
+
+
+=== 5. In the `/home/student/indirect` directory, find all instances of the text RED. You cannot find the text RED in the directories that are not yet accessed.
+
+
+==== 5.1. Find all instances of the text RED before you access any directory in the NFS export. No output is produced, because automount did not mount the NFS export.
+
+
+[source,bash]
+----
+[student@servera ~]$ grep -r RED /home/student/indirect
+----
+
+
+_5.2._ Access the `/home/student/indirect/west` directory by listing the contents of the directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls /home/student/indirect/west
+field.txt  mailbox
+----
+
+
+_5.3._ Find the instances of the text RED. You cannot find instances of the text RED in the `/home/student/indirect/south` directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ grep -r RED /home/student/indirect
+/home/student/indirect/west/field.txt:You are standing in an open field west of
+a RED house, with a boarded front door.
+/home/student/indirect/west/mailbox/leaflet.txt:WELCOME TO RED HAT!
+/home/student/indirect/west/mailbox/leaflet.txt:RED HAT Enterprise Linux is an
+operating system of powerful tools and convenience. With it, you will explore
+some of the most amazing technology ever seen. No computer should be without
+one!
+----
+
+
+_5.4._ Access the `/home/student/indirect/south` directory by listing the contents of the directory.
+
+
+[source,bash]
+----
+[student@servera ~]$ ls /home/student/indirect/south
+house.txt
+----
+
+
+_5.5._ Verify that all instances of the text RED are displayed.
+
+
+[source,bash]
+----
+[student@servera ~]$ grep -r RED /home/student/indirect
+/home/student/indirect/south/house.txt:You are facing the south side of a `RED
+house. There is no door here, and all the windows are boarded.`
+/home/student/indirect/west/field.txt:You are standing in an open field west of
+a RED house, with a boarded front door.
+/home/student/indirect/west/mailbox/leaflet.txt:WELCOME TO RED HAT!
+/home/student/indirect/west/mailbox/leaflet.txt:RED HAT Enterprise Linux is an
+operating system of powerful tools and convenience. With it, you will explore
+some of the most amazing technology ever seen. No computer should be without
+one!
+----
+
+
+_6._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish nfsclient-autofs
+----
+
+

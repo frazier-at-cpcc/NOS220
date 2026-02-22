@@ -1,0 +1,20 @@
+= 18.9. Summary
+
+
+In this lesson, you learned to install and configure Red Hat Enterprise Linux 10 in image mode.
+
+
+Image mode is a new approach to system administration that uses bootable container (bootc) images to deploy and manage the operating system.
+
+
+You can use container-native tools, such as Podman, to build the container image. The build process relies on a standard Containerfile that includes the official `rhel-bootc` base image and additional build instructions as needed.
+
+
+To deploy the container image to the target system, you must first push the image to a container registry. Afterward, you can boot the Anaconda installer to kickstart your systems in image mode, or use the `bootc-image-builder` tool to create disk images for cloud or virtualization environments.
+
+
+After the target system is installed, you can manage it with the `bootc` tool. The command enables you to query the current status, and to perform image upgrades or rollbacks as needed.
+
+
+
+

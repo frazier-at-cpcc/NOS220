@@ -1,0 +1,14 @@
+= Week 8: Containers, Image-based RHEL, and Course Review + Final Exam
+
+include::week-08-overview.adoc[leveloffset=+1]
+
+include::chapter-17/_chapter-17.adoc[leveloffset=+1]
+
+include::chapter-18/_chapter-18.adoc[leveloffset=+1]
+
+include::chapter-19/_chapter-19.adoc[leveloffset=+1]
+
+include::final-exam.adoc[leveloffset=+1]
+
+include::week-08-assignments.adoc[leveloffset=+1]
+

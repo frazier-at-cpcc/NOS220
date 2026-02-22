@@ -1,0 +1,12 @@
+= 1.8. Summary
+
+
+In this lesson, you learned how to use shell variables, bash scripts, loops, and conditional commands.
+
+
+Shell variables can help you to run commands, and are unique to a shell session. You can modify the behavior of the shell or the processes with environment variables.
+
+
+You can create and execute Bash scripts to accomplish administration tasks. Loops are used to iterate through a list of items from the command line and in a shell script. Conditional structures are used to incorporate decision-making into shell scripts.
+
+

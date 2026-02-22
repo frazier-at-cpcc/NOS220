@@ -1,0 +1,408 @@
+= 11.7. Lab: Manage Storage with Logical Volume Manager
+
+
+Create, manage, and extend logical volumes that can contain file systems and swap spaces.
+
+
+== Outcomes
+
+* Create a logical volume (LV) with an XFS file system.
+* Resize a logical volume to a specified size.
+* Persistently mount the volume.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start lvm-review
+----
+
+
+== Instructions
+
+On the serverb machine, the `/storage/data1` directory is running out of disk space. The `vg_01_serverb` volume group (VG) has insufficient space to extend the `lv_01_serverb` logical volume (LV). To extend the VG, you must first create a secondary 1024 MiB partition on the `/dev/sdb` disk. The VG must not exceed 2048 MiB.
+
+
+Then, extend the `lv_01_serverb` LV to 1024 MiB. Ensure that the `lv_01_serverb` LV remains persistently mounted on the `/storage/data1` directory.
+
+
+Finally, create the `lv_02_serverb` LV with 512 MiB in the `vg_01_serverb` VG. Create the XFS file system on the newly created volume. Persistently mount the newly created logical volume on the `/storage/data2` directory.
+
+
+[IMPORTANT]
+====
+Note especially the specification of the partition size in MiB ($2^{20}$ bytes). If you create the partition in MB ($10^6$ bytes), it does not satisfy the evaluation criteria, because 1 MiB = 1.048576 MB.
+
+Although the default unit when using the `parted` command is MB, you can verify the size of the partitions in MiB units by using the `unit MiB` option.
+====
+
+
+. On the `serverb` machine, create the secondary 1024 MiB partition on the `/dev/sdb` disk. Register the partition with the kernel.
+. Initialize the secondary partition as a physical volume.
+. Extend the `vg_01_serverb` volume group to use the secondary partition.
+. Extend the `lv_01_serverb` logical volume to 1024 MiB, and resize the XFS file system.
+. In the `vg_01_serverb` volume group, create the `lv_02_serverb` logical volume with 512 MiB. Add an XFS file system and mount it persistently on the `/storage/data2` directory.
+. Verify that the `lv_01_serverb` and `lv_02_serverb` LVs are mounted with the intended size.
+. Return to the `workstation` machine as the `student` user.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade lvm-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish lvm-review
+----
+
+
+== Solution
+
+
+Create, manage, and extend logical volumes that can contain file systems and swap spaces.
+
+
+== Outcomes
+
+* Create a logical volume (LV) with an XFS file system.
+* Resize a logical volume to a specified size.
+* Persistently mount the volume.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start lvm-review
+----
+
+
+== Instructions
+
+On the serverb machine, the `/storage/data1` directory is running out of disk space. The `vg_01_serverb` volume group (VG) has insufficient space to extend the `lv_01_serverb` logical volume (LV). To extend the VG, you must first create a secondary 1024 MiB partition on the `/dev/sdb` disk. The VG must not exceed 2048 MiB.
+
+
+Then, extend the `lv_01_serverb` LV to 1024 MiB. Ensure that the `lv_01_serverb` LV remains persistently mounted on the `/storage/data1` directory.
+
+
+Finally, create the `lv_02_serverb` LV with 512 MiB in the `vg_01_serverb` VG. Create the XFS file system on the newly created volume. Persistently mount the newly created logical volume on the `/storage/data2` directory.
+
+
+****
+[!IMPORTANT]
+_Important_
+Note especially the specification of the partition size in MiB (2<sup>20</sup> bytes). If you create the partition in MB (10<sup>6</sup> bytes), it does not satisfy the evaluation criteria, because 1 MiB = 1.048576 MB.
+
+Although the default unit when using the `parted` command is MB, you can verify the size of the partitions in MiB units by using the `unit MiB` option.
+****
+
+
+. On the serverb machine, create the secondary 1024 MiB partition on the `/dev/sdb` disk. Register the partition with the kernel.
+
+
+   _1.1._ Log in to the serverb machine as the student user and switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@serverb
+   ...output omitted...
+   [student@serverb ~]$ sudo -i
+   [sudo] password for student: student
+   [root@serverb ~]#
+----
+
+
+   _1.2._ Print the partition sizes in MiB to determine where the first partition ends for the `/dev/sdb` partition.
+
+
+[source,bash]
+----
+   [root@serverb ~]# parted /dev/sdb unit MiB print
+   ...output omitted...
+
+   Number  Start    End      Size     File system  Name     Flags
+   1       1.00MiB  1025MiB  1024MiB               primary
+----
+
+
+   _1.3._ Create the secondary 1024 MiB partition on the `/dev/sdb` partition.
+
+
+[source,bash]
+----
+   [root@serverb ~]# parted /dev/sdb mkpart secondary 1025MiB 2049MiB
+   ...output omitted...
+----
+
+
+   _1.4._ Set the secondary partition to the `lvm` partition type.
+
+
+[source,bash]
+----
+   [root@serverb ~]# parted /dev/sdb set 2 lvm on
+   ...output omitted...
+----
+
+
+   _1.5._ Register the new partition with the kernel.
+
+
+[source,bash]
+----
+   [root@serverb ~]# udevadm settle
+----
+
+
+. Initialize the secondary partition as a physical volume.
+
+
+   _2.1._ Initialize the secondary partition as a PV.
+
+
+[source,bash]
+----
+[root@serverb ~]# pvcreate /dev/sdb2
+Physical volume "/dev/sdb2" successfully created.
+----
+
+
+_3._ Extend the `vg_01_serverb` volume group to use the secondary partition.
+
+
+_3.1._ Extend the `vg_01_serverb` VG by using the `/dev/sdb2` PV.
+
+
+[source,bash]
+----
+[root@serverb ~]# vgextend vg_01_serverb /dev/sdb2
+Volume group "vg_01_serverb" successfully extended
+----
+
+
+_4._ Extend the `lv_01_serverb` logical volume to 1024 MiB, and resize the XFS file system.
+
+
+_4.1._ Extend the `lv_01_serverb` LV to 1024 MiB.
+
+
+Alternatively, you can use the `lvcreate` command `-L +624M` option to resize the LV.
+
+
+[source,bash]
+----
+[root@serverb ~]# lvextend -L 1024M /dev/vg_01_serverb/lv_01_serverb
+Size of logical volume vg_01_serverb/lv_01_serverb changed from 400.00 MiB
+(100 extents) to 1.00 GiB (256 extents).
+Logical volume vg_01_serverb/lv_01_serverb successfully resized.
+----
+
+
+_4.2._ Extend the XFS file system to consume the remaining space on the LV.
+
+
+[NOTE]
+====
+The `xfs_growfs` command introduces an extra step to extend the file system. An alternative would be to use the `lvextend` command `-r` option.
+====
+
+
+[source,bash]
+----
+[root@serverb ~]# xfs_growfs /storage/data1
+...output omitted...
+data blocks changed from 102400 to 262144
+----
+
+
+_5._ In the `vg_01_serverb` volume group, create the `lv_02_serverb` logical volume with 512 MiB. Add an XFS file system and mount it persistently on the `/storage/data2` directory.
+
+
+_5.1._ Create the `lv_02_serverb` LV with 512 MiB from the `vg_01_serverb` VG.
+
+
+[source,bash]
+----
+[root@serverb ~]# lvcreate -n lv_02_serverb -L 512M vg_01_serverb
+Logical volume "lv_02_serverb" created.
+----
+
+
+_5.2._ Create the XFS file system on the `lv_02_serverb` LV.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkfs -t xfs /dev/vg_01_serverb/lv_02_serverb
+...output omitted...
+----
+
+
+_5.3._ Create the `/storage/data2` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkdir /storage/data2
+----
+
+
+_5.4._ Add the following line to the end of the `/etc/fstab` file:
+
+
+[source,text]
+----
+/dev/vg_01_serverb/lv_02_serverb /storage/data2 xfs defaults 0 0
+----
+
+
+_5.5._ Update the systemd daemon with the new `/etc/fstab` configuration file.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl daemon-reload
+----
+
+
+_5.6._ Mount the `lv_02_serverb` LV.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount /storage/data2
+----
+
+
+_6._ Verify that the `lv_01_serverb` and `lv_02_serverb` LVs are mounted with the intended size.
+
+
+_6.1._ Use the `df` command to verify the `lv_01_serverb` LV size.
+
+
+[source,bash]
+----
+[root@serverb ~]# df -h /storage/data1
+Filesystem                               Size  Used Avail Use% Mounted on
+/dev/mapper/vg_01_serverb-lv_01_serverb  960M   40M  921M   5% /storage/data1
+----
+
+
+_6.2._ Verify the `lv_02_serverb` LV size.
+
+
+[source,bash]
+----
+[root@serverb ~]# df -h /storage/data2
+Filesystem                               Size  Used Avail Use% Mounted on
+/dev/mapper/vg_01_serverb-lv_02_serverb  448M   35M  414M   8% /storage/data2
+----
+
+
+_6.3._ Verify the `lv_01_serverb` LV details.
+
+
+[source,bash]
+----
+[root@serverb ~]# lvdisplay /dev/vg_01_serverb/lv_01_serverb
+ --- Logical volume ---
+ LV Path                 /dev/vg_01_serverb/lv_01_serverb
+ LV Name                 lv_01_serverb
+ VG Name                 vg_01_serverb
+ LV UUID                 0BT2Tv-GwSV-1ioB-I01y-ctAk-mPF1-7vFxmo
+ LV Write Access         read/write
+ LV Creation host, time serverb, 2025-06-25 18:31:53 +0000
+ LV Status               available
+ # open                  1
+ LV Size                 1.00 GiB
+ Current LE              256
+ Segments                2
+ Allocation              inherit
+ Read ahead sectors      auto
+ - currently set to      256
+ Block device            253:0
+----
+
+
+_6.4._ Verify the `lv_02_serverb` LV details.
+
+
+[source,bash]
+----
+[root@serverb ~]# lvdisplay /dev/vg_01_serverb/lv_02_serverb
+ --- Logical volume ---
+ LV Path                 /dev/vg_01_serverb/lv_02_serverb
+ LV Name                 lv_02_serverb
+ VG Name                 vg_01_serverb
+ LV UUID                 RpJMUc-xSeh-Dcvj-JpOa-nqvA-bIvT-DJzK3x
+ LV Write Access         read/write
+ LV Creation host, time serverb, 2025-06-25 18:36:51 +0000
+ LV Status               available
+ # open                  1
+ LV Size                 512.00 MiB
+ Current LE              128
+ Segments                1
+ Allocation              inherit
+ Read ahead sectors      auto
+ - currently set to      8192
+ Block device            253:1
+----
+
+
+_7._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@serverb ~]# exit
+[student@serverb ~]$ exit
+logout
+Connection to serverb closed.
+student@workstation:~$
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade lvm-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish lvm-review
+----
+
+

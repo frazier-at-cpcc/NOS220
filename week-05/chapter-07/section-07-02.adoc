@@ -1,0 +1,187 @@
+= 7.2. Guided Exercise: Manage Compressed Tar Archives
+
+
+Create a compressed tar archive, list the files and directories that are stored in it, and extract them.
+
+
+== Outcomes
+
+* Archive a directory tree and extract the archive content to another location.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start archive-manage
+----
+
+
+== Instructions
+
+. From the workstation machine, log in to the servera machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$ sudo -i
+   [sudo] password for student: student
+   [root@servera ~]#
+----
+
+
+. Create archives of the `/etc` directory, both without compression, and with the `gzip`, `bzip2`, and `xz` compression algorithms. Compare the sizes of the resulting archive files.
+
+
+.. Create a tar archive of the `/etc` directory. Save the archive file as the `/tmp/etc.tar` archive.
+
+
+[source,bash]
+----
+   [root@servera ~]# tar -cf /tmp/etc.tar /etc
+   ...output omitted...
+----
+
+
+.. Create a tar archive of the `/etc` directory that is compressed by the `gzip` compression algorithm. Save the archive file as the `/tmp/etc.tar.gz` archive.
+
+
+[source,bash]
+----
+[root@servera ~]# tar -czf /tmp/etc.tar.gz /etc
+...output omitted...
+----
+
+
+_2.3._ Create a tar archive of the `/etc` directory that is compressed by the `bzip2` compression algorithm. Save the archive file as the `/tmp/etc.tar.bz2` archive.
+
+
+[source,bash]
+----
+[root@servera ~]# tar -cjf /tmp/etc.tar.bz2 /etc
+...output omitted...
+----
+
+
+_2.4._ Create a tar archive of the `/etc` directory that is compressed by the `xz` compression algorithm. Save the archive file as the `/tmp/etc.tar.xz` archive.
+
+
+[source,bash]
+----
+[root@servera ~]# tar -cJf /tmp/etc.tar.xz /etc
+...output omitted...
+----
+
+
+_2.5._ Use the `ls -lh` command to compare the sizes of the resulting archive files.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -lh /tmp/etc.tar*
+-rw-r--r--. 1 root root  22M Jun  4 11:13 /tmp/etc.tar
+-rw-r--r--. 1 root root 4.7M Jun  4 11:54 /tmp/etc.tar.bz2
+-rw-r--r--. 1 root root 5.5M Jun  4 11:30 /tmp/etc.tar.gz
+-rw-r--r--. 1 root root 4.1M Jun  4 11:56 /tmp/etc.tar.xz
+----
+
+
+_3._ Verify that the `etc.tar.gz` archive contains the files from the `/etc` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# tar -tzf /tmp/etc.tar.gz
+etc/
+etc/xdg/
+etc/xdg/autostart/
+etc/xdg/systemd/
+etc/xdg/systemd/user
+...output omitted...
+----
+
+
+_4._ Create the `/backuptest` directory. Verify that the `etc.tar.gz` backup file is a valid archive by decompressing the file to the `/backuptest` directory.
+
+
+_4.1._ Create the `/backuptest` directory and change to that directory.
+
+
+[source,bash]
+----
+[root@servera ~]# mkdir /backuptest
+[root@servera ~]# cd /backuptest
+[root@servera backuptest]#
+----
+
+
+_4.2._ Extract the `/tmp/etc.tar.gz` archive to the `/backuptest` directory.
+
+
+[source,bash]
+----
+[root@servera backuptest]# tar -xzf /tmp/etc.tar.gz
+----
+
+
+_4.3._ List the contents of the `/backuptest` directory.
+
+
+[source,bash]
+----
+[root@servera backuptest]# ls -l
+total 12
+drwxr-xr-x. 112 root root 8192 Jun  4 12:30 etc
+----
+
+
+_4.4._ Verify that the directory contains the `/etc` directory backup files.
+
+
+[source,bash]
+----
+[root@servera backuptest]# ls -l etc
+total 1228
+-rw-r--r--.  1 root root   5923 Nov 26  2024 DIR_COLORS
+-rw-r--r--.  1 root root   6005 Nov 26  2024 DIR_COLORS.lightbgcolor
+-rw-r--r--.  1 root root     94 Oct 29  2024 GREP_COLORS
+drwxr-xr-x.  7 root root    134 Apr 23 14:35 NetworkManager
+drwxr-xr-x.  2 root root     48 Apr 23 14:35 PackageKit
+drwxr-xr-x.  5 root root     51 Apr 23 14:35 X11
+-rw-r--r--.  1 root root     12 Feb 13 00:00 adjtime
+-rw-r--r--.  1 root root   1529 Nov 29  2023 aliases
+...output omitted...
+----
+
+
+_5._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera backuptest]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish archive-manage
+----
+

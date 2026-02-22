@@ -1,0 +1,76 @@
+= 11.6. Quiz: Replacing Physical Volumes and Managing LVM
+
+
+Choose the correct answers to the following questions:
+
+
+_1. Which command adds a PV to an existing VG to increase its capacity?_
+* [ ] _a._ `vgexpand /dev/vg01 /dev/sdb3`
+* [ ] _b._ `vgextend /dev/sdb3 /dev/vg01`
+* [ ] _c._ `vgextend /dev/vg01 /dev/sdb3`
+* [ ] _d._ `vggrow /dev/sdb3 /dev/vg01`
+
+
+_2. What does the `pvmove` command do?_
+* [ ] _a._ It deletes all metadata from a PV.
+* [ ] _b._ It removes a PV from a VG.
+* [ ] _c._ It deletes a PV from the system.
+* [ ] _d._ It moves data from extents on one PV to extents on another PV.
+
+
+_3. Which command removes a PV from a VG to reduce its capacity?_
+* [ ] _a._ `vgreduce /dev/vg01 /dev/sdb3`
+* [ ] _b._ `vgremove /dev/vg01 /dev/sdb3`
+* [ ] _c._ `vgreduce /dev/sdb3`
+* [ ] _d._ `vgrecall /dev/vg01 /dev/sdb3`
+
+
+_4. True or False: The `lvremove`, `vgremove`, and `pvremove` commands are reversible operations._
+* [ ] _a._ True
+* [ ] _b._ It depends on the type of LVM component.
+* [ ] _c._ False
+
+
+_5. What is the correct order to remove the entire LVM component structure?_
+* [ ] _a._ `umount` > `lvremove` > `vgremove` > `pvremove`
+* [ ] _b._ `lvremove` > `umount` > `pvremove` > `vgremove`
+* [ ] _c._ `vgremove` > `pvremove` > `lvremove` > `umount`
+* [ ] _d._ `pvremove` > `vgremove` > `lvremove` > `umount`
+
+
+== Solution
+
+
+. Which command adds a PV to an existing VG to increase its capacity?
+* [x] _a._ `vgexpand /dev/vg01 /dev/sdb3`
+* [x] _b._ `vgextend /dev/sdb3 /dev/vg01`
+* [x] _c. vgextend /dev/vg01 /dev/sdb3_
+* [x] _d._ `vggrow /dev/sdb3 /dev/vg01`
+
+
+. What does the `pvmove` command do?
+* [x] _a._ It deletes all metadata from a PV.
+* [x] _b._ It removes a PV from a VG.
+* [x] _c._ It deletes a PV from the system.
+* [x] _d. It moves data from extents on one PV to extents on another PV._
+
+
+. Which command removes a PV from a VG to reduce its capacity?
+* [x] _a. vgreduce /dev/vg01 /dev/sdb3_
+* [x] _b._ `vgremove /dev/vg01 /dev/sdb3`
+* [x] _c._ `vgreduce /dev/sdb3`
+* [x] _d._ `vgrecall /dev/vg01 /dev/sdb3`
+
+
+. True or False: The `lvremove`, `vgremove`, and `pvremove` commands are reversible operations.
+* [x] _a._ True
+* [x] _b._ It depends on the type of LVM component.
+* [x] _c. False_
+
+
+. What is the correct order to remove the entire LVM component structure?
+* [x] _a. umount > lvremove > vgremove > pvremove_
+* [x] _b._ `lvremove > umount > pvremove > vgremove`
+* [x] _c._ `vgremove > pvremove > lvremove > umount`
+* [x] _d._ `pvremove > vgremove > lvremove > umount`
+

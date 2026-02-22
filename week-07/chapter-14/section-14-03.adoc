@@ -1,0 +1,202 @@
+= 14.3. SELinux Port Labeling
+
+
+== Objectives
+
+* Verify and adjust SELinux labels on specific network ports so that permitted network services can bind to those ports to listen for client connections.
+
+
+== SELinux Port Labeling
+
+In addition to file context and process type labeling, SELinux labels network ports with an SELinux context. SELinux controls network access by labeling the network ports and including rules in a service's targeted policy.
+
+
+For example, the SSH targeted policy includes the 22/TCP port with the `ssh_port_t` context label. In the HTTP policy, the default 80/TCP and 443/TCP ports use the `http_port_t` context label.
+
+
+When a targeted process attempts to open a port for listening, SELinux verifies that the policy includes entries that enable the binding of the process and the context. SELinux can then block a rogue service from taking over ports that other legitimate network services use.
+
+
+== Manage SELinux Port Labeling
+
+If a service attempts to listen on a nonstandard port, and the port is not labeled with the correct SELinux type, then SELinux might block the attempt. You can correct this problem by changing the SELinux context on the port.
+
+
+Typically, the targeted policy already labels all expected ports with the correct type.
+
+
+For example, because port 8008/TCP is often used for web applications, that port is already labeled with the `http_port_t` context, which is the default port type for a web server. Individual ports can be labeled with only one port context.
+
+
+== List Port Labels
+
+Use the `grep` command to filter the port number.
+
+
+[source,bash]
+----
+root@host:~# grep gopher /etc/services
+gopher         70/tcp                                     # Internet Gopher
+gopher         70/udp
+----
+
+
+Use the `semanage` command to list the current port label assignments.
+
+
+[source,bash]
+----
+root@host:~# semanage port -l
+...output omitted...
+http_cache_port_t     tcp      8080, 8118, 8123, 10001-10010
+http_cache_port_t     udp      3130
+http_port_t           tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+...output omitted...
+----
+
+
+Use the `grep` command to filter the SELinux port label by using the service name.
+
+
+[source,bash]
+----
+root@host:~# semanage port -l | grep ftp
+ftp_data_port_t       tcp      20
+ftp_port_t            tcp      21, 989, 990
+ftp_port_t            udp      989, 990
+tftp_port_t           udp      69
+----
+
+
+A port label can appear in the list many times for each supported networking protocol.
+
+
+Use the `grep` command to filter the SELinux port label by port number.
+
+
+[source,bash]
+----
+root@host:~# semanage port -l | grep -w 70
+gopher_port_t         tcp      70
+gopher_port_t         udp      70
+----
+
+
+== Manage Port Bindings
+
+Use the `semanage` command to assign new port labels, remove port labels, or modify existing ones.
+
+
+[IMPORTANT]
+====
+Most services in RHEL provide an SELinux policy module, which includes the service default port contexts. You cannot change default port labels by using the `semanage` command. Instead, you must modify and reload the targeted service policy module. Writing and generating policy modules are beyond the scope of this lesson.
+====
+
+
+You can label a new port with an existing port context label.
+
+
+The `semanage port` command `-a` option adds a new port label; the `-t` option denotes the type; and the `-p` option denotes the protocol.
+
+
+_Chapter 14_ | Managing Network Security
+
+
+[source,bash]
+----
+root@host:~# semanage port -a -t port_label -p tcp/udp PORTNUMBER
+----
+
+
+In the following example, enable the gopher service to listen on the 71/TCP port:
+
+
+[source,bash]
+----
+root@host:~# semanage port -a -t gopher_port_t -p tcp 71
+----
+
+
+To view changes to the default policy, use the `semanage port` command `-C` option.
+
+
+[source,text]
+----
+root@host:~# semanage port -l -C
+SELinux Port Type                    Proto     Port Number
+
+gopher_port_t                        tcp       71
+----
+
+
+The targeted policies include many port types.
+
+
+Service-specific SELinux man pages are named by using the service name plus `_selinux`. These man pages include service-specific information about SELinux types, Booleans, and port types, and are not installed by default.
+
+
+To view a list of all the available SELinux man pages, install the package.
+
+
+[source,bash]
+----
+root@host:~# dnf -y install selinux-policy-doc
+----
+
+
+Use the `man` command `-k` option to search for the `_selinux` string.
+
+
+[source,bash]
+----
+root@host:~# man -k _selinux
+----
+
+
+Use the `semanage` command `-d` option to delete a port label.
+
+
+In the following example, remove the binding of port 71/TCP to the `gopher_port_t` type:
+
+
+[source,bash]
+----
+root@host:~# semanage port -d -t gopher_port_t -p tcp 71
+----
+
+
+To change a port binding, when requirements change, use the `-m` option. This option is more efficient than deleting the earlier binding and adding the latest one.
+
+
+In the following example, modify the 71/TCP port label from the `gopher_port_t` to the `http_port_t` context label:
+
+
+[source,bash]
+----
+root@host:~# semanage port -m -t http_port_t -p tcp 71
+----
+
+
+Verify the changes by using the `semanage` command.
+
+
+[source,bash]
+----
+root@host:~# semanage port -l -C
+SELinux Port Type          Proto     Port Number
+
+http_port_t                tcp       71
+root@host:~# semanage port -l | grep http
+http_cache_port_t          tcp       8080, 8118, 8123, 10001-10010
+http_cache_port_t          udp       3130
+http_port_t                tcp       71, 80, 81, 443, 488, 8008, 8009, 8443, 9000
+pegasus_http_port_t        tcp       5988
+pegasus_https_port_t       tcp       5989
+----
+
+
+[TIP]
+====
+`semanage(8)`, `semanage-port(8)`, and `*_selinux(8)` man pages
+====
+

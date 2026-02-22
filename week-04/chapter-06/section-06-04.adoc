@@ -1,0 +1,193 @@
+= 6.4. Guided Exercise: Control SELinux File Contexts
+
+
+View and set SELinux file contexts on files based on the policy settings.
+
+
+== Outcomes
+
+* Configure the Apache HTTP server to publish web content from a nonstandard document root.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start selinux-filecontexts
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Configure Apache HTTP server to use a document directory in a nonstandard location.
+
+
+.. Create the `/custom` directory.
+
+
+[source,bash]
+----
+    [root@servera ~]# mkdir /custom
+----
+
+
+.. Create the `/custom/index.html` file that contains the `This is SERVERA.` text.
+
+
+[source,bash]
+----
+    [root@servera ~]# echo 'This is SERVERA.' > /custom/index.html
+----
+
+
+.. Configure Apache to use the new directory location. Edit the Apache `/etc/httpd/conf/httpd.conf` configuration file, and replace the two occurrences of the `/var/www/html` directory with the `/custom` directory.
+
+
+[source,text]
+----
+...output omitted...
+DocumentRoot "/custom"
+...output omitted...
+<Directory "/custom">
+...output omitted...
+----
+
+
+. Start and enable the Apache web service, and then confirm that the service is running.
+
+
+.. Start and enable the Apache web service by using the `systemctl` command.
+
+
+[source,bash]
+----
+    [root@servera ~]# systemctl enable --now httpd
+    Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' →
+    '/usr/lib/systemd/system/httpd.service'.
+----
+
+
+.. Verify that the service is running.
+
+
+[source,text]
+----
+    [root@servera ~]# systemctl status httpd
+    ● httpd.service - The Apache HTTP Server
+       Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset:
+     disabled)
+       Active: active (running) since Fri 2025-06-06 13:42:54 UTC; 55s ago
+       Invocation: 68210ceb6dd649d3b87f633c1a980775
+            Docs: man:httpd.service(8)
+       Main PID: 2104 (httpd)
+     ...output omitted...
+     Jun 06 13:42:54 servera systemd[1]: Starting httpd.service - The Apache HTTP
+     Server...
+     Jun 06 13:42:54 servera (httpd)[2104]: httpd.service: Referenced but unset ...
+     Jun 06 13:42:54 servera httpd[2104]: Server configured, listening on: port 80
+     Jun 06 13:42:54 servera systemd[1]: Started httpd.service - The Apache HTTP
+     Server.
+----
+
+
+. Open a new terminal on the workstation machine, and use the `curl` command to try to view the `http://servera/index.html` web page. You get an error message that you do not have permission to access the file.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://servera/index.html
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>403 Forbidden</title>
+</head><body>
+<h1>Forbidden</h1>
+<p>You don't have permission to access this resource.</p>
+</body></html>
+----
+
+
+_5._ On the servera machine, inspect the root cause for the issue and set the `httpd_sys_content_t` SELinux context for the `/custom/index.html` file.
+
+
+_5.1._ Compare the SELinux contexts of the `/custom/` and `/var/www/html` directories.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -ldZ /custom /var/www/html
+drwxr-xr-x. 2 root root unconfined_u:object_r:default_t:s0          24 Jul  3 19:46 /custom
+drwxr-xr-x. 2 root root system_u:object_r:httpd_sys_content_t:s0      6 Jan 27 00:00 /var/www/html
+----
+
+
+_5.2._ Define an SELinux file context rule that sets the `httpd_sys_content_t` context for the `/custom` directory and all the files in it.
+
+
+[source,bash]
+----
+[root@servera ~]# semanage fcontext -a -t httpd_sys_content_t '/custom(/.*)?'
+----
+
+
+_5.3._ Apply the SELinux file contexts for the `/custom` directory.
+
+
+[source,bash]
+----
+[root@servera ~]# restorecon -Rv /custom
+Relabeled /custom from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
+Relabeled /custom/index.html from unconfined_u:object_r:default_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0
+----
+
+
+_6._ Try to view http://servera/index.html again on the workstation machine with the `curl` command. You should see the `This is SERVERA.` message.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://servera/index.html
+This is SERVERA.
+----
+
+
+_7._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish selinux-filecontexts
+----
+

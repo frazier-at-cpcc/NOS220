@@ -1,0 +1,273 @@
+= 17.4. Guided Exercise: Run Containers with Podman
+
+
+Run an existing container image from a registry as a container by using Podman.
+
+
+== Outcomes
+
+* Run a container that finishes its task and exits.
+* Run a container in detached mode.
+* Stop and remove containers.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start containers-podman
+----
+
+
+== Instructions
+
+. Run a container that prints the `Hello Red Hat!` text.
+
+
+   Use the following information to run the container:
+
+
+[cols="1,1", options="header"]
+|===
+| Option
+| Description
+
+| Registry
+| registry.lab.example.com:5000
+
+| Image
+| ubi10/ubi
+
+| Username
+| student
+
+| Password
+| redhat
+
+|===
+
+
+_1.1._ Log in to the `registry.lab.example.com:5000` remote registry. Use `student` as the username, and `redhat` as the password.
+
+
+[NOTE]
+====
+If you are already logged in to the registry, then you do not need to authenticate again. You can proceed with the next steps.
+====
+
+
+[source,bash]
+----
+student@workstation:~$ podman login registry.lab.example.com:5000
+Username: student
+Password: redhat
+Login Succeeded!
+----
+
+
+_1.2._ Use the `registry.lab.example.com:5000/ubi10/ubi` image to create a container. Provide the `echo 'Hello Red Hat!'` command as the argument to be executed inside the container.
+
+
+[source,bash]
+----
+student@workstation:~$ podman run registry.lab.example.com:5000/ubi10/ubi \
+echo 'Hello Red Hat!'
+...output omitted...
+Hello Red Hat!
+----
+
+
+_2._ Verify that the container is no longer running, and then remove it.
+
+
+_2.1._ Verify that the container is not running after printing the message.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps
+CONTAINER ID  IMAGE    COMMAND    CREATED    STATUS    PORTS    NAMES
+----
+
+
+_2.2._ Verify that the container is listed as stopped.
+
+
+Note the container ID to use in a future step.
+
+
+The container ID might vary in your environment.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a
+CONTAINER ID IMAGE                      COMMAND               ... STATUS      ...
+9556df127169 .../ubi10/ubi:latest       echo Hello Red Hat!   ... Exited (0)  ...
+----
+
+
+_2.3._ Remove the stopped container by using its ID.
+
+
+Use the container ID from your environment.
+
+
+[source,bash]
+----
+student@workstation:~$ podman rm 9556df127169
+9556df127169
+----
+
+
+_2.4._ Verify that the container is removed.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a
+CONTAINER ID  IMAGE          COMMAND     CREATED  STATUS          PORTS  NAMES
+----
+
+
+_3._ Create a container named `my_webserver` that hosts a web server on the 8080 port of the workstation machine. Use the `registry.lab.example.com:5000/rhel10/httpd-24` image. Verify that you can access the web server from a web browser.
+
+
+_3.1._ Create the `my_webserver` container and expose the 8080 port of the container to the 8080 port of the workstation machine. Use the `registry.lab.example.com:5000/rhel10/httpd-24` image.
+
+
+After the container finishes creating, the container keeps running and the logs are displayed in the terminal.
+
+
+[source,bash]
+----
+student@workstation:~$ podman run \
+--name my_webserver \
+-p 8080:8080 \
+registry.lab.example.com:5000/rhel10/httpd-24
+Trying to pull registry.redhat.io/rhel10/httpd-24:latest...
+...output omitted...
+=> sourcing 10-set-mpm.sh ...
+=> sourcing 20-copy-config.sh ...
+=> sourcing 40-ssl-certs.sh ...
+---> Generating SSL key pair for httpd...
+[Mon Jun 09 05:52:28.024389 2025] [ssl:warn] [pid 1:tid 1] AH01909:
+workstation.lab.example.com:8443:0 server certificate does NOT include an ID
+which matches the server name
+...output omitted...
+[Mon Jun 09 05:52:28.106333 2025] [core:notice] [pid 1:tid 1] AH00094: Command
+line: 'httpd -D FOREGROUND'
+----
+
+
+_3.2._ In a web browser, go to the `http://localhost:8080` page. Verify that the HTTP server is running at the 8080 port.
+
+
+The web page shows a boilerplate message, which confirms that the web server is running.
+
+
+_3.3._ In the command-line terminal, press `Ctrl` + `C` to stop the execution of the container.
+
+
+----
+...output omitted...
+Ctrl + C
+[Mon Jun 09 05:54:37.710852 2025] [mpm_event:notice] [pid 1:tid 1] AH00491:
+caught SIGTERM, shutting down
+----
+
+
+_3.4._ Delete the container by using the container name.
+
+
+----
+student@workstation:~$ podman rm my_webserver
+my_webserver
+----
+
+
+_4._ Create the `my_webserver` container again, and run the container in detached mode.
+
+
+----
+student@workstation:~$ podman run -d \
+--name my_webserver \
+-p 8080:8080 \
+registry.lab.example.com:5000/rhel10/httpd-24
+c5ca...e30d
+----
+
+
+_5._ Verify that the container is running in the background (in detached mode) and that the web server is serving requests.
+
+
+_5.1._ Verify that the container is running in the background.
+
+
+----
+student@workstation:~$ podman ps
+... COMMAND            ... STATUS       PORTS                    NAMES
+... /usr/bin/run-http... Up 3 minutes 0.0.0.0:8080->8080/tcp... my_webserver
+----
+
+
+_5.2._ Verify that the web server is serving requests.
+
+
+----
+student@workstation:~$ curl 127.0.0.1:8080
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+...output omitted...
+----
+
+
+_6._ Stop the `my_webserver` container, and then remove it.
+
+
+_6.1._ Stop the `my_webserver` container.
+
+
+[source,bash]
+----
+student@workstation:~$ podman stop my_webserver
+my_webserver
+----
+
+
+_6.2._ Remove the `my_webserver` container.
+
+
+[source,bash]
+----
+student@workstation:~$ podman rm my_webserver
+my_webserver
+----
+
+
+_6.3._ Verify that no containers are running or stopped.
+
+
+[source,bash]
+----
+student@workstation:~$ podman ps -a
+CONTAINER ID IMAGE     COMMAND     CREATED      STATUS  PORTS                    NAMES
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish containers-podman
+----
+

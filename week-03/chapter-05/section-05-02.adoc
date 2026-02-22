@@ -1,0 +1,117 @@
+= 5.2. Quiz: The System Log Architecture
+
+
+Choose the correct answers to the following questions:
+
+
+. Which log file stores most syslog messages, except for the ones about authentication, mail, scheduled jobs, and debugging?
+* [ ] _a._ `/var/log/maillog`
+* [ ] _b._ `/var/log/boot.log`
+* [ ] _c._ `/var/log/messages`
+* [ ] _d._ `/var/log/secure`
+
+
+. Which log file stores syslog messages about security and authentication operations in the system?
+* [ ] _a._ `/var/log/maillog`
+* [ ] _b._ `/var/log/boot.log`
+* [ ] _c._ `/var/log/messages`
+* [ ] _d._ `/var/log/secure`
+
+
+. Which service sorts and organizes syslog messages into files in the `/var/log` directory?
+* [ ] _a._ `rsyslog`
+* [ ] _b._ `systemd-journald`
+* [ ] _c._ `syslog`
+* [ ] _d._ `tuned`
+
+
+. Which directory accommodates the human-readable syslog files?
+* [ ] _a._ `/sys/kernel/debug`
+* [ ] _b._ `/var/log/journal`
+* [ ] _c._ `/run/log/journal`
+* [ ] _d._ `/var/log`
+
+
+_5. Which file stores syslog messages about the mail server?_
+
+
+[ ] _a._ `/var/log/lastlog`
+[ ] _b._ `/var/log/maillog`
+[ ] _c._ `/var/log/tallylog`
+[ ] _d._ `/var/log/boot.log`
+
+
+_6. Which file stores syslog messages about scheduled jobs?_
+
+
+[ ] _a._ `/var/log/cron`
+[ ] _b._ `/var/log/tallylog`
+[ ] _c._ `/var/log/spooler`
+[ ] _d._ `/var/log/secure`
+
+
+_7. Which file stores console messages about system startup?_
+
+
+[ ] _a._ `/var/log/messages`
+[ ] _b._ `/var/log/cron`
+[ ] _c._ `/var/log/boot.log`
+[ ] _d._ `/var/log/secure`
+
+
+== Solution
+
+
+. Which log file stores most syslog messages, except for the ones about authentication, mail, scheduled jobs, and debugging?
+* [x] _a._ `/var/log/maillog`
+* [x] _b._ `/var/log/boot.log`
+* [x] _c. /var/log/messages_
+* [x] _d._ `/var/log/secure`
+
+
+. Which log file stores syslog messages about security and authentication operations in the system?
+* [x] _a._ `/var/log/maillog`
+* [x] _b._ `/var/log/boot.log`
+* [x] _c._ `/var/log/messages`
+* [x] _d. /var/log/secure_
+
+
+. Which service sorts and organizes syslog messages into files in the `/var/log` directory?
+* [x] _a. rsyslog_
+* [x] _b._ `systemd-journald`
+* [x] _c._ `syslog`
+* [x] _d._ `tuned`
+
+
+. Which directory accommodates the human-readable syslog files?
+* [x] _a._ `/sys/kernel/debug`
+* [x] _b._ `/var/log/journal`
+* [x] _c._ `/run/log/journal`
+* [x] _d. /var/log_
+
+
+. Which file stores syslog messages about the mail server?
+* [x] _a._ `/var/log/lastlog`
+* [x] _b. /var/log/maillog_
+* [x] _c._ `/var/log/tallylog`
+* [x] _d._ `/var/log/boot.log`
+
+
+_6._ Which file stores syslog messages about scheduled jobs?
+
+
+* [x] _a._ `/var/log/cron`
+* [ ] _b._ `/var/log/tallylog`
+* [ ] _c._ `/var/log/spooler`
+* [ ] _d._ `/var/log/secure`
+
+
+_7._ Which file stores console messages about system startup?
+
+
+* [ ] _a._ `/var/log/messages`
+* [ ] _b._ `/var/log/cron`
+* [x] _c._ `/var/log/boot.log`
+* [ ] _d._ `/var/log/secure`
+
+

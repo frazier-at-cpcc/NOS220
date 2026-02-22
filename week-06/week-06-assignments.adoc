@@ -1,0 +1,30 @@
+= Week 6 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 10.2. Create and Manage File Systems on Standard Partitions
+* [ ] 10.4. Manage Swap Space
+* [ ] 11.2. Create Logical Volumes
+* [ ] 11.4. Extend a Logical Volume
+* [ ] 12.2. Manage the Boot Loader and Kernel Command Line
+* [ ] 12.4. Explore the Boot Process and Select a Boot Target
+* [ ] 12.6. Repair a Damaged File System at Boot Time
+
+
+== Labs (Graded)
+
+
+* [ ] 10.5. Lab: Manage Basic Storage
+* [ ] 11.7. Lab: Manage Storage with Logical Volume Manager
+* [ ] 12.7. Lab: Control and Troubleshoot the Boot Process
+
+
+== Quizzes
+
+
+* [ ] 11.6. Quiz: Replacing Physical Volumes and Managing LVM
+
+
+

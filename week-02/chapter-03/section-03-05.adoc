@@ -1,0 +1,96 @@
+= 3.5. Quiz: Scheduling User Tasks
+
+
+Choose the correct answers to the following questions:
+
+
+_1. Which command displays all the user jobs that you scheduled to run as deferred jobs?_
+
+
+[ ] _a._ `atq`
+
+
+[ ] _b._ `atrm`
+
+
+[ ] _c._ `at -c`
+
+
+[ ] _d._ `at --display`
+
+
+_2. Which command removes the deferred user job with the job number 5?_
+
+
+[ ] _a._ `at -c 5`
+
+
+[ ] _b._ `atrm 5`
+
+
+[ ] _c._ `at 5`
+
+
+[ ] _d._ `at --delete 5`
+
+
+_3. Which command displays all the scheduled recurring user jobs for the currently logged-in user?_
+
+
+[ ] _a._ `crontab -r`
+
+
+[ ] _b._ `crontab -l`
+
+
+[ ] _c._ `crontab -u`
+
+
+[ ] _d._ `crontab -V`
+
+
+_4. Which job format executes the `/usr/local/bin/daily_backup` command hourly from 9 AM to 6 PM on all days from Monday through Friday?_
+
+
+[ ] _a._ `00 * * * Mon-Fri /usr/local/bin/daily_backup`
+
+
+[ ] _b._ `* */9 * * Mon-Fri /usr/local/bin/daily_backup`
+
+
+[ ] _c._ `00 */18 * * * /usr/local/bin/daily_backup`
+
+
+[ ] _d._ `00 09-18 * * Mon-Fri /usr/local/bin/daily_backup`
+
+
+== Solution
+
+
+. Which command displays all the user jobs that you scheduled to run as deferred jobs?
+* [x] _a. `atq`_
+* [ ] b. `atrm`
+* [ ] c. `at -c`
+* [ ] d. `at --display`
+
+
+. Which command removes the deferred user job with the job number 5?
+* [ ] a. `at -c 5`
+* [x] _b. `atrm 5`_
+* [ ] c. `at 5`
+* [ ] d. `at --delete 5`
+
+
+. Which command displays all the scheduled recurring user jobs for the currently logged-in user?
+* [ ] a. `crontab -r`
+* [x] _b. `crontab -l`_
+* [ ] c. `crontab -u`
+* [ ] d. `crontab -V`
+
+
+. Which job format executes the `/usr/local/bin/daily_backup` command hourly from 9 AM to 6 PM on all days from Monday through Friday?
+* [ ] a. `00 * * * Mon-Fri /usr/local/bin/daily_backup`
+* [ ] b. `* */9 * * Mon-Fri /usr/local/bin/daily_backup`
+* [ ] c. `00 */18 * * * /usr/local/bin/daily_backup`
+* [x] *d. `00 09-18 * * Mon-Fri /usr/local/bin/daily_backup`*
+

@@ -1,0 +1,510 @@
+= 10.5. Lab: Manage Basic Storage
+
+
+Create partitions, format partitions with a file system or a swap space, and mount the file system and activate the swap space when the system boots.
+
+
+== Outcomes
+
+* Display and create partitions.
+* Format a partition with an XFS file system, and persistently mount the file system.
+* Create swap spaces and activate them persistently.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start storage-review
+----
+
+
+== Instructions
+
+. The serverb machine has several unused disks. Use the `parted` command to create a GPT partition named backup with the size of 2 GB on the `/dev/sdb` disk.
+
+
+   Because the `parted` command requires the use of offsets, a size between 1.8 GB and 2.2 GB is acceptable.
+
+
+   Label the backup partition with the XFS file-system type.
+
+
+. Format the backup partition with an XFS file system, and persistently mount the file system on the `/backup` directory by using the partition UUID.
+
+
+. On the `/dev/sdb` disk, create two partitions named swap1 and swap2, both with the size of 512 MB. For both partitions, configure the file-system type to host swap spaces.
+
+
+   A size between 460 MB and 564 MB is acceptable.
+
+
+. Initialize the swap1 and swap2 swap spaces, and configure them to activate at boot. Set the priority order so that the swap2 partition is preferred over the swap1 partition.
+
+
+. Reboot the serverb machine. Confirm that the system automatically mounts the backup partition to the `/backup` directory. Additionally, confirm that the system activates the swap1 and swap2 swap spaces.
+
+
+. After completing the tasks of this activity, return to the workstation machine as the student user.
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade storage-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish storage-review
+----
+
+
+== Solution
+
+
+Create partitions, format partitions with a file system or a swap space, and mount the file system and activate the swap space when the system boots.
+
+
+== Outcomes
+
+* Display and create partitions.
+* Format a partition with an XFS file system, and persistently mount the file system.
+* Create swap spaces and activate them persistently.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start storage-review
+----
+
+
+== Instructions
+
+. The `serverb` machine has several unused disks. Use the `parted` command to create a GPT partition named `backup` with the size of 2 GB on the `/dev/sdb` disk.
+
+
+   Because the `parted` command requires the use of offsets, a size between 1.8 GB and 2.2 GB is acceptable.
+
+
+   Label the `backup` partition with the XFS file-system type.
+
+
+   _1.1._ Log in to the `serverb` machine as the student user and switch to the root user. Use `student` as the password.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@serverb
+   ...output omitted...
+   [student@serverb ~]$ sudo -i
+   [sudo] password for student: student
+   [root@serverb ~]#
+----
+
+
+   _1.2._ Identify the unused disks. The `/dev/sdb` device does not have any partitions.
+
+
+[source,bash]
+----
+[root@serverb ~]# lsblk
+NAME      MAJ:MIN RM    SIZE RO TYPE MOUNTPOINTS
+sda        8:0     0    10G  0 disk 
+├─sda1     8:1     0     1M  0 part 
+├─sda2     8:2     0   200M  0 part /boot/efi
+└─sda3     8:3     0   9.8G  0 part /
+sdb        8:16    0     5G  0 disk 
+sdc        8:32    0     5G  0 disk 
+sdd        8:48    0     5G  0 disk 
+sr0       11:0     1   514K  0 rom
+----
+
+
+=== 1.3. Confirm that the /dev/sdb disk has no label.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb print
+Error: /dev/sdb: unrecognised disk label
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: unknown
+Disk Flags:
+----
+
+
+=== 1.4. Define the GPT partitioning scheme.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb mklabel gpt
+Information: You may need to update /etc/fstab.
+----
+
+
+=== 1.5. Create the backup partition with the size of 2 GB, and assign the xfs file-system type label.
+
+Start the partition at the 2048 sector.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb mkpart backup xfs 2048s 2GB
+Information: You may need to update /etc/fstab.
+----
+
+
+=== 1.6. Confirm the creation of the backup partition.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags:
+
+Number  Start   End     Size    File system  Name    Flags
+ 1      1049kB  2000MB  1999MB               backup
+----
+
+
+_1.7._ Use the `udevadm settle` command for the system to register the new partition.
+
+
+[source,bash]
+----
+[root@serverb ~]# udevadm settle
+----
+
+
+_2._ Format the backup partition with an XFS file system, and persistently mount the file system on the `/backup` directory by using the partition UUID.
+
+
+_2.1._ Format the `/dev/sdb1` partition with an XFS file system.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkfs.xfs /dev/sdb1
+meta-data=/dev/sdb1                   isize=512      agcount=4, agsize=121984 blks
+           =                          sectsz=512     attr=2, projid32bit=1
+           =                          crc=1          finobt=1, sparse=1, rmapbt=1
+           =                          reflink=1      bigtime=1 inobtcount=1 nrext64=1
+           =                          exchange=0
+data       =                          bsize=4096     blocks=487936, imaxpct=25
+           =                          sunit=0        swidth=0 blks
+naming     =version 2                 bsize=4096     ascii-ci=0, ftype=1, parent=0
+log        =internal log              bsize=4096     blocks=16384, version=2
+           =                          sectsz=512     sunit=0 blks, lazy-count=1
+realtime   =none                      extsz=4096     blocks=0, rtextents=0
+Discarding blocks...Done.
+----
+
+
+_2.2._ Create the `/backup` mount point.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkdir /backup
+----
+
+
+_2.3._ Before adding the file system to the `/etc/fstab` file, retrieve its partition UUID to use in further steps. The partition UUID on your system might be different.
+
+
+[source,bash]
+----
+[root@serverb ~]# lsblk --fs /dev/sdb1
+NAME FSTYPE FSVER LABEL UUID ...
+sdb1 xfs            d85f5387-9791-400a-9a74-f637e7ee68aa
+----
+
+
+_2.4._ Edit the `/etc/fstab` file and define the file system. Use the partition UUID that you retrieved in the previous step.
+
+
+[source,text]
+----
+...output omitted...
+UUID=d85f5387-9791-400a-9a74-f637e7ee68aa  /backup  xfs  defaults  0 0
+----
+
+
+_2.5._ Update the systemd daemon for the system to register the `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl daemon-reload
+----
+
+
+_2.6._ Manually mount the `/backup` directory.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount /backup
+----
+
+
+_2.7._ Verify that the `/backup` directory mounts successfully.
+
+
+[source,bash]
+----
+[root@serverb ~]# mount | grep /backup
+/dev/sdb1 on /backup type xfs
+(rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+----
+
+
+_3._ On the `/dev/sdb` disk, create two partitions named `swap1` and `swap2`, both with the size of 512 MB. For both partitions, configure the file-system type to host swap spaces.
+
+
+A size between 460 MB and 564 MB is acceptable.
+
+
+_3.1._ Retrieve the end position of the backup partition that you created in a previous step by displaying the current partition table on the `/dev/sdb` disk.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags:
+
+Number  Start       End        Size     File system  Name     Flags
+ 1      1049kB      2000MB     1999MB   xfs          backup
+----
+
+
+_3.2._ Create the first partition named `swap1` with the size of 512 MB. Set the partition type label to `linux-swap`. Use the end position of the backup partition as the starting point for this partition: 2000 MB. Set the end position to 2512 MB, which is the start location (2000 MB) added to the partition size (512 MB).
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb mkpart swap1 linux-swap 2000M 2512M
+Information: You may need to update /etc/fstab.
+----
+
+
+_3.3._ Create the second partition named `swap2` with the size of 512 MB. Set the partition type label to `linux-swap`. Use the end position of the `swap1` partition as the starting point for this partition: 2512 MB. Set the end position to 3024 MB, which is the start location (2512 MB) added to the partition size (512 MB).
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb mkpart swap2 linux-swap 2512M 3024M
+Information: You may need to update /etc/fstab.
+----
+
+
+_3.4._ Display the partition table of the `/dev/sdb` disk.
+
+
+[source,bash]
+----
+[root@serverb ~]# parted /dev/sdb print
+Model: QEMU QEMU HARDDISK (scsi)
+Disk /dev/sdb: 5369MB
+Sector size (logical/physical): 512B/512B
+Partition Table: gpt
+Disk Flags:
+
+Number  Start       End        Size     File system  Name     Flags
+ 1      1049kB      2000MB     1999MB   xfs          backup
+ 2      2000MB      2512MB     513MB                 swap1    swap
+ 3      2512MB      3024MB     512MB                 swap2    swap
+----
+
+
+_3.5._ Use the `udevadm settle` command for the system to register the new partitions.
+
+
+[source,bash]
+----
+[root@serverb ~]# udevadm settle
+----
+
+
+_4._ Initialize the swap1 and swap2 swap spaces, and configure them to activate at boot. Set the priority order so that the swap2 partition is preferred over the swap1 partition.
+
+
+_4.1._ Use the `mkswap` command to initialize the swap1 partition. Note the partition UUID of the swap space to use in the future steps. You can also use the `lsblk` command `--fs` option to retrieve the partition UUID.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkswap /dev/sdb2
+Setting up swapspace version 1, size = 489 MiB (512749568 bytes)
+no label, UUID=54a08491-2722-4145-911c-317c6919e53d
+----
+
+
+_4.2._ Use the `mkswap` command to initialize the swap2 partition. Note the partition UUID of the swap space to use in the future steps. You can also use the `lsblk` command `--fs` option to retrieve the partition UUID.
+
+
+[source,bash]
+----
+[root@serverb ~]# mkswap /dev/sdb3
+Setting up swapspace version 1, size = 488 MiB (511700992 bytes)
+no label, UUID=353fe8ca-1276-4443-935e-e1ae87039aef
+----
+
+
+_4.3._ Edit the `/etc/fstab` file and define the new swap spaces. To set the swap space on the swap2 partition to be preferred over the swap1 partition, give the swap2 partition a higher priority by using the `pri` option. Use the UUIDs that you retrieved in a previous step.
+
+
+[source,text]
+----
+...output omitted...
+UUID=54a08491-2722-4145-911c-317c6919e53d    swap    swap  pri=10    0 0
+UUID=353fe8ca-1276-4443-935e-e1ae87039aef    swap    swap  pri=20    0 0
+----
+
+
+_4.4._ Update the systemd daemon for the system to register the `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@serverb ~]# systemctl daemon-reload
+----
+
+
+_4.5._ Activate the two swap spaces.
+
+
+[source,bash]
+----
+[root@serverb ~]# swapon -a
+----
+
+
+_4.6._ Verify that the two swap spaces are activated.
+
+
+[source,bash]
+----
+[root@serverb ~]# swapon --show
+NAME       TYPE      SIZE USED PRIO
+/dev/sdb2  partition 489M   0B   10
+/dev/sdb3  partition 488M   0B   20
+----
+
+
+. Reboot the serverb machine. Confirm that the system automatically mounts the backup partition to the /backup directory. Additionally, confirm that the system activates the swap1 and swap2 swap spaces.
+
+
+    _5.1._ Reboot the serverb machine.
+
+
+[source,bash]
+----
+    [root@serverb ~]# systemctl reboot
+    Connection to serverb closed by remote host.
+    Connection to serverb closed.
+    student@workstation:~$
+----
+
+
+    _5.2._ Wait for the serverb machine to boot, and then log in as the student user.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@serverb
+    ...output omitted...
+    [student@serverb ~]$
+----
+
+
+    _5.3._ Verify that the system automatically mounts the /dev/sdb1 partition on the /backup directory.
+
+
+[source,bash]
+----
+    [student@serverb ~]$ mount | grep /backup
+    /dev/sdb1 on /backup type xfs
+    (rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+----
+
+
+    _5.4._ Verify that both swap spaces are activated.
+
+
+[source,bash]
+----
+    [student@serverb ~]$ swapon --show
+    NAME       TYPE      SIZE USED PRIO
+    /dev/sdb2  partition 489M   0B   10
+    /dev/sdb3  partition 488M   0B   20
+----
+
+
+. After completing the tasks of this activity, return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@serverb ~]$ exit
+logout
+Connection to serverb closed.
+student@workstation:~$
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade storage-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish storage-review
+----
+
+

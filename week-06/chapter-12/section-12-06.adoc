@@ -1,0 +1,176 @@
+= 12.6. Guided Exercise: Repair a Damaged File System at Boot Time
+
+
+Repair a misconfigured or damaged file system that causes the boot process to stop prematurely.
+
+
+== Outcomes
+
+* Diagnose file-system issues and recover the system.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start boot-repairing
+----
+
+
+== Instructions
+
+. Access the servera machine console and reboot the machine. Notice that the boot process does not complete.
+.. Reboot the servera machine, by sending `Ctrl` + `Alt` + `Del` to your system by using the relevant button or menu entry. The boot process fails to complete.
+
+
+. Open an emergency shell from the boot-loader menu.
+
+
+    > _Note_
+    > Alternatively, you can skip this step by waiting for the boot process to complete and for the system to open an emergency shell. If you take this approach, then proceed to Step 3.
+
+
+.. When the boot-loader menu appears, press any key to interrupt the countdown, except the `Enter` key.
+
+
+.. Press `E` to edit the current default entry.
+
+
+.. Use the cursor keys to go to the line that starts with the `linux` text.
+
+
+.. Press `End` or `Ctrl` + `E` to move the cursor to the end of the line.
+
+
+.. Append the `systemd.unit=emergency.target` string to the end of the line.
+
+
+[NOTE]
+====
+If the text in the console is difficult to see, then consider changing the resolution when editing the kernel line in the boot-loader entry.
+
+To change the console resolution, add either the `video=640x480` or `vga=ask` parameter on the line that starts with the `linux` word, after the `systemd.unit=emergency.target` parameter. For most consoles, a resolution of 640x480 is enough. By using the `vga=ask` parameter, you can choose a more suitable resolution for your environment.
+====
+
+
+_2.6._ Press `Ctrl` + `X` to boot by using the modified configuration.
+
+
+_3._ Log in to the emergency shell. Use `redhat` as the password.
+
+
+[source,bash]
+----
+...output omitted...
+Give root password for maintenance
+(or press Control-D to continue): redhat
+[root@servera ~]#
+----
+
+
+_4._ Determine which file systems the systemd unit currently mounts.
+
+
+The systemd unit mounts the root file system in read-only mode.
+
+
+[source,bash]
+----
+[root@servera ~]# mount
+...output omitted...
+/dev/sda3 on / type xfs
+(ro,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+...output omitted...
+----
+
+
+_5._ Remount the root file system in read/write mode.
+
+
+[source,bash]
+----
+[root@servera ~]# mount -o remount,rw /
+----
+
+
+_6._ Try to mount all the other file systems. The `mount` command `-a` option mounts all the listed file systems in the `/etc/fstab` file that are not yet mounted.
+
+
+[source,bash]
+----
+[root@servera ~]# mount -a
+mount: /fakeroot: mount point does not exist.
+       dmesg(1) may have more information after failed mount system call.
+----
+
+
+_7._ Edit the `/etc/fstab` file to fix the issue.
+
+
+_7.1._ Modify the incorrect line from the `/etc/fstab` file to correctly mount the root file system. Replace the `/fakeroot` mount point with the `/` mount point.
+
+
+The device UUID of the root file system might differ on your system.
+
+
+[source,text]
+----
+UUID=15507695-22bb-4c65-94e6-a438e095983f     /     xfs     defaults     0 0
+...output omitted...
+----
+
+
+_7.2._ Reload the systemd unit for the system to register the new `/etc/fstab` file configuration.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl daemon-reload
+----
+
+
+_8._ Verify that the `/etc/fstab` file is now correct by attempting to mount all entries.
+
+
+[source,bash]
+----
+[root@servera ~]# mount -a
+----
+
+
+_9._ Reboot the system and wait for the boot to complete. The system should now boot as expected.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+----
+
+
+_10._ Verify that you can log in as the student user. Use `student` as the password.
+
+
+[source,text]
+----
+servera login: student
+Password: student
+[student@servera ~]$
+----
+
+
+_11._ Close the servera machine console.
+
+
+=== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish boot-repairing
+----
+

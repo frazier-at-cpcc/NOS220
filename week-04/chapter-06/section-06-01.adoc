@@ -1,0 +1,250 @@
+= 6.1. Operating SELinux
+
+
+== Objectives
+
+* Describe how SELinux works, and control the default and the current SELinux mode.
+
+
+== SELinux Architecture
+
+_Security Enhanced Linux_ (SELinux) is a critical security feature of Linux. Access to files, ports, and other resources is controlled at a granular level. Processes are permitted to access only the resources that their SELinux policy or Boolean settings specify.
+
+
+File permissions control file access for a specific user or group. However, file permissions do not prevent an authorized user with file access from using a file for an unintended purpose.
+
+
+For example, with write access to a file, other editors or programs can still open and modify a structured data file that is designed for only a specific program to write to. These operations could result in file corruption or a data security issue. File permissions do not stop such undesired access, because they do not control _how_ a file is used but only _who_ is allowed to read, write, or run a file.
+
+
+SELinux consists of application-specific policies that the application's developers define to declare which actions and accesses are allowed for each binary executable, configuration file, and data file that the application uses. This policy is known as a _targeted policy_, because one policy defines an application's activities. Policies declare the predefined labels that are configured on individual programs, files, and network ports.
+
+
+== SELinux Usage
+
+SELinux enforces a set of access rules that explicitly define allowed actions between processes and resources. Any action that is not defined in an access rule is not allowed. Because only defined actions are allowed, applications with a poor security design are still protected from malicious use. Applications or services with a targeted policy run in a _confined domain_, whereas an application without a policy runs _unconfined_ and without any SELinux protection. Individual targeted policies can be disabled to assist with application and security policy development and debugging.
+
+
+SELinux has the following operational modes:
+
+
+* _Enforcing:_ SELinux enforces the security policies on an entire system. Enforcing mode is the default and recommended mode in Red Hat Enterprise Linux.
+
+
+* _Permissive:_ SELinux loads the policies and is active, but instead of enforcing access control rules, it logs access violations. This mode is helpful for testing and troubleshooting applications and rules.
+* _Disabled:_ SELinux is turned off and SELinux violations are not implemented or logged. This mode also avoids labeling any files or directories with security contexts, which makes it difficult to enable SELinux in the future. Disabling SELinux is strongly discouraged.
+
+
+[IMPORTANT]
+====
+RHEL no longer supports setting the `SELINUX=disabled` option in the `/etc/selinux/config` file.
+====
+
+
+== SELinux Concepts
+
+
+The primary goal of SELinux is to protect user data from improper use by compromised applications or system services. Most Linux administrators are familiar with the standard user, group, and world file permission security model, which is known as _Discretionary Access Control (DAC)_ because administrators set file permissions as they need. SELinux provides an additional layer of object-based security, which is defined in granular rules. This layer of security is known as _Mandatory Access Control (MAC)_. MAC policies apply to all users and cannot be bypassed for specific users by discretionary configuration settings.
+
+
+For example, a web server's open firewall port allows remote anonymous access to a web client. However, a malicious user who accesses that port might try to compromise a system through an existing vulnerability. If a vulnerability compromises the permissions for the apache user and group, then a malicious user might directly access the `/var/www/html` document root content, or the system's `/tmp` and `/var/tmp` directories, or other accessible files and directories.
+
+
+SELinux policies are security rules that define how specific processes access relevant files, directories, and ports. Every resource entity, such as a file, process, directory, or port, has an _SELinux context_ label. The context label matches a defined SELinux policy rule to allow a process to access the labeled resource. By default, an SELinux policy does not allow any access unless an explicit rule grants access. When no allow rule is defined, all access is disallowed.
+
+
+SELinux labels have `user`, `role`, `type`, and `security level` fields. Targeted policy, which is enabled in RHEL by default, defines rules by using the type context. Type context names typically end with `_t`.
+
+
+[cols="1,1,1,1,1", options="header"]
+|===
+| _SELinux User_
+| _Role_
+| _Type_
+| _Level_
+| _File_
+
+| unconfined_u
+| object_r
+| httpd_sys_content_t
+| s0
+| /var/www/html/file2
+
+|===
+
+
+== Policy Access Rule Concepts
+
+
+For example, a web server process is labeled with the `httpd_t` type context. Web server files and directories in the `/var/www/html/` directory and other locations are labeled with the `httpd_sys_content_t` type context. Temporary files in the `/tmp` and `/var/tmp` directories have the `tmp_t` type contexts as a label. The web server's ports have the `http_port_t` type context as a label.
+
+
+An Apache web server process runs with the `httpd_t` type context. A policy rule permits the Apache server to access files and directories that are labeled with the `httpd_sys_content_t` type context. By default, files in the `/var/www/html` directory have the `httpd_sys_content_t` type context. A web server policy has by default no allow rules for using files that are labeled `tmp_t`, such as in the `/tmp` and `/var/tmp` directories, thus disallowing access. With SELinux enabled, a malicious user who uses a compromised Apache process would still not have access to the `/tmp` directory files.
+
+
+A MariaDB server process runs with the `mysqld_t` type context. By default, files in the `/data/mysql` directory have the `mysqld_db_t` type context. A MariaDB server can access the `mysqld_db_t` labeled files, but has no rules to allow access to files for other services, such as `httpd_sys_content_t` labeled files.
+
+
+[mermaid]
+....
+graph TD
+    subgraph Decision_Process [ ]
+        direction TB
+        LSM[Linux Security<br/>Module<br/>subsystem] -- "forward decision to SELinux" --> SEL_SUB[SELinux<br/>subsystem]
+        SEL_SUB <--> SEL_POL[SELinux policy]
+        SEL_SUB -. "allow httpd_t httpd_sys_content_t:file (read write)" .-> SEL_SUB
+    end
+
+    subgraph Subject [ ]
+        direction TB
+        S_CTX["SELinux context <b>system_u:system_r:httpd_t:s0</b><br/>• SELinux user <b>system_u</b><br/>• SELinux role <b>system_r</b><br/>• SELinux type <b>httpd_t</b><br/>• SELinux sensitivity <b>s0</b>"]
+        S_TYPE[httpd_t]
+        S_BIN[/usr/sbin/httpd]
+        S_INFO["Process <b>/usr/sbin/httpd</b><br/>Runtime user <b>apache</b><br/>Process ID <b>958</b>"]
+    end
+
+    subgraph Object [ ]
+        direction TB
+        O_CTX["SELinux context <b>system_u:object_r:httpd_sys_content_t:s0</b><br/>• SELinux user <b>system_u</b><br/>• SELinux role <b>object_r</b><br/>• SELinux type <b>httpd_sys_content_t</b><br/>• SELinux sensitivity <b>s0</b>"]
+        O_TYPE[httpd_sys_content_t]
+        O_FILES[example.com html files]
+        O_INFO["Path <b>/var/www/html/index.html</b><br/>Owner <b>apache</b><br/>Group owner <b>apache</b><br/>Permissions <b>0755</b>"]
+    end
+
+    LSM --> S_BIN
+    S_TYPE -- "write <file>" --> O_TYPE
+    S_BIN -- "write" --> O_FILES
+    O_FILES -. "read/write" .-> S_BIN
+....
+
+<center>Figure 4. SELinux decision-making flow</center>
+
+
+Many commands that list resources use the `-Z` option to manage SELinux contexts. For example, the `ps`, `ls`, `cp`, and `mkdir` commands all use the `-Z` option.
+
+
+In the following example, use the `ps` command `-Z` option to view the SELinux contexts of the processes:
+
+
+[source,bash]
+----
+root@host:~# ps axZ
+LABEL                          PID TTY   STAT  TIME COMMAND
+system_u:system_r:init_t:s0      1 ?     Ss    0:03 /usr/lib/systemd/systemd...
+system_u:system_r:kernel_t:s0    2 ?     S     0:00 [kthreadd]
+system_u:system_r:kernel_t:s0    3 ?     S     0:00 [pool_workqueue_release]
+system_u:system_r:kernel_t:s0    4 ?     I<    0:00 [kworker/R-rcu_gp]
+system_u:system_r:kernel_t:s0    5 ?     I<    0:00 [kworker/R-sync_wq]
+...output omitted...
+----
+
+
+In the following example, use the `ps` command `-Z` option to view the SELinux context of the httpd service:
+
+
+[source,bash]
+----
+root@host:~# ps -ZC httpd
+LABEL                            PID TTY          TIME CMD
+system_u:system_r:httpd_t:s0     6780 ?        00:00:00 httpd
+system_u:system_r:httpd_t:s0     6781 ?        00:00:00 httpd
+system_u:system_r:httpd_t:s0     6782 ?        00:00:00 httpd
+system_u:system_r:httpd_t:s0     6783 ?        00:00:00 httpd
+system_u:system_r:httpd_t:s0     6789 ?        00:00:00 httpd
+----
+
+
+In the following example, use the `ls` command `-Z` option to view the SELinux context of the `/var/www` directory:
+
+
+[source,bash]
+----
+root@host:~# ls -Z /var/www
+system_u:object_r:httpd_sys_script_exec_t:s0 cgi-bin
+system_u:object_r:httpd_sys_content_t:s0     html
+----
+
+
+== Change the SELinux Mode
+
+Use the `getenforce` command to view the current SELinux mode:
+
+
+[source,bash]
+----
+root@host:~# getenforce
+Enforcing
+----
+
+
+Use the `setenforce` command to change the SELinux mode:
+
+
+[source,bash]
+----
+root@host:~# setenforce
+usage:  setenforce [ Enforcing | Permissive | 1 | 0 ]
+----
+
+
+Use the `setenforce` command to change to the permissive mode:
+
+
+[source,bash]
+----
+root@host:~# setenforce 0
+----
+
+
+Use the `getenforce` command to view the current SELinux mode:
+
+
+[source,bash]
+----
+root@host:~# getenforce
+Permissive
+----
+
+
+Alternatively, set the SELinux mode at boot time with a kernel parameter. Pass the `enforcing=0` kernel parameter to boot the system into the permissive mode, or pass the `enforcing=1` kernel parameter to boot into the enforcing mode. You can disable SELinux by passing the `selinux=0` kernel parameter, or pass `selinux=1` to enable SELinux.
+
+
+Red Hat recommends rebooting the server when you change the SELinux mode from the permissive mode to the enforcing mode. A reboot ensures that the services that are started in the permissive mode are confined in the next boot.
+
+
+== Set the Default SELinux Mode
+
+To configure SELinux persistently, use the `/etc/selinux/config` file. In the following default example, the configuration sets SELinux to the enforcing mode. The comments list other valid values, such as the permissive and disabled modes.
+
+
+----
+# This file controls the state of SELinux on the system.
+# SELINUX= can take one of these three values:
+#     enforcing - SELinux security policy is enforced.
+#     permissive - SELinux prints warnings instead of enforcing.
+#     disabled - No SELinux policy is loaded.
+...output omitted...
+
+SELINUX=enforcing
+# SELINUXTYPE= can take one of these three values:
+#     targeted - Targeted processes are protected,
+#     minimum - Modification of targeted policy. Only selected processes are
+protected.
+#     mls - Multi Level Security protection.
+SELINUXTYPE=targeted
+----
+
+
+The system reads this file at boot time and starts SELinux accordingly. The `selinux=0|1` and `enforcing=0|1` kernel arguments override this configuration.
+
+
+[TIP]
+====
+`getenforce(8)`, `setenforce(8)`, and `selinux_config(5)` man pages
+
+For more information about SELinux for Red Hat Enterprise Linux 10, refer to the _Getting Started with SELinux_ chapter in the _Using SELinux_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_selinux/index#getting-started-with-selinux
+
+For more information about SELinux states and modes for Red Hat Enterprise Linux 10, refer to the _Changing SELinux States and Modes_ chapter in the _Using SELinux_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/using_selinux/index#changing-selinux-states-and-modes
+====
+
+

@@ -1,0 +1,39 @@
+= Chapter 19. Comprehensive Review
+
+
+== Goal
+
+
+Review tasks from _Red Hat System Administration II_.
+
+
+== Sections
+
+
+* Comprehensive Review
+* Fix Boot Issues and Maintain Servers (Lab)
+* Configure and Manage File Systems and Storage (Lab)
+* Configure and Manage Server Security (Lab)
+* Run Containers (Lab)
+
+
+== Lab
+
+
+* Fix Boot Issues and Maintain Servers
+* Configure and Manage File Systems and Storage
+* Configure and Manage Server Security
+* Run Containers
+
+
+
+include::section-19-01.adoc[leveloffset=+1]
+
+include::section-19-02.adoc[leveloffset=+1]
+
+include::section-19-03.adoc[leveloffset=+1]
+
+include::section-19-04.adoc[leveloffset=+1]
+
+include::section-19-05.adoc[leveloffset=+1]
+

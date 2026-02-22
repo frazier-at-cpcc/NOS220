@@ -1,0 +1,19 @@
+= Week 1 Overview
+
+
+
+_Chapters covered:_ Chapter 1. Shell Scripting and the Command Line, Chapter 2. Using Regular Expressions for Practical Applications
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Describe and use shell variables and environment variables
+* Write and execute simple Bash scripts
+* Use loops and conditional commands in shell scripts
+* Create and apply regular expressions for text matching
+* Use grep, sed, and other tools with regular expressions
+

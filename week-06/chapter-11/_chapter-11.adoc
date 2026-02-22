@@ -1,0 +1,40 @@
+= Chapter 11. Managing Storage with Logical Volume Manager
+
+
+== Goal
+
+
+Use Logical Volume Manager (LVM) to manage logical volumes that can contain file systems and swap spaces.
+
+
+== Sections
+
+
+* Creating Logical Volumes (and Guided Exercise)
+* Extending a Logical Volume (and Guided Exercise)
+* Replacing Physical Volumes and Managing LVM (and Quiz)
+
+
+== Lab
+
+
+* Manage Storage with Logical Volume Manager
+
+
+
+include::section-11-01.adoc[leveloffset=+1]
+
+include::section-11-02.adoc[leveloffset=+1]
+
+include::section-11-03.adoc[leveloffset=+1]
+
+include::section-11-04.adoc[leveloffset=+1]
+
+include::section-11-05.adoc[leveloffset=+1]
+
+include::section-11-06.adoc[leveloffset=+1]
+
+include::section-11-07.adoc[leveloffset=+1]
+
+include::section-11-08.adoc[leveloffset=+1]
+

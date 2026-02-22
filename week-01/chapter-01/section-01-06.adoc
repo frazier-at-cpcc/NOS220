@@ -1,0 +1,144 @@
+= 1.6. Guided Exercise: Run Loops and Conditional Commands
+
+
+Use a `for` loop and `if/then/else` Bash control structures to run a command with different tasks.
+
+
+== Outcomes
+
+* Create a `for` loop to iterate through a list of items from the command line and in a shell script.
+* Create an `if/then/else` statement that executes different commands based on a condition being true or false.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start scripts-loops
+----
+
+
+== Instructions
+
+. Use the `ssh` and `hostname` commands to print the hostname of the `servera` machine and the `serverb` machine to standard output.
+
+
+   _1.1._ Print the hostname of the `servera` machine.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera hostname
+   servera
+----
+
+
+   _1.2._ Print the hostname of the `serverb` machine.
+
+
+[source,bash]
+----
+   student@workstation:~$ ssh student@serverb hostname
+   serverb
+----
+
+
+. Create a `for` loop to execute the `hostname` command on the `servera` and `serverb` machines.
+
+
+[source,bash]
+----
+student@workstation:~$ for host in servera serverb; do
+    ssh student@${host} hostname
+done
+servera
+serverb
+----
+
+
+. Create a shell script in the `/home/student/bin` directory to execute the same for loop. Insert an `if/then/else` statement at the end of the loop that prints the message, `The host is servera` if the `$HOST` variable is equal to `servera`, or otherwise print the message, `The host is not servera`. Ensure that the `/home/student/bin` directory is included in the `PATH` environment variable.
+
+
+.. Create the `/home/student/bin` directory to store the shell script, if the directory does not exist.
+
+
+[source,bash]
+----
+    student@workstation:~$ mkdir ~/bin
+----
+
+
+.. Verify that the bin subdirectory of your home directory is in your `PATH` environment variable.
+
+
+[source,bash]
+----
+    student@workstation:~$ echo $PATH
+    /home/student/.local/bin:`/home/student/bin`:/sbin:/bin:/usr/sbin:...
+----
+
+
+.. Use a text editor to create a shell script named `printhostname.sh` in the `/home/student/bin` directory to perform the for loop, and add the following content in the file:
+
+
+[source,bash]
+----
+    #!/usr/bin/bash
+    # Execute for loop to print server hostname.
+    for host in servera serverb; do
+        ssh student@${host} hostname
+        if [[ "${host}" == "servera" ]]; then
+            echo "The host is servera"
+        else
+            echo "The host is not servera"
+        fi
+    done
+----
+
+
+.. Give the script execute permissions.
+
+
+[source,bash]
+----
+student@workstation:~$ chmod +x ~/bin/printhostname.sh
+----
+
+
+_3.5._ Run the script from your home directory.
+
+
+[source,bash]
+----
+student@workstation:~$ printhostname.sh
+servera
+The host is servera
+serverb
+The host is not servera
+----
+
+
+_3.6._ Verify that the exit code of your script is 0.
+
+
+[source,bash]
+----
+student@workstation:~$ echo $?
+0
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish scripts-loops
+----
+

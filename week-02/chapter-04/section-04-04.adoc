@@ -1,0 +1,179 @@
+= 4.4. Guided Exercise: Manage Temporary Files
+
+
+Use a timer unit to schedule a task that clears temporary files on the system.
+
+
+== Outcomes
+
+* Configure `systemd-tmpfiles` to remove unused temporary files from the `/tmp` directory.
+* Configure `systemd-tmpfiles` to periodically purge files from another directory.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+student@workstation:~$ lab start systasks-tempfiles
+----
+
+
+== Instructions
+
+. Log in to the servera system as the student user and switch to the root user. Use student as the password.
+
+
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Configure the `systemd-tmpfiles` service to clean the `/tmp` directory of any unused files from the last five days. Ensure that a package update does not overwrite the configuration files.
+
+
+.. Copy the `/usr/lib/tmpfiles.d/tmp.conf` file to the `/etc/tmpfiles.d` directory.
+
+
+----
+    [root@servera ~]# cp /usr/lib/tmpfiles.d/tmp.conf \
+    /etc/tmpfiles.d/tmp.conf
+----
+
+
+.. Replace the existing age of the temporary files in the relevant configuration line with the new age of 5 days (`5d`).
+
+
+    Ensure that all other lines are removed from the file and that only the following line is present:
+
+
+In the configuration, the `q` type is the same as the `d` type. By using the `q` or `d` type, the `systemd-tmpfiles` service creates the `/tmp` directory if it does not exist. The directory's octal permissions must be set to 1777. Both the owning user and group of the `/tmp` directory must be set to the root user. The `/tmp` directory must not contain any unused temporary files from the last five days.
+
+
+----
+q /tmp 1777 root root 5d
+----
+
+
+_2.3._ Use the `systemd-tmpfiles --clean` command to verify the `/etc/tmpfiles.d/tmp.conf` file configuration. If the exit code is 0, then the configuration settings are correct.
+
+
+[source,bash]
+----
+[root@servera ~]# systemd-tmpfiles --clean /etc/tmpfiles.d/tmp.conf
+[root@servera ~]# echo $?
+0
+----
+
+
+_3._ Add a new `/etc/tmpfiles.d/momentary.conf` configuration file that ensures that the `/run/momentary` directory exists, and that ownership is set to the root user and the root group. The octal permissions for the directory must be 0700. The configuration must purge from this directory any files that remain unused in the last 30 seconds.
+
+
+_3.1._ Create the `/etc/tmpfiles.d/momentary.conf` file with the following content.
+
+
+----
+d /run/momentary 0700 root root 30s
+----
+
+
+_3.2._ Verify the `/etc/tmpfiles.d/momentary.conf` file configuration. The command creates the `/run/momentary` directory if it does not exist.
+
+
+If the command does not return any errors, then the configuration settings are correct.
+
+
+[source,bash]
+----
+[root@servera ~]# systemd-tmpfiles --create /etc/tmpfiles.d/momentary.conf
+[root@servera ~]# echo $?
+0
+----
+
+
+_3.3._ Verify that the `systemd-tmpfiles` command creates the `/run/momentary` directory with the appropriate permissions, owner, and group owner.
+
+
+The octal permission for the `/run/momentary directory` is set to 0700, and the user and group ownership are set to root.
+
+
+[source,bash]
+----
+[root@servera ~]# ls -ld /run/momentary
+drwx------. 2 root root 40 Apr  4 06:35 /run/momentary
+----
+
+
+. Verify that the `systemd-tmpfiles --clean` command removes any file from the `/run/momentary` directory that is unused in the last 30 seconds, based on the systemd-tmpfiles configuration for the directory.
+
+
+.. Create an empty `/run/momentary/test` file.
+
+
+[source,bash]
+----
+    [root@servera ~]# touch /run/momentary/test
+----
+
+
+.. Configure your shell prompt not to return for 30 seconds.
+
+
+[source,bash]
+----
+    [root@servera ~]# sleep 30
+----
+
+
+.. After your shell prompt returns, clean all stale files in the `/run/momentary` directory, based on the referenced rule in the `/etc/tmpfiles.d/momentary.conf` configuration file.
+
+
+    The command removes the `/run/momentary/test` file because it remains unused for 30 seconds. This behavior is based on the referenced rule in the `/etc/tmpfiles.d/momentary.conf` configuration file.
+
+
+[source,bash]
+----
+    [root@servera ~]# systemd-tmpfiles --clean /etc/tmpfiles.d/momentary.conf
+----
+
+
+.. Verify that the `/run/momentary/test` file does not exist.
+
+
+[source,bash]
+----
+    [root@servera ~]# ls -l /run/momentary/test
+    ls: cannot access '/run/momentary/test': No such file or directory
+----
+
+
+. Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+    [root@servera ~]# exit
+    logout
+    [student@servera ~]$ exit
+    logout
+    Connection to servera closed.
+    student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish systasks-tempfiles
+----
+

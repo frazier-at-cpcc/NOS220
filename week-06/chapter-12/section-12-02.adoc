@@ -1,0 +1,162 @@
+= 12.2. Guided Exercise: Manage the Boot Loader and Kernel Command Line
+
+
+Modify the boot-loader configuration to control the boot process.
+
+
+== Outcomes
+
+* Reboot the system and examine the GRUB2 menu.
+* View the current boot-loader configuration from the command line.
+* Reconfigure the boot loader to select a different kernel as the default.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start boot-grub
+----
+
+
+== Instructions
+
+. Reboot the servera machine, and then inspect the GRUB2 menu. Select the default boot option.
+.. Open the servera machine console, and then reboot the machine by sending `Ctrl` + `Alt` + `Del` to your system by using the relevant button or menu entry.
+.. After the boot loader initializes, press `Esc` to stop the boot-loader timer. The selected entry is the default kernel for booting the machine.
+.. Press `E` to open the editor for the initial command-line arguments for the default boot option. Do not make any changes to the configuration.
+.. Press `Ctrl` + `X` or use the on-screen keyboard to send `F10` to the console to boot the system with the default configuration.
+
+
+. View information about the default kernel boot configuration.
+.. Log in to the servera machine as the root user. Use redhat as the password.
+
+
+----
+servera login: root
+Password: redhat
+...output omitted...
+[root@servera ~]#
+----
+
+
+_2.2._ Get the index of the default kernel by using the `grubby` command:
+
+
+----
+[root@servera ~]# grubby --default-index
+1
+----
+
+
+_2.3._ View the information of the kernel at index 1:
+
+
+----
+[root@servera ~]# grubby --info 1
+index=1
+kernel="/boot/vmlinuz-6.12.0-55.12.1.el10_0.x86_64"
+args="console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M $tuned_params"
+root="UUID=15507695-22bb-4c65-94e6-a438e095983f"
+initrd="/boot/initramfs-6.12.0-55.12.1.el10_0.x86_64.img $tuned_initrd"
+title="Red Hat Enterprise Linux (6.12.0-55.12.1.el10_0.x86_64) 10.0 (Coughlan)"
+id="b70d796f931842cb9776f658cd068435-6.12.0-55.12.1.el10_0.x86_64"
+----
+
+
+_3._ Use the `grubby` command to select the kernel at index 0 for boot. Note the kernel of this index to use in the next step.
+
+
+----
+[root@servera ~]# grubby --set-default-index 0
+The default is /boot/loader/entries/ffffffffffffffffffffffffffffffff-6.12.0-55.9.1.el10_0.x86_64.conf with index 0 and kernel /boot/vmlinuz-6.12.0-55.9.1.el10_0.x86_64
+----
+
+
+_4._ Use the `grubby` command to add the `rhgb quiet` kernel command-line argument to the new default kernel. Reboot the system to see the effects.
+
+
+_4.1._ Add the `rhgb quiet` kernel command-line argument to the new default kernel.
+
+
+----
+[root@servera ~]# grubby --update-kernel \
+/boot/vmlinuz-6.12.0-55.9.1.el10_0.x86_64 --args="rhgb quiet"
+----
+
+
+_4.2._ Reboot the servera machine.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl reboot
+----
+
+
+. The servera machine now boots by using the newly set default kernel. Note that the initial round of kernel messages are now suppressed and the first messages that you see are from the systemd unit.
+
+
+. Revert the changes to the command-line arguments by using the grubby command and change back to the most recent kernel. Reboot the system again and verify that it boots correctly.
+
+
+.. Log in to the servera machine as the root user. Use redhat as the password
+
+
+[source,text]
+----
+    servera login: root
+    Password: redhat
+    ...output omitted...
+    [root@servera ~]#
+----
+
+
+.. Change the default kernel index to 1. Note the kernel of this index to use in the next step.
+
+
+[source,text]
+----
+    [root@servera ~]# grubby --set-default 1
+    The default is /boot/loader/entries/b70d796f931842cb9776f658cd068435-6.12.0-
+    55.12.1.el10_0.x86_64.conf with index 1 and kernel /boot/vmlinuz-6.12.0-
+    55.12.1.el10_0.x86_64
+----
+
+
+.. Revert the changes to the `/boot/vmlinuz-6.12.0-55.9.1.el10_0.x86_64` kernel.
+
+
+[source,bash]
+----
+    [root@servera ~]# grubby --update-kernel \
+    /boot/vmlinuz-6.12.0-55.9.1.el10_0.x86_64 --remove-args="rhgb quiet"
+----
+
+
+.. Reboot the system to verify that it boots correctly.
+
+
+[source,bash]
+----
+    [root@servera ~]# systemctl reboot
+----
+
+
+. Close the servera machine console.
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish boot-grub
+----
+

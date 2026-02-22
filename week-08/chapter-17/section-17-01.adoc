@@ -1,0 +1,7 @@
+= 17.1. Introduction to Containers
+
+
+== Objectives
+
+* Explain container concepts and core technologies in Red Hat Enterprise Linux.
+

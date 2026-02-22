@@ -1,0 +1,36 @@
+= Chapter 8. Transferring Files
+
+
+== Goal
+
+
+Securely transfer files from one system to another.
+
+
+== Sections
+
+
+* Transferring Files Between Systems (and Guided Exercise)
+* Synchronizing Content Between Systems (and Guided Exercise)
+
+
+== Lab
+
+
+* Transfer Files
+
+
+
+
+include::section-08-01.adoc[leveloffset=+1]
+
+include::section-08-02.adoc[leveloffset=+1]
+
+include::section-08-03.adoc[leveloffset=+1]
+
+include::section-08-04.adoc[leveloffset=+1]
+
+include::section-08-05.adoc[leveloffset=+1]
+
+include::section-08-06.adoc[leveloffset=+1]
+

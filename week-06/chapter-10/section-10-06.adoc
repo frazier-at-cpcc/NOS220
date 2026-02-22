@@ -1,0 +1,21 @@
+= 10.6. Summary
+
+
+In this lesson, you learned to manage local storage devices by creating partitions, file systems, and swap spaces from the command line.
+
+
+Partition schemes are logical divisions of block devices that enable administrators to meet specific storage requirements, such as by organizing data, improving performance, and enhancing security. The Master Boot Record (MBR) partitioning scheme is the standard on systems that run BIOS firmware, and the GUID Partition Table (GPT) scheme is used on systems that run UEFI firmware.
+
+
+The `parted` command views, adds, modifies, and removes partitions on disks. It supports both the MBR and the GPT partitioning schemes.
+
+
+The XFS file system is the default and recommended file system format for Red Hat Enterprise Linux 10. The `mkfs.xfs` command creates an XFS file system on a disk partition.
+
+
+The `mount` command temporarily attaches a device to a mount point directory. To mount devices persistently, modify the `/etc/fstab` file, which lists and configures the devices to mount at boot.
+
+
+The kernel uses swap space to supplement the system's physical memory by holding inactive memory pages on disk. The `mkswap` command initializes swap spaces on disk partitions. The `swapon` command temporarily activates swap spaces. The `swapoff` command deactivates them. To activate the swap space persistently, use the `/etc/fstab` file.
+
+

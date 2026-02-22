@@ -1,0 +1,217 @@
+= 9.2. Guided Exercise: Set a Tuning Profile
+
+
+Tune system performance by selecting an appropriate tuning profile.
+
+
+== Outcomes
+
+* Persistently switch to a new tuning profile and validate the resulting system settings.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start tuning-profiles
+----
+
+
+== Instructions
+
+. Log in to the `servera` machine as the student user.
+
++
+[source,bash]
+----
+   student@workstation:~$ ssh student@servera
+   ...output omitted...
+   [student@servera ~]$
+----
+
+
+. Verify that the TuneD package is installed, and is enabled and running.
+
+
+   _2.1._ Verify that the `tuned` package is installed.
+
+[source,bash]
+----
+   [student@servera ~]$ dnf list tuned
+   ...output omitted...
+   Installed Packages
+   tuned.noarch                    2.25.1-1.el10                    @System
+----
+
+
+   _2.2._ Verify that the `tuned` service is enabled.
+
+[source,bash]
+----
+   [student@servera ~]$ systemctl is-enabled tuned
+   enabled
+----
+
+
+   _2.3._ Verify that the `tuned` service is currently running.
+
+
+[source,bash]
+----
+[student@servera ~] systemctl is-active tuned
+active
+----
+
+
+_3._ List the available tuning profiles and identify the active profile.
+
+
+[source,bash]
+----
+[student@servera ~]$ tuned-adm list
+Available profiles:
+...output omitted...
+- virtual-guest                 - Optimize for running inside a virtual guest
+- virtual-host                  - Optimize for running KVM guests
+Current active profile: virtual-guest
+----
+
+
+_4._ Review the `/usr/lib/tuned/profiles/virtual-guest/tuned.conf` configuration file for the current active profile. The `virtual-guest` tuning profile is based on the `throughput-performance` profile, with different values for the `vm.dirty_ratio` and `vm.swappiness` parameters. Verify that the `virtual-guest` tuning profile sets the right values for these parameters on your system.
+
+
+_4.1._ Review the `tuned.conf` configuration file for the `virtual-guest` profile. Note the values for the `vm.dirty_ratio` and `vm.swappiness` parameters.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat /usr/lib/tuned/profiles/virtual-guest/tuned.conf
+...output omitted...
+
+[vm]
+...output omitted...
+dirty_ratio = 30
+
+[sysctl]
+...output omitted...
+vm.swappiness = 30
+----
+
+
+_4.2._ Verify that the current system settings match the active `virtual-guest` profile by using the `tuned-adm` command.
+
+
+[source,bash]
+----
+[student@servera ~]$ tuned-adm verify
+Verification succeeded, current system settings match the preset profile.
+See TuneD log file ('/var/log/tuned/tuned.log') for details.
+----
+
+
+_4.3._ Retrieve the current values that the `virtual-guest` tuning profile sets on your system for the `vm.dirty_ratio` kernel parameter.
+
+
+[source,bash]
+----
+[student@servera ~]$ sysctl vm.dirty_ratio
+vm.dirty_ratio = 30
+----
+
+
+_4.4._ Retrieve the current values that the `virtual-guest` tuning profile sets on your system for the `vm.swappiness` kernel parameter.
+
+
+[source,bash]
+----
+[student@servera ~]$ sysctl vm.swappiness
+vm.swappiness = 30
+----
+
+
+_5._ Review the `tuned.conf` configuration file for the `latency-performance` tuning profile, and note the different values for the `vm.dirty_ratio` and `vm.swappiness` parameters. Then, persistently switch to the `latency-performance` profile and verify the new values for these two parameters.
+
+
+_5.1._ Review the `tuned.conf` configuration file in the `/usr/lib/tuned/profiles/latency-performance` directory. Take note of the values it sets for the `vm.dirty_ratio` and `vm.swappiness` parameters.
+
+
+[source,bash]
+----
+[student@servera ~]$ cat /usr/lib/tuned/profiles/latency-performance/tuned.conf
+...output omitted...
+[vm]
+...output omitted...
+dirty_ratio=10
+...output omitted...
+[sysctl]
+...output omitted...
+vm.swappiness=10
+...output omitted...
+----
+
+
+_5.2._ Persistently change the active tuning profile to the `latency-performance` profile. Use `student` as the password.
+
+
+[source,bash]
+----
+[student@servera ~]$ sudo tuned-adm profile latency-performance
+----
+
+
+_5.3._ Confirm that `latency-performance` is the active tuning profile.
+
+
+[source,bash]
+----
+[student@servera ~]$ tuned-adm active
+Current active profile: latency-performance
+----
+
+
+_5.4._ Verify the value for the `vm.dirty_ratio` parameter.
+
+
+[source,bash]
+----
+[student@servera ~]$ sysctl vm.dirty_ratio
+vm.dirty_ratio = 10
+----
+
+
+_5.5._ Verify the value for the `vm.swappiness` parameter.
+
+
+[source,bash]
+----
+[student@servera ~]$ sysctl vm.swappiness
+vm.swappiness = 10
+----
+
+
+_6._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish tuning-profiles
+----
+

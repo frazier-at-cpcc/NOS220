@@ -1,0 +1,185 @@
+= 8.3. Synchronizing Content Between Systems
+
+
+== Objectives
+
+* Efficiently and securely synchronize the content between a local file or directory and a remote copy.
+
+
+== Synchronize Remote Files and Directories
+
+The `rsync` command is another way to copy files from one system to another system securely. The tool uses an algorithm that minimizes copied data by synchronizing only the changed portions of files. If two files or directories are similar between two servers, then the `rsync` command copies only the differences between the file systems.
+
+
+An advantage of the `rsync` command is that it copies files efficiently and securely between a local system and a remote system. Whereas an initial directory synchronization takes similar time to copying it, subsequent synchronizations copy only the differences over the network, which substantially accelerates updates.
+
+
+Use the `rsync` command `-n` option for a dry run, to simulate what happens when the command is executed. The dry run shows the changes that the `rsync` command would perform when executing the command. Perform a dry run before the actual `rsync` command operation to ensure that no critical files are overwritten or deleted.
+
+
+When synchronizing with the `rsync` command, two standard options are the `-v` and `-a` options.
+
+
+The `rsync` command `-v` or `--verbose` option provides a more detailed output. This option is helpful for troubleshooting and viewing live progress.
+
+
+The `rsync` command `-a` or `--archive` option enables archive mode. This option enables recursive copying and turns on other options to preserve most characteristics of the files.
+
+
+Archive mode is the same as specifying the following options:
+
+
+_Table 13. Options in Archive Mode_
+
+
+[cols="1,1", options="header"]
+|===
+| Option
+| Description
+
+| -r, --recursive
+| This option synchronizes the whole directory tree recursively.
+
+|===
+
+
+[cols="1,1", options="header"]
+|===
+| Option
+| Description
+
+| `-l`, `--links`
+| This option synchronizes symbolic links.
+
+| `-p`, `--perms`
+| This option preserves permissions.
+
+| `-t`, `--times`
+| This option preserves time stamps.
+
+| `-g`, `--group`
+| This option preserves group ownership.
+
+| `-o`, `--owner`
+| This option preserves the owner of the files.
+
+| `-D`, `--devices`
+| This option preserves device files.
+
+|===
+
+
+Archive mode does not preserve hard links, because it might add significant time to the synchronization. Use the `rsync` command `-H` option to preserve hard links.
+
+
+[NOTE]
+====
+To include extended attributes when synchronizing files, add these options to the `rsync` command:
+* `-A` to preserve Access Control Lists (ACLs)
+* `-X` to preserve SELinux file contexts
+====
+
+
+You can use the `rsync` command to synchronize the contents of a local file or directory with a file or directory on a remote machine, with either machine as the source. You can also synchronize the contents of two local files or directories on the same machine.
+
+
+Like the `sftp` command, the `rsync` command specifies remote locations in the `user@host:path` format. The remote location can be either the source or the destination system, provided that either one machine is a remote system and the other is a local system, or both machines are local systems.
+
+
+To preserve file ownership on the destination system, you must be the root user. If the destination is remote, then authenticate as the root user. If the destination is local, then you must run the `rsync` command as the root user.
+
+
+The following example synchronizes the local `/var/log` directory from the host machine to the `/tmp` directory on the hosta system:
+
+
+[source,bash]
+----
+root@host:~# rsync -av /var/log hosta:/tmp
+root@hosta's password: password
+receiving incremental file list
+log/
+log/README
+log/boot.log
+...output omitted...
+
+sent 9,783 bytes  received 290,576 bytes  85,816.86 bytes/sec
+total size is 11,585,690  speedup is 38.57
+----
+
+
+The following example synchronizes the `/var/log` remote directory from the hosta machine to the `/tmp` directory on the host machine:
+
+
+[source,bash]
+----
+root@host:~# rsync -av hosta:/var/log /tmp
+root@hosta's password: password
+receiving incremental file list
+log/boot.log
+log/dnf.librepo.log
+log/dnf.log
+...output omitted...
+
+sent 9,783 bytes  received 290,576 bytes  85,816.86 bytes/sec
+total size is 11,585,690  speedup is 38.57
+----
+
+
+The following example synchronizes the contents of the `/var/log` directory to the `/tmp` directory on the same machine and uses the `sudo` command to escalate to the root user:
+
+
+[source,bash]
+----
+user@host:~$ sudo rsync -av /var/log /tmp
+[sudo] password for user: password
+receiving incremental file list
+log/
+log/README
+log/boot.log
+...output omitted...
+log/tuned/tuned.log
+
+sent 11,592,423 bytes  received 779 bytes  23,186,404.00 bytes/sec
+total size is 11,586,755  speedup is 1.00
+user@host:~$ ls /tmp
+log  ssh-RLjDdarkKiW1
+----
+
+
+[IMPORTANT]
+====
+Correctly specifying a trailing slash with a source directory is important. A trailing slash with a source directory synchronizes the contents of the directory without including the directory itself. The contents are synchronized directly into the destination directory.
+
+Without the trailing slash, the source directory itself might synchronize to the destination directory. The source directory's contents are in the new subdirectory in the destination.
+
+Bash tab-completion automatically adds a trailing slash to directory names.
+====
+
+
+In this example, the contents of the `/var/log/` directory are synchronized to the `/tmp` directory instead of to the `log` directory that is created in the `/tmp` directory.
+
+
+[source,bash]
+----
+root@host:~# rsync -av /var/log/ /tmp
+sending incremental file list
+./
+README
+boot.log
+...output omitted...
+tuned/tuned.log
+
+sent 11,592,389 bytes  received 778 bytes  23,186,334.00 bytes/sec
+total size is 11,586,755  speedup is 1.00
+root@host:~# ls /tmp
+anaconda                  dnf.rpm.log-20190318  private
+audit                     dnf.rpm.log-20190324  qemu-ga
+boot.log                  dnf.rpm.log-20190331  README
+...output omitted...
+----
+
+
+=== References
+
+rsync(1) man page
+

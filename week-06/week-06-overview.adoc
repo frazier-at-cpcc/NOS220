@@ -1,0 +1,435 @@
+= Week 6 Overview
+
+
+
+_Chapters covered:_ Chapter 10. Managing Basic Storage, Chapter 11. Managing Storage with Logical Volume Manager, Chapter 12. Controlling and Troubleshooting the Boot Process
+
+
+== Learning Objectives
+
+
+After completing this week, you should be able to:
+
+
+* Create and manage file systems on standard disk partitions
+* Create and manage swap space
+* Create and extend logical volumes with LVM
+* Replace physical volumes and manage LVM storage
+* Manage the GRUB boot loader and kernel command-line parameters
+* Explore the boot process and select boot targets
+* Repair damaged file systems at boot time
+
+
+Use the LVM system to create logical storage volumes as a layer on the physical storage. This storage system provides greater flexibility than using physical storage directly. LVM hides the hardware storage configuration from the software, and enables you to resize volumes without stopping applications or unmounting file systems. LVM provides comprehensive command-line tools to manage storage.
+
+
+== Physical devices
+
+Logical volumes use physical devices for storing data. These devices might be disk partitions, whole disks, Redundant Array of Independent Disks (RAID) devices, or Storage Area Networks (SAN) disks. You must initialize a device as an LVM physical volume. An LVM physical volume must use the entire physical device.
+
+
+== Physical Volumes (PVs)
+
+LVM uses the underlying physical device as the LVM physical volume. LVM tools segment the physical volumes into _physical extents_ (PEs) to form small chunks of data that act as the smallest storage block on a PV.
+
+
+== Volume Groups (VGs)
+
+A volume group is a storage pool that is made from one or more PVs. It is the functional equivalent of a whole disk in physical storage. A PV must be allocated only to a single VG. LVM sets the PE size automatically, although it is possible to specify it. A VG might consist of unused space and several logical volumes.
+
+
+== Logical Volumes (LVs)
+
+Logical volumes are created from free physical extents in a VG, and are provided as the storage device for applications, users, and operating systems. LVs are a collection of _logical extents_ (LEs), which map to physical extents. By default, each LE is mapped to one PE. Setting specific LV options changes this mapping; for example, mirroring causes each LE to map to two PEs.
+
+
+== Logical Volume Manager Workflow
+
+
+== _Chapter 11_ | Managing Storage with Logical Volume Manager
+
+
+Creating LVM storage requires building structures in a logical workflow.
+
+
+* Determine the physical devices to become physical volumes, and initialize these devices as LVM physical volumes.
+* Create a volume group from multiple physical volumes.
+* Create the logical volumes from the available space in the volume group.
+* Format the logical volume with a file system and mount it, or activate it as swap space, or pass the raw volume to a database or storage server for advanced structures.
+
+
+[mermaid]
+....
+graph LR
+    subgraph Physical_Block_Device [Physical Block Device]
+        sdb["/dev/sdb"]
+        sdc["/dev/sdc"]
+        sdd["/dev/sdd"]
+        sde["/dev/sde"]
+        sdf["/dev/sdf"]
+        sdg["/dev/sdg"]
+    end
+
+    subgraph PV [PV Physical Volume]
+        pvsdb["LVM metadata<br/>/dev/sdb"]
+        pvsdc["LVM metadata<br/>/dev/sdc"]
+        pvsdd["LVM metadata<br/>/dev/sdd"]
+        pvsde["LVM metadata<br/>/dev/sde"]
+        pvsdf["LVM metadata<br/>/dev/sdf"]
+        pvsdg["LVM metadata<br/>/dev/sdg"]
+    end
+
+    subgraph VG [VG Volume Group]
+        project_vg["project"]
+    end
+
+    subgraph Placement [Placement]
+        direction TB
+        programs_p["programs"]
+        docs_p["docs"]
+        utils_p["utils"]
+        data_p1["data"]
+        data_p2["data"]
+        project_p["project"]
+    end
+
+    subgraph LV [LV Logical Volume]
+        lv_programs["/dev/project/programs"]
+        lv_docs["/dev/project/docs"]
+        lv_utils["/dev/project/utils"]
+        lv_data["/dev/project/data"]
+    end
+
+    sdb --> pvsdb
+    sdc --> pvsdc
+    sdd --> pvsdd
+    sde --> pvsde
+    sdf --> pvsdf
+    sdg --> pvsdg
+
+    pvsdb & pvsdc & pvsdd & pvsde & pvsdf & pvsdg --> project_vg
+    project_vg --> Placement
+
+    programs_p --> lv_programs
+    docs_p --> lv_docs
+    utils_p --> lv_utils
+    data_p1 -- mirrored --- data_p2
+    data_p1 & data_p2 --> lv_data
+....
+
+_Figure 11. Logical Volume Manager workflow_
+
+
+[NOTE]
+====
+The examples here use the `/dev/sdb` device name and its storage partitions. The device names on your classroom system might be different. Use the `lsblk`, `blkid`, or `cat /proc/partitions` commands to identify your system's devices.
+====
+
+
+== Build LVM Storage
+
+Creating a logical volume involves creating physical device partitions, physical volumes, and volume groups. After creating an LV, format the volume and mount it to access it as storage.
+
+
+== Prepare Physical Devices
+
+
+[NOTE]
+====
+Partitioning is optional. You can use the whole raw physical device as a physical volume.
+====
+
+
+Use the `parted` command to label the partition.
+
+
+[source,bash]
+----
+root@host:~# parted /dev/sdb mklabel gpt mkpart primary 1MiB 769MiB
+...output omitted...
+----
+
+
+Use the `parted` command to create a partition on the physical device.
+
+
+[source,bash]
+----
+root@host:~# parted /dev/sdb mkpart secondary 770MiB 1026MiB
+----
+
+
+Set the first partition to the Linux LVM partition type.
+
+
+[source,bash]
+----
+root@host:~# parted /dev/sdb set 1 lvm on
+----
+
+
+Set the second partition to the Linux LVM partition type.
+
+
+[source,bash]
+----
+root@host:~# parted /dev/sdb set 2 lvm on
+----
+
+
+Use the `udevadm settle` command to register the new partition with the kernel.
+
+
+[source,bash]
+----
+root@host:~# udevadm settle
+----
+
+
+== Create Physical Volumes
+
+Use the `pvcreate` command to label the physical partition as an LVM physical volume. Label multiple devices simultaneously by using space-delimited device names as arguments to the `pvcreate` command.
+
+
+This example labels the `/dev/sdb1` and `/dev/sdb2` devices as PVs that are ready for creating volume groups.
+
+
+[source,bash]
+----
+root@host:~# pvcreate /dev/sdb1 /dev/sdb2
+  Physical volume "/dev/sdb1" successfully created.
+  Physical volume "/dev/sdb2" successfully created.
+  Creating devices file /etc/lvm/devices/system.devices
+----
+
+
+== Create a Volume Group
+
+
+The `vgcreate` command builds one or more physical volumes into a volume group. The first argument is a volume group name, followed by one or more physical volumes to allocate to this VG.
+
+
+This example creates the `vg01` VG by using the `/dev/sdb1` and `/dev/sdb2` PVs.
+
+
+[source,bash]
+----
+root@host:~# vgcreate vg01 /dev/sdb1 /dev/sdb2
+  Volume group "vg01" successfully created
+----
+
+
+== Create a Logical Volume
+
+The `lvcreate` command creates a logical volume from the available PEs in a volume group. Use the `lvcreate` command to set the LV name and size, and the VG name to contain this logical volume.
+
+
+This example creates the `lv01` LV with 300 MiB in the `vg01` VG.
+
+
+[source,bash]
+----
+root@host:~# lvcreate -n lv01 -L 300M vg01
+  Logical volume "lv01" created.
+----
+
+
+This command might fail if the volume group does not have enough free physical extents. The LV size rounds up to the next PE size value when the size does not exactly match.
+
+
+The `lvcreate` command `-L` option requires sizes in bytes, mebibytes (binary megabytes), and gibibytes (binary gigabytes), or similar. The lowercase `-l` requires sizes that are specified as a number of physical extents.
+
+
+The following commands are two choices for creating the same LV with the same size:
+
+
+* `lvcreate -n lv01 -L 128M vg01` : Create an LV of size 128 MiB, rounded to the next PE.
+* `lvcreate -n lv01 -l 32 vg01` : Create an LV of size 32 PEs at 4 MiB each, total 128 MiB.
+
+
+== Create a File System on the Logical Volume
+
+Specify the logical volume by using either the `/dev/vgname/lvname` traditional name or the `/dev/mapper/vgname-lvname` kernel device mapper name.
+
+
+Use the `mkfs` command to create a file system on the new logical volume.
+
+
+[source,bash]
+----
+root@host:~# mkfs -t xfs /dev/vg01/lv01
+...output omitted...
+----
+
+
+Create a mount point by using the `mkdir` command.
+
+
+[source,bash]
+----
+root@host:~# mkdir /mnt/data
+----
+
+
+To make the file system available persistently, add an entry to the `/etc/fstab` file.
+
+
+[source,text]
+----
+/dev/vg01/lv01 /mnt/data xfs defaults 0 0
+----
+
+
+Update the systemd daemon with the new `/etc/fstab` configuration file.
+
+
+[source,bash]
+----
+root@host:~# systemctl daemon-reload
+----
+
+
+Mount the LV by using the mount command.
+
+
+[source,bash]
+----
+root@host:~# mount /mnt/data/
+----
+
+
+[NOTE]
+====
+You can mount a logical volume by name or by UUID, because LVM parses the PVs by looking for the UUID. This behavior is successful even when the VG was created by using a name, because the PV always contains a UUID.
+====
+
+
+== Display LVM Component Status
+
+LVM provides various utilities to display the status information for PV, VG, and LV. Use the `pvdisplay`, `vgdisplay`, and `lvdisplay` commands to show the status information for the LVM components.
+
+
+The associated `pvs`, `vgs`, and `lvs` commands are commonly used and show a subset of the status information, with one line for each entity.
+
+
+== Display Physical Volume Information
+
+The `pvdisplay` command displays information about the PVs. Use the command without arguments to list information for all PVs on the system. Providing the name of the PV as the argument to the command shows the information that is specific to the PV.
+
+
+Use the `pvdisplay` command to display the information for the `/dev/sdb1` PV:
+
+
+[source,bash]
+----
+root@host:~# pvdisplay /dev/sdb1
+  --- Physical volume ---
+  PV Name               /dev/sdb1                                  ①
+  VG Name               vg01                                       ②
+  PV Size               768.00 MiB / not usable 4.00 MiB           ③
+  Allocatable           yes
+  PE Size               4.00 MiB                                   ④
+  Total PE              191
+  Free PE               116                                        ⑤
+  Allocated PE          75
+  PV UUID               evAimq-gs8W-6X9C-3H6q-ndDk-pvTx-QEZ9Jc
+----
+
+
+① `PV Name` shows the device name.
+② `VG Name` shows the volume group where the PV is allocated.
+③ `PV Size` shows the physical size of the PV, including unusable space.
+④ `PE Size` shows the physical extent size.
+⑤ `Free PE` shows the available PE size in the VG to create LVs or to extend existing LVs.
+
+
+== Display Volume Group Information
+
+The `vgdisplay` command shows the information about volume groups. To list information about all VGs, use the command without arguments. Provide the name of the VG as an argument to list information that is specific to the VG.
+
+
+Use the `vgdisplay` command to display the information for the `vg01` volume group:
+
+
+[source,bash]
+----
+root@host:~# vgdisplay vg01
+  --- Volume group ---
+  VG Name               vg01                                    ①
+  System ID
+  Format                lvm2
+  Metadata Areas        2
+  Metadata Sequence No  2
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                1
+  Open LV               1
+  Max PV                0
+  Cur PV                2
+  Act PV                2
+  VG Size               1016.00 MiB                             ②
+  PE Size               4.00 MiB
+  Total PE              254                                     ③
+  Alloc PE / Size       75 / 300.00 MiB
+  Free  PE / Size       179 / 716.00 MiB                        ④
+  VG UUID               F5a4lm-Ln8v-cYM0-YJth-f7fj-lQYZ-1AP8Zu
+----
+
+
+. `VG Name` shows the name of the volume group.
+. `VG Size` displays the total size of the storage pool that is available for LV allocation.
+. `Total PE` shows the total size of PE units.
+. `Free PE / Size` shows the available space in the VG to create or extend LVs.
+
+
+== Display Logical Volume Information
+
+
+The `lvdisplay` command displays information about logical volumes. Use the command without arguments to list information for all LVs. Providing the name of the LV as an argument displays the information that is specific to the LV.
+
+
+Use the `lvdisplay` command to display the information for the `/dev/vg01/lv01` volume.
+
+
+[source,bash]
+----
+root@host:~# lvdisplay /dev/vg01/lv01
+  --- Logical volume ---
+  LV Path                /dev/vg01/lv01             ①
+  LV Name                lv01
+  VG Name                vg01                       ②
+  LV UUID                7Toe5z-ozzv-aW4I-mJYQ-2VOV-MiP2-hNGFCf
+  LV Write Access        read/write
+  LV Creation host, time servera, 2025-06-18 18:49:54 +0000
+  LV Status              available
+  # open                 1
+  LV Size                300.00 MiB                 ③
+  Current LE             75                         ④
+  Segments               1
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     8192
+  Block device           253:0
+----
+
+
+① `LV Path` shows the device name of the LV.
+
+
+② `VG Name` shows the VG that is used for creating this LV.
+
+
+③ `LV Size` shows the total size of the LV. Use the file-system tools to determine the free and used space for the LV.
+
+
+④ `Current LE` shows the number of logical extents that this LV uses.
+
+
+== References
+
+fdisk(8), gdisk(8), parted(8), partprobe(8), lvm(8), pvcreate(8), vgcreate(8), lvcreate(8), mkfs(8), pvdisplay(8), vgdisplay(8), and lvdisplay(8) man pages.
+
+
+For further information, refer to the _Configuring and Managing Logical Volumes_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/configuring_and_managing_logical_volumes/index
+

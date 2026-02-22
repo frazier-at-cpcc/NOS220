@@ -1,0 +1,49 @@
+= Introduction
+
+
+== Red Hat System Administration II
+
+
+Perform key Linux system administration tasks at a deeper level than the _Red Hat System Administration I_ (RH124) course, including installation, storage management, SELinux mandatory access control security, scheduled program execution, system log monitoring and simple tuning, and maintenance.
+
+
+
+=== Course Objectives
+
+
+* Write and run simple shell scripts, and use shell scripting features to efficiently run commands at the shell prompt.
+* Efficiently complete system administration tasks by using regular expressions to match text.
+* Schedule programs to run in the future, either at a specific time or on a recurring basis, as a regular user.
+* Schedule system programs that must run on a recurring basis to support daemons or operating system functions.
+* Locate and interpret system logs for troubleshooting purposes, and ensure accurate timestamps for log events.
+* Protect systems and manage security by using SELinux.
+* Create compressed archives of files so that they can be backed up and transferred to other systems.
+* Securely transfer files from one system to another.
+* Improve system performance by setting a tuning profile and by adjusting the scheduling priority of specific processes.
+* Manage storage devices by creating partitions, file systems, and swap spaces from the command line.
+* Use Logical Volume Manager (LVM) to manage logical volumes that can contain file systems and swap spaces.
+* Manage how the system boots to control which services start and to troubleshoot and repair boot-time problems.
+
+
+
+* Gain administrative access to a system when the superuser password is unknown or is locked.
+* Control network connections to services by using the system firewall, and network services that can bind to particular ports by using SELinux.
+* Access network-attached storage that the Network File System (NFS) protocol provides, either manually or by using the automounter.
+* Install Red Hat Enterprise Linux in package mode, either interactively or by using Kickstart.
+* Manage containers and container images with the latest version of container management tools.
+* Create, use, install, and upgrade containers and servers that use image-based installation management.
+* Test the knowledge that you acquired from the _Red Hat System Administration II_ (RH134) course and prepare for the _Red Hat Certified System Administrator_ (EX200) exam.
+
+
+== Audience
+
+
+* System administrators, platform engineers, developers, and other IT professionals who have completed the _Red Hat System Administration I_ (RH124) course, and are seeking to expand their skills in Linux system administration.
+
+
+== Prerequisites
+
+
+* Students should have completed the _Red Hat System Administration I_ (RH124) course or be familiar with all topics that are included in that course before taking this course.
+* Students who seek a more rapid overview of topics in preparation for the _Red Hat Certified System Administrator_ (EX200) exam and who do not meet this requirement should consider attending the _Red Hat Certified System Administrator Rapid Track_ (RH199) course instead.
+

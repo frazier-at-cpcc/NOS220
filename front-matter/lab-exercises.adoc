@@ -1,0 +1,79 @@
+= Performing Lab Exercises
+
+
+You might see the following lab activity types in this course:
+
+
+* A _guided exercise_ is a hands-on practice exercise that follows a presentation section. It walks you through a procedure to perform, step by step.
+* A _quiz_ is typically used when checking knowledge-based learning, or when a hands-on activity is impractical for some other reason.
+* An _end-of-chapter lab_ is a gradable hands-on activity to help you to check your learning. You work through a set of high-level steps, based on the guided exercises in that chapter, but the steps do not walk you through every command. A solution is provided with a step-by-step walk-through.
+
+
+To prepare your lab environment at the start of each hands-on activity, run the `lab start` command with a specified activity name from the activity's instructions. Likewise, at the end of each hands-on activity, run the `lab finish` command with that same activity name to clean up after the activity. Each hands-on activity has a unique name within a course.
+
+
+The syntax for running an exercise script is as follows:
+
+
+[source,bash]
+----
+student@workstation:~$ lab action exercise
+----
+
+
+The _action_ is a choice of the `install`, `select`, `list`, `start`, `grade`, or `finish` actions. All exercises support `start` and `finish`. Only end-of-chapter labs and comprehensive review labs support the `grade` action.
+
+
+install
+:   The `install` action installs the exercise files for the specified course or lesson.
+
+
+select
+:   The `select` action helps to select a course or a lesson from multiple installed packages.
+
+
+list
+:   This action lists all the currently installed packages in your lab environment.
+
+
+
+_start_
+
+****
+The `start` action verifies the required resources to begin an exercise. It might include configuring settings, creating resources, checking prerequisite services, and verifying necessary outcomes from previous exercises. Usually, you can perform an exercise at any time, even without performing preceding exercises. Occasionally, a previous activity might be required.
+****
+
+
+_grade_
+
+****
+For gradable activities, the `grade` action directs the `lab` command to evaluate your work, and shows a list of grading criteria with the PASS or FAIL status for each one. To achieve the PASS status for all criteria, fix the failures and rerun the `grade` action.
+****
+
+
+_finish_
+
+****
+The `finish` action cleans up resources that were configured during the exercise. You can perform an exercise as many times as you want.
+****
+
+
+The `lab` command supports tab completion. For example, to list all exercises that you can start, enter `lab start` and then press `Tab` twice. The `lab` command also includes suggestions to avoid potential issues when running the `start` and `finish` actions.
+
+
+
+Commands and code blocks in the student guide are best viewed when your preferred viewer displays at least 80 characters per line. If you adjust your viewer to display fewer than 80 characters per line, then commands and code blocks might wrap at unexpected locations. An unexpected line break might lead to confusion and to running a command incorrectly or to introducing a mistake in a file.
+
+
+The following line is 80 characters long. For the best viewing experience, adjust your viewer so that the following line does not wrap. If you are using a web browser, then you might adjust the zoom percentage. For an EPUB viewer, you might adjust the orientation and the font size.
+
+
+[source,text]
+----
+================================================================================
+=
+----
+
+
+
+

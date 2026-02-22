@@ -1,0 +1,189 @@
+= 11.4. Guided Exercise: Extend a Logical Volume
+
+
+Extend a logical volume to increase the available storage and extend its file system to use the additional storage.
+
+
+== Outcomes
+
+* Extend the storage of an existing logical volume.
+* Extend the file system of a logical volume to use the available storage.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start lvm-extend
+----
+
+
+== Instructions
+
+. Log in to the servera machine as the student user and switch to the root user. Use student as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Create the third partition with a size of 512 MiB on the `/dev/sdb` storage device. Set the partition to the Linux LVM partition type, and register the partition with the kernel.
+
+
+    _2.1._ Create the third partition with a size of 512 MiB.
+
+
+[source,bash]
+----
+    [root@servera ~]# parted /dev/sdb mkpart third 514MiB 1026MiB
+    Information: You may need to update /etc/fstab.
+----
+
+
+    _2.2._ Set the third partition to the Linux LVM partition type.
+
+
+[source,bash]
+----
+[root@servera ~]# parted /dev/sdb set 3 lvm on
+Information: You may need to update /etc/fstab.
+----
+
+
+_2.3._ Register the new partition with the kernel.
+
+
+[source,bash]
+----
+[root@servera ~]# udevadm settle
+----
+
+
+_3._ Label the third partition as a physical volume.
+
+
+[source,bash]
+----
+[root@servera ~]# pvcreate /dev/sdb3
+  Physical volume "/dev/sdb3" successfully created.
+----
+
+
+_4._ Using the third partition, extend the file system on the `lv_servera` LV to a total size of 700 MiB.
+
+
+_4.1._ Extend the `vg_servera` VG by using the `/dev/sdb3` PV.
+
+
+[source,bash]
+----
+[root@servera ~]# vgextend vg_servera /dev/sdb3
+  Volume group "vg_servera" successfully extended
+----
+
+
+_4.2._ Extend the `lv_servera` LV to 700 MiB.
+
+
+[source,bash]
+----
+[root@servera ~]# lvextend -L 700M /dev/vg_servera/lv_servera
+  Size of logical volume vg_servera/lv_servera changed from 400.00 MiB (100
+extents) to 700.00 MiB (175 extents).
+  Logical volume vg_servera/lv_servera successfully resized.
+----
+
+
+_4.3._ Extend the XFS file system mounted on `/data` by using the free space on the LV.
+
+
+[source,bash]
+----
+[root@servera ~]# xfs_growfs /data
+...output omitted...
+data blocks changed from 102400 to 179200
+----
+
+
+_5._ Verify that the LV size is extended, and that the contents are still present in the volume.
+
+
+_5.1._ Verify the size of the extended LV.
+
+
+[source,bash]
+----
+[root@servera ~]# lvdisplay /dev/vg_servera/lv_servera
+  --- Logical volume ---
+  LV Path                /dev/vg_servera/lv_servera
+  LV Name                lv_servera
+  VG Name                vg_servera
+  LV UUID                a7N74m-RwUN-ik3H-ZuhJ-adQW-dACp-3Qek3d
+  LV Write Access        read/write
+  LV Creation host, time servera, 2025-06-23 21:04:31 +0000
+  LV Status              available
+  # open                 1
+  LV Size                700.00 MiB
+  Current LE             175
+  Segments               3
+  Allocation             inherit
+  Read ahead sectors     auto
+  - currently set to     256
+  Block device           253:0
+----
+
+
+_5.2._ Verify the new file-system size.
+
+
+[source,bash]
+----
+[root@servera ~]# df -h /data
+Filesystem                          Size  Used Avail Use% Mounted on
+/dev/mapper/vg_servera-lv_servera   636M   33M  604M   6% /data
+----
+
+
+_5.3._ Verify that the previously copied files are still present.
+
+
+[source,bash]
+----
+[root@servera ~]# ls /data | wc -l
+30
+----
+
+
+_6._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish lvm-extend
+----
+

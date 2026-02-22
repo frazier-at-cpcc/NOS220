@@ -1,0 +1,40 @@
+= Chapter 12. Controlling and Troubleshooting the Boot Process
+
+
+== Goal
+
+
+Manage how the system boots to control which services start and to troubleshoot and repair boot-time problems.
+
+
+== Sections
+
+
+* Managing the Boot Loader and Kernel Command Line (and Guided Exercise)
+* Exploring the Boot Process and Selecting a Boot Target (and Guided Exercise)
+* Repairing Damaged File Systems at Boot Time (and Guided Exercise)
+
+
+== Lab
+
+
+* Control and Troubleshoot the Boot Process
+
+
+
+include::section-12-01.adoc[leveloffset=+1]
+
+include::section-12-02.adoc[leveloffset=+1]
+
+include::section-12-03.adoc[leveloffset=+1]
+
+include::section-12-04.adoc[leveloffset=+1]
+
+include::section-12-05.adoc[leveloffset=+1]
+
+include::section-12-06.adoc[leveloffset=+1]
+
+include::section-12-07.adoc[leveloffset=+1]
+
+include::section-12-08.adoc[leveloffset=+1]
+

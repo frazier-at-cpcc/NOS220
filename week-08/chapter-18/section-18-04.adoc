@@ -1,0 +1,212 @@
+= 18.4. Guided Exercise: Create Installable Images for Image Mode
+
+
+Prepare a bootable container image that can be used by image mode for Red Hat Enterprise Linux.
+
+
+== Outcomes
+
+* Build a bootable container image and push it to a container registry.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start image-bootable
+----
+
+
+== Instructions
+
+. Log in to the `registry.lab.redhat.com:5000` container registry. List the registry's contents.
+
+
+.. Log in to the `registry.lab.redhat.com:5000` registry with the `podman login` command. Use the `student` user and `redhat` as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman login registry.lab.example.com:5000
+    Username: student
+    Password: redhat
+    Login Succeeded!
+----
+
+
+.. Use the `podman search` command to list the contents of the registry.
+
+
+[source,bash]
+----
+    student@workstation:~$ podman search registry.lab.example.com:5000/
+    NAME                                           DESCRIPTION
+    registry.lab.example.com:5000/rhel10/httpd-24
+    registry.lab.example.com:5000/rhel10/rhel-bootc
+    registry.lab.example.com:5000/ubi10/ubi
+    registry.lab.example.com:5000/ubi8/ubi
+----
+
+
+. Change to the `~/RH304/labs/image-bootable` directory. In this exercise, the `/etc` directory contains configuration for the services in the `webserver-bootc` container. You can inspect the files in the `/etc` directory to see examples of configurations that you might include in other environments.
+
+
+[source,bash]
+----
+student@workstation:$ cd ~/RH304/labs/image-bootable
+----
+
+
+_3._ Modify the `~/RH304/labs/image-bootable/Containerfile` file with the following changes to start the httpd service.
+
+
+_3.1._ Use the `registry.lab.example.com:5000/rhel10/rhel-bootc` image as the base image from the registry.
+
+
+[source,dockerfile]
+----
+# parent image
+FROM registry.lab.example.com:5000/rhel10/rhel-bootc
+----
+
+
+_3.2._ Add the local `/etc` directory to the container. The httpd configuration uses the `/etc` directory because the `/var` directory is not included in updates to the bootc layers.
+
+
+[source,dockerfile]
+----
+# add local etc directory to container
+ADD etc /etc
+----
+
+
+_3.3._ Install and start the httpd service.
+
+
+[source,dockerfile]
+----
+# install and enable httpd
+RUN dnf install -y httpd && systemctl enable httpd
+----
+
+
+_3.4._ Copy the `index.html` file to the `/var/www/html/` directory.
+
+
+[source,dockerfile]
+----
+# copy local index.html file to /var/www/html/
+COPY index.html /var/www/html/
+----
+
+
+_3.5._ Your updated Containterfile must match the following content:
+
+
+[source,dockerfile]
+----
+# parent image
+FROM registry.lab.example.com:5000/rhel10/rhel-bootc
+
+# add local etc directory to container
+ADD etc /etc
+
+# install and enable httpd
+RUN dnf install -y httpd && systemctl enable httpd
+
+# copy local index.html file to /var/www/html/
+COPY index.html /var/www/html/
+----
+
+
+_3.6._ Save and close the Containerfile.
+
+
+. Build the container image locally. Use `registry.lab.example.com:5000/student/webserver-bootc` as the container image tag.
+
+
+[source,bash]
+----
+   student@workstation:~/RH304/labs/image-bootable$ podman build --squash -t \
+   registry.lab.example.com:5000/student/webserver-bootc .
+   STEP 1/4: FROM registry.lab.example.com:5000/rhel10/rhel-bootc
+   Trying to pull registry.lab.example.com:5000/rhel10/rhel-bootc:latest...
+   Getting image source signatures
+   Copying blob e2ac657e37ce done    |
+   ...output omitted...
+   Writing manifest to image destination
+   STEP 2/4: ADD etc /etc
+   STEP 3/4: RUN dnf install -y httpd && systemctl enable httpd
+   ...output omitted...
+   STEP 4/4: COPY index.html /var/www/html/
+   COMMIT registry.lab.example.com:5000/student/webserver-bootc
+   ...output omitted...
+   Copying blob 8fc931a47a47 done    |
+   Copying config 68c1bd7335 done    |
+   Writing manifest to image destination
+   --> 68c1bd73352a
+   Successfully tagged registry.lab.example.com:5000/student/webserver-
+   bootc:latest
+   68c1...db94
+----
+
+
+. Test the image in a local container.
+
+
+.. Start the local container by using the `podman run -d` command. Add port forwarding for port 8080 on the workstation machine to port 80 in the container with the `-p 8080:80` option.
+
+
+[source,bash]
+----
+   student@workstation:~/RH304/labs/image-bootable$ podman run -p 8080:80 -d \
+   registry.lab.example.com:5000/student/webserver-bootc
+   852b...f40d
+----
+
+
+.. Change to the `/home/student` directory.
+
+
+[source,bash]
+----
+   student@workstation:~/RH304/labs/image-bootable$ cd /home/student
+----
+
+
+.. Use the `curl` command to verify that you can access the web server.
+
+
+[source,bash]
+----
+student@workstation:$ curl localhost:8080
+Hello image mode for RHEL!
+----
+
+
+_6._ Push the container image to the container registry by using the `podman push` command.
+
+
+[source,bash]
+----
+student@workstation:~$ podman push \
+registry.lab.example.com:5000/student/webserver-bootc
+...output omitted...
+Writing manifest to image destination
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish image-bootable
+----
+

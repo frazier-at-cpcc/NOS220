@@ -1,0 +1,418 @@
+= 17.3. Running Containers with Podman
+
+
+== Objectives
+
+* Run an existing container image from a registry as a container by using Podman.
+
+
+== The Podman Container Management Tool
+
+Podman is an open source tool for managing your containers locally. With Podman, you can find, run, build, or deploy Open Container Initiative (OCI) containers and container images.
+
+
+Some container tools use a daemon to proxy the requests, which creates a single point of failure for container management tasks. In addition, a daemon might require elevated privileges, which might become a security concern.
+
+
+Podman is daemonless by design, which means that Podman interacts directly with containers, images, and registries without a daemon. This design makes Podman a suitable tool to use in a production environment.
+
+
+In Red Hat Enterprise Linux 10, Podman is installed by default. You can verify the Podman version that is installed in your machine by using the `podman -v` command. The version number might differ in your system.
+
+
+[source,bash]
+----
+user@host:~$ podman -v
+podman version 5.4.0
+----
+
+
+Podman provides three ways to interact with your containers: the Podman CLI, the RESTful API, and a desktop application named _Podman Desktop_.
+
+
+This section focuses on running containers by using the Podman CLI.
+
+
+== Container Image Registries
+
+A container image is a packaged version of your application, with all the dependencies that are necessary for the application to run. You can download a container image from a container registry, and use this container image as a base to run your containers. Commonly used image registries include Red Hat Registry, Quay.io, Docker Hub, and Amazon Elastic Container Registry (Amazon ECR).
+
+
+=== Red Hat Container Registries
+
+Red Hat distributes container images by using the following registries:
+
+
+
+* `registry.redhat.io`: requires authentication
+* `registry.access.redhat.com`: requires no authentication
+* `registry.connect.redhat.com`: holds Red Hat Partner Connect program images
+
+
+Red Hat Ecosystem Catalog provides centralized searching for these registries at https://catalog.redhat.com. You can use the Ecosystem Catalog to search for images and to get technical details about them. Go to https://catalog.redhat.com/search to search for container images.
+
+
+The image shows a screenshot of the Red Hat Ecosystem Catalog web interface. It displays a search results page with a sidebar for filtering by Type (Partners, Cloud, Hardware, Software, Containers, Solutions) and Provider (Presidio, Inc., 01 Communique Laboratory Inc., 10Duke, 128 Technology, 1Password). The main content area shows container image listings such as "Ansible Operator Base Image", "The specialized must gather image for Shared Resource CSI Driver support.", and "OpenShift Egress Router", each with details like the repository path, description, architecture (s390x, arm64), and publication time.
+
+
+_Figure 28. Red Hat Ecosystem Catalog_
+
+
+The container image details page provides relevant information about the container image, such as the Containerfile that is used to create the image, the packages that are installed within the image, or a security scanning. You can also change the image version by selecting a specific tag.
+
+
+== The Quay.io Container Registry
+
+
+The Red Hat Registry stores only images from Red Hat and certified providers. To store your custom images, you can use the Quay.io registry. Storing public images in Quay.io is free, and paying customers receive further benefits, such as private repositories. Developers can also deploy an on-premise Quay instance, which you can use to set up an image registry on your infrastructure.
+
+
+You can use your Red Hat developer account to log in to the Quay.io registry.
+
+
+== Logging in to Container Image Registries
+
+
+Usually, you provide authentication credentials to interact with a container registry by using the `podman login` command. The `podman login` command accepts the registry URL as an argument and then it requests the username and password.
+
+
+The following example shows a login attempt to the `registry.redhat.io` registry with a username and password.
+
+
+[source,bash]
+----
+user@host:~$ podman login registry.redhat.io
+Username: provide_username
+Password: provide_password
+Login Succeeded!
+----
+
+
+[NOTE]
+====
+For security reasons, the `podman login` command does not show your password in the interactive session. Although you do not see what you are typing, Podman registers every key stroke. Press `Enter` when you have typed your full password in the interactive session to initiate the login.
+====
+
+
+Some container registries might not require you to provide an authorized account, which means that you can download container images without providing credentials. In this case, you must provide the URL of the container image registry and leave the username and password information empty.
+
+
+[source,bash]
+----
+user@host:~$ podman login registry.access.redhat.com
+Username: Enter
+Password: Enter
+Login Succeeded!
+----
+
+
+== Inspecting Configured Container Registries
+
+
+To view your machine's default container image registry, you can use the `podman info` command. The `podman info` command shows OS and hardware characteristics, configured registries, installed plugins, and versioning information.
+
+
+The following example shows an excerpt of the locally configured `my_org_registry.example.com` registry. Note that the output shows additional registries under the search field that are used to search for container images.
+
+
+----
+user@host:~$ podman info
+...output omitted...
+registries:
+  my_org_registry.example.com:
+    Blocked: false
+    Insecure: true
+    Location: my_org_registry.example.com
+    MirrorByDigestOnly: false
+    Mirrors: null
+    Prefix: my_org_registry.example.com
+    PullFromMirror: ""
+  search:
+    - registry.access.redhat.com
+    - registry.redhat.io
+    - docker.io
+    - quay.io
+...output omitted...
+----
+
+
+Podman primarily uses two files to store registry configuration:
+
+
+* The `/etc/containers/registries.conf` file (or the `/etc/containers/registries.conf.d` drop-in directory). Podman uses the `registries.conf` file to store registry configuration.
+* The `${XDG_RUNTIME_DIR}/containers/auth.json` file. Podman stores credential information in the `${XDG_RUNTIME_DIR}/containers/auth.json` file, where `${XDG_RUNTIME_DIR}` refers to a directory that is specific to the current user. The credentials are encoded in the base64 format.
+
+
+== Running and Managing Containers
+
+After authenticating to a container registry, you can start running containers.
+
+
+=== Running Containers
+
+You use the `podman run` command to run a container. The `podman run` command requires an image name as an argument, which can be stored locally or it can exist remotely in a registry. The `podman run` command downloads or _pulls_ the container image and uses it to run a container.
+
+
+An image might accept additional arguments, such as commands to be run in the container after it starts.
+
+
+In the following example, you run a container that uses the `ubi10` image from the `registry.redhat.io` registry to run the `echo 'Hello World!'` command. Podman searches for the image, pulls it, starts the container, and runs the requested command. Note that the command output shows the process of pulling the image from the registry.
+
+
+[source,bash]
+----
+user@host:~$ podman run registry.redhat.io/ubi10 echo 'Hello World!'
+Trying to pull registry.redhat.io/ubi10:latest...
+...output omitted...
+Hello World!
+----
+
+
+When the container finishes executing the `echo` command, the container stops because no other process keeps it running.
+
+
+By default, a container keeps running while it has tasks to run and it retains the terminal prompt until it finishes. You might run containers that run a quick task and then stop, such as the `echo` command example, or you might run a container that runs indefinitely. To avoid blocking the command prompt, you can use the `--detach` or `-d` options.
+
+
+The following example shows running a detached container that executes the `sleep infinity` command, which means that the container runs indefinitely. This container uses the same `ubi10` image, but this time Podman does not pull the image because it is already stored locally.
+
+
+[source,bash]
+----
+user@host:~$ podman run -d registry.redhat.io/ubi10 sleep infinity
+8699...c98b
+----
+
+
+== Displaying Containers
+
+
+You can list the running containers by using the `podman ps` command. By default, the `podman ps` command lists the following details for your containers:
+
+
+* The container's ID
+* The name of the image that the container uses
+* The command that the container executes
+* The time that the container was created
+* The status of the container
+* The exposed ports in the container
+* The name of the container
+
+
+Podman can identify the containers either by the _Universal Unique Identifier (UUID)_ short identifier, which is composed of 12 alphanumeric characters, or by the UUID long identifier, which is composed of 64 alphanumeric characters. The following example shows the list of containers that are running in the environment. The first column shows the 8699...1cae string, which is the container's ID, or UUID short identifier.
+
+
+[source,bash]
+----
+user@host:~$ podman ps
+CONTAINER ID IMAGE                                     COMMAND         ...  NAMES
+8699...1cae  registry.redhat.io/ubi10:...  sleep infinity  ...  bold_chebyshev
+----
+
+
+The list does not show the container that ran the `echo` command because the container stopped after running the command. However, _stopping_ a container is not the same as _removing_ a container. Although the container is stopped, Podman does not remove it. You can list all containers (running and stopped) by adding the `--all` or `-a` option to the `podman ps` command:
+
+
+[source,bash]
+----
+user@host:~$ podman ps -a
+CONTAINER ID ... COMMAND                   ... STATUS                       ... NAMES
+fad3...00d3  ... echo Hello World!         ... Exited (0) 7 minutes ago     ...
+nervous_nobel
+8699...1cae  ... sleep infinity           ... Up 53 seconds                ...
+bold_chebyshev
+----
+
+
+If you do not provide a name for the container during its creation, then Podman generates a random string for the container name. Be sure to define a unique name to simplify the identification of your containers when managing their lifecycle. To assign a name to a container, use the `podman run` command with the `--name` option.
+
+
+The following example shows running the `which python` command on the `my_python` container that is based on the `ubi9/python-312` image. The container prints `/opt/app-root/bin/python` as the result and then it stops.
+
+
+[source,bash]
+----
+user@host:~$ podman run --name my_python \
+registry.redhat.io/ubi9/python-312 which python
+Trying to pull registry.redhat.io/ubi9/python-312:latest...
+Getting image source signatures
+...output omitted...
+Storing signatures
+/opt/app-root/bin/python
+----
+
+
+The `podman ps` command now shows `my_python` as the name for the container:
+
+
+[source,bash]
+----
+user@host:~$ podman ps -a
+CONTAINER ID IMAGE                                       COMMAND          ... NAMES
+...output omitted...
+a57e...fa88  registry.redhat.io/ubi9/python-312:latest  which python     ...
+my_python
+----
+
+
+== Restarting Containers
+
+Execute the `podman restart` command to restart a running container. You can also use this command to start a stopped container.
+
+
+The following command restarts a container named `nginx`:
+
+
+[source,bash]
+----
+user@host:~$ podman restart nginx
+1b98a7c275dd
+----
+
+
+== Stopping and Removing Containers
+
+You can stop a container gracefully by using the `podman stop` command. When you execute the `podman stop` command, Podman sends a SIGTERM signal to the container. Processes use the SIGTERM signal to implement clean-up procedures before stopping.
+
+
+The following example stops a container with a container ID of _1b982aeb75dd_:
+
+
+[source,bash]
+----
+user@host:~$ podman stop 1b982aeb75dd
+1b982aeb75dd
+----
+
+
+You can stop all the running containers by using the `--all` or `-a` flag. In the following example, the command stops three containers:
+
+
+[source,bash]
+----
+user@host:~$ podman stop --all
+4aea81cc0c2a
+6b18d10f54ea
+77632e81cbc0
+----
+
+
+If a container does not respond to the SIGTERM signal, then Podman sends a SIGKILL signal to forcefully stop the container. Podman waits 10 seconds by default before sending the SIGKILL signal.
+
+
+You can send the SIGKILL signal to the container by using the `podman kill` command. In the following example, a container named `httpd` is stopped forcefully:
+
+
+[source,bash]
+----
+user@host:~$ podman kill httpd
+httpd
+----
+
+
+Use the `podman rm` command to remove a stopped container. The following command removes a stopped container with the container ID of `c58cfd4b90df`:
+
+
+[source,bash]
+----
+user@host:~$ podman rm c58cfd4b90df
+c58cfd4b90df
+----
+
+
+By default, you cannot remove running containers; you must first stop the running container and then remove it. You can add the `--force` (or `-f`) flag to remove the container forcefully:
+
+
+[source,bash]
+----
+user@host:~$ podman rm c58cfd4b90df --force
+c58cfd4b90df
+----
+
+
+You can also automatically remove a container when it exits by adding the `--rm` option to the `podman run` command:
+
+
+[source,bash]
+----
+user@host:~$ podman run --rm registry.redhat.io/ubi10 \
+echo 'Hello World!'
+Red Hat
+----
+
+
+After the container prints the string, the container exits and Podman removes the container. The following example shows that the container is not listed after running the `podman ps` command with the `--all` option:
+
+
+[source,bash]
+----
+user@host:~$ podman ps --all
+CONTAINER ID  IMAGE  COMMAND  CREATED  STATUS  PORTS  NAMES
+----
+
+
+== Exposing Container Ports
+
+
+Many containerized applications, such as web servers or databases, must run indefinitely to wait for connections. You must also ensure that these containers can expose their service ports externally through a network protocol.
+
+
+You can use the `podman run` command with the `-p` option to map a port in your local machine to a port inside the container. This way, the traffic in your local port is forwarded to the port inside the container, which enables you to access the application from your computer.
+
+
+The following example creates a container that runs an Apache HTTP server by mapping the 8080 port in the `mywebapp.example.com` machine to the 8080 port inside the container. The container is not running in detached mode so that you can view the output in the terminal.
+
+
+[source,bash]
+----
+user@host:~$ podman run -p 8080:8080 registry.redhat.io/rhel10/httpd-24:latest
+...output omitted...
+=> sourcing 10-set-mpm.sh ...
+=> sourcing 20-copy-config.sh ...
+=> sourcing 40-ssl-certs.sh ...
+---> Generating SSL key pair for httpd...
+[Mon Jun 09 05:30:25.657414 2025] [ssl:warn] [pid 1:tid 1] AH01909:
+workstation.lab.example.com:8443:0 server certificate does NOT include an ID
+which matches the server name
+...output omitted...
+[Mon Jun 09 05:30:25.734309 2025] [core:notice] [pid 1:tid 1] AH00094: Command
+line: 'httpd -D FOREGROUND'
+
+Ctrl + C
+----
+
+
+The container is now serving requests by using the 8080 port in the `mywebapp.example.com` machine. You can access the content of the HTTP server from a machine in the network at `mywebapp.example.com:8080` or directly from the mywebapp machine at `localhost:8080`.
+
+
+[source,bash]
+----
+user@host:~$ curl 127.0.0.1:8080
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+...output omitted...
+----
+
+
+To prevent the terminal from being blocked, run the container in detached mode by using the `podman run` command with the `-d` option:
+
+
+[source,bash]
+----
+user@host:~$ podman run -d -p 8080:8080 \
+registry.redhat.io/rhel10/httpd-24:latest
+b7eb...636a
+----
+
+
+[TIP]
+====
+podman-login(1), podman-info(1), podman-run(1), podman-ps(1), podman-restart(1), podman-stop(1), podman-kill(1) and podman-rm(1) man pages
+
+For more information about running containers, refer to the _Building, Running, and Managing Containers_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/building_running_and_managing_containers/index
+
+Podman Documentation
+====
+

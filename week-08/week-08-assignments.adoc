@@ -1,0 +1,34 @@
+= Week 8 Assignments
+
+
+== Guided Exercises (Graded)
+
+
+* [ ] 17.4. Run Containers with Podman
+* [ ] 17.6. Create and Manage Container Images
+* [ ] 18.4. Create Installable Images for Image Mode
+* [ ] 18.6. Install Red Hat Enterprise Linux by Using Image Mode
+* [ ] 18.8. Manage Image Mode-based Systems
+
+
+== Labs (Graded)
+
+
+* [ ] 17.7. Lab: Manage Containers with Podman
+
+
+== Quizzes
+
+
+* [ ] 17.2. Quiz: Introduction to Containers
+* [ ] 18.2. Quiz: Image Mode for Red Hat Enterprise Linux
+
+
+== Final Exam (Comprehensive Review Labs)
+
+
+* [ ] 19.2. Lab: Fix Boot Issues and Maintain Servers
+* [ ] 19.3. Lab: Configure and Manage File Systems and Storage
+* [ ] 19.4. Lab: Configure and Manage Server Security
+* [ ] 19.5. Lab: Run Containers
+

@@ -1,0 +1,16 @@
+= 5.12. Summary
+
+
+In this lesson, you learned how to use various logging services to help with monitoring, auditing, and troubleshooting. Additionally, you learned to synchronize a server's clock to keep an accurate and consistent date and time with other systems. This synchronization is important for accurately recording the timeline of logged events.
+
+
+The `systemd-journald` and `rsyslog` services collect, process, and store log messages that the system and applications generate. Most log files are stored in the `/var/log` directory; the `rsyslog` service can also write log messages to other locations, including databases, user accounts, and remote servers.
+
+
+By default, the systemd journals are temporarily stored and do not persist across a reboot by default, although if you create a `/var/log/journal` directory and refresh the service, then they can be stored persistently. The system periodically rotates the `systemd-journald` system journal and the `rsyslog` log files to prevent them from consuming all storage on their file systems.
+
+
+The `chronyd` service helps to synchronize a server's clock with different time sources. You can adjust the server's time zone based on its location or on any other location as appropriate.
+
+
+

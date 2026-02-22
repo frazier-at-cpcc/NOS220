@@ -1,0 +1,107 @@
+= 5.1. The System Log Architecture
+
+
+== Objectives
+
+* Describe the primary mechanisms that log system events in Red Hat Enterprise Linux: Rsyslog and the system journal.
+
+
+== System Logging
+
+The operating system kernel and other processes record a log of events that happen when the system is running. These logs are used to audit the system and to troubleshoot problems. You can use text utilities such as the `less` and `tail` commands to inspect these logs.
+
+
+Red Hat Enterprise Linux uses a standard logging system that is based on the `syslog` protocol to log the system messages. Many programs use the logging system to record events and to organize them into log files. The `systemd-journald` and `rsyslog` services handle the `syslog` messages in Red Hat Enterprise Linux.
+
+
+The `systemd-journald` service is at the heart of the operating system event logging architecture.
+
+
+The `systemd-journald` service collects event messages from many sources:
+
+
+* System kernel
+* Output from the early stages of the boot process
+* Standard output and standard error from daemons
+* The `syslog` events
+
+
+The `systemd-journald` service restructures the logs into a standard format and writes them into a structured, indexed system journal. By default, this journal is stored on a file system that does not persist across reboots.
+
+
+The `rsyslog` service reads the `syslog` messages that the `systemd-journald` service receives from the journal when they arrive. The `rsyslog` service then processes the `syslog` events, and records them to its log files or forwards them to other services according to its own configuration.
+
+
+[NOTE]
+====
+In RHEL 10, the operating system sends the local `syslog` messages to the `/dev/log` file, which is a symbolic link to a special socket file read by the `systemd-journald` service. Those messages are recorded to the system journal by the `systemd-journald` service.
+
+Meanwhile, the `rsyslog` service does not read the `/dev/log` file directly. Instead, the `rsyslog` service uses its `imjournal` module to read the `syslog` messages from the system journal as they arrive, and then saves those log messages into files based on the configuration files.
+====
+
+
+The `rsyslog` service sorts and writes the `syslog` messages to the log files that do persist across reboots in the `/var/log` directory. The `rsyslog` service also sorts the `syslog` messages to specific log files according to the type of program that sent each message and the priority of each message.
+
+
+In addition to the `syslog` message files, the `/var/log` directory contains log files from other services on the system.
+
+
+The following table lists some useful files in the `/var/log` directory:
+
+
+_Table 9. Selected System Log Files_
+
+
+[cols="1,1", options="header"]
+|===
+| Log file
+| Type of stored messages
+
+| /var/log/messages
+a| Most syslog messages are logged here. Exceptions include messages +
+about authentication and email processing, scheduled job execution, +
+and purely debugging-related messages.
+
+| /var/log/secure
+| Messages about security and authentication events
+
+| /var/log/maillog
+| Messages about the mail server
+
+| /var/log/cron
+| Messages about scheduled job execution
+
+|===
+
+
+[cols="1,1", options="header"]
+|===
+| Log file
+| Type of stored messages
+
+| `/var/log/boot.log`
+| Console messages about system startup that are hidden by the graphical startup screen, and the syslog messages that are sent to the `local7` facility.
+
+|===
+
+
+The boot log stored in the `/var/log/boot.log` file can be populated from two sources.
+
+
+The splash screen, which the Plymouth application provides and that is displayed when the system starts, and hides many diagnostic messages by default. Plymouth dumps these diagnostic messages to the `/var/log/boot.log` file.
+
+
+The `rsyslog` service also saves any log messages that is sent to its `local7` facility (typically messages about the boot process) as a line in the same `/var/log/boot.log` file.
+
+
+Some applications do not use the syslog service to manage their log messages. For example, the Apache HTTP Server saves log messages to files in a subdirectory of the `/var/log` directory.
+
+
+=== References
+
+
+`systemd-journald.service(8)`, `rsyslogd(8)`, and `rsyslog.conf(5)` man pages
+
+
+For more information, refer to the _Troubleshooting Problems by Using Log Files_ chapter of the _Red Hat Enterprise Linux 10 Risk Reduction and Recovery Operations_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/risk_reduction_and_recovery_operations/index#troubleshooting-problems-by-using-log-files
+

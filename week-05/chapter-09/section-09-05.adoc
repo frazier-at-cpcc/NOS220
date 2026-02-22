@@ -1,0 +1,267 @@
+= 9.5. Lab: Tune System Performance
+
+
+Use a tuning profile to tune system performance and adjust the scheduling priority of specific processes.
+
+
+== Outcomes
+
+* Activate a specific tuning profile for a computer system.
+* Adjust the CPU scheduling priority of a process.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+----
+[student@workstation ~]$ lab start tuning-review
+----
+
+
+[IMPORTANT]
+====
+This lab uses commands that perform an endless checksum on a device file and that intentionally use significant CPU resources.
+====
+
+
+== Instructions
+
+. Change the current tuning profile for the `serverb` machine to the `balanced` profile, which is a general tuned profile. Then, list the information for the `balanced` tuning profile.
+. Two processes on the `serverb` machine are consuming a high percentage of CPU time. Adjust the nice value of each of the two processes to 10 to allow more CPU time for other processes.
+. Return to the workstation machine as the student user.
+
+
+== Evaluation
+
+As the student user on the workstation machine, use the `lab` command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+----
+student@workstation:~$ lab grade tuning-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish tuning-review
+----
+
+
+
+== Solution
+
+
+Use a tuning profile to tune system performance and adjust the scheduling priority of specific processes.
+
+
+== Outcomes
+
+* Activate a specific tuning profile for a computer system.
+* Adjust the CPU scheduling priority of a process.
+
+
+== Prerequisites
+
+As the student user on the workstation machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+[student@workstation ~]$ lab start tuning-review
+----
+
+
+[IMPORTANT]
+====
+This lab uses commands that perform an endless checksum on a device file and that intentionally use significant CPU resources.
+====
+
+
+== Instructions
+
+. Change the current tuning profile for the `serverb` machine to the `balanced` profile, which is a general tuned profile. Then, list the information for the `balanced` tuning profile.
+
+
+   _1.1._ Log in to the `serverb` machine as the student user.
+
+[source,bash]
+----
+   [student@workstation ~]$ ssh student@serverb
+   ...output omitted...
+   [student@serverb ~]$
+----
+
+
+   _1.2._ Verify that the `tuned` package is installed.
+
+[source,bash]
+----
+   [student@serverb ~]$ dnf list tuned
+   ...output omitted...
+   Installed Packages
+   tuned.noarch                               2.25.1-1.el10                     @System
+----
+
+
+   _1.3._ Verify that the `tuned` service is active.
+
+
+[source,bash]
+----
+[student@serverb ~]$ systemctl is-active tuned
+active
+----
+
+
+_1.4._ List the available tuning profiles along with the current active profile.
+
+
+[source,bash]
+----
+[student@serverb ~]$ tuned-adm list
+Available profiles:
+- accelerator-performance     - Throughput performance based tuning with
+disabled higher latency STOP states
+- aws                         - Optimize for aws ec2 instances
+- balanced                    - General non-specialized tuned profile
+- balanced-battery            - Balanced profile biased towards power savings
+changes for battery
+- desktop                     - Optimize for the desktop use-case
+- hpc-compute                 - Optimize for HPC compute workloads
+- intel-sst                   - Configure for Intel Speed Select Base Frequency
+- latency-performance         - Optimize for deterministic performance at the
+cost of increased power consumption
+- network-latency             - Optimize for deterministic performance at the
+cost of increased power consumption, focused on low latency network performance
+- network-throughput          - Optimize for streaming network throughput,
+generally only necessary on older CPUs or 40G+ networks
+- optimize-serial-console     - Optimize for serial console use.
+- powersave                   - Optimize for low power consumption
+- throughput-performance      - Broadly applicable tuning that provides
+excellent performance across a variety of common server workloads
+- virtual-guest               - Optimize for running inside a virtual guest
+- virtual-host                - Optimize for running KVM guests
+Current active profile: virtual-guest
+----
+
+
+_1.5._ Change the current active tuning profile to the `balanced` profile. Use `student` as the password.
+
+
+[source,bash]
+----
+[student@serverb ~]$ sudo tuned-adm profile balanced
+----
+
+
+_1.6._ List summary information of the current active tuned profile. Verify that the active profile is the `balanced` profile.
+
+
+[source,bash]
+----
+[student@serverb ~]$ sudo tuned-adm profile_info
+Profile name:
+balanced
+
+...output omitted...
+----
+
+
+_2._ Two processes on the `serverb` machine are consuming a high percentage of CPU time. Adjust the
+
+
+nice value of each of the two processes to 10 to allow more CPU time for other processes.
+
+
+_2.1._ Determine the top two CPU consumers on the serverb machine. Use the `ps` command to sort its output by CPU usage, and arrange the list so the most CPU-intensive processes appear at the bottom. The CPU usage might vary on your machine.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ps aux --sort=pcpu
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+...output omitted...
+root      1079 98.5  0.1 225340  2300 ?        RN   06:25   4:29 sha1sum /dev/zero
+root      1095 99.0  0.1 225340  2232 ?        R<   06:25   4:30 md5sum /dev/zero
+----
+
+
+_2.2._ Identify the current nice value for each of the top two CPU consumers. Note the PID values of the two processes for use in further steps. The PID values might vary on your machine.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ps -o pid,pcpu,nice,comm $(pgrep sha1sum;pgrep md5sum)
+  PID %CPU  NI COMMAND
+ 1079 98.8   2 sha1sum
+ 1095 99.1  -2 md5sum
+----
+
+
+_2.3._ Adjust the nice value for the two processes to 10.
+
+
+[source,bash]
+----
+[student@serverb ~]$ sudo renice -n 10 1079 1095
+[sudo] password for student: student
+1079 (process ID) old priority 2, new priority 10
+1095 (process ID) old priority -2, new priority 10
+----
+
+
+_2.4._ Verify that the updated nice value is 10 for both processes.
+
+
+[source,bash]
+----
+[student@serverb ~]$ ps -o pid,pcpu,nice,comm $(pgrep sha1sum;pgrep md5sum)
+  PID %CPU  NI COMMAND
+ 1079 98.9  10 sha1sum
+ 1095 99.2  10 md5sum
+----
+
+
+_3._ Return to the workstation machine as the student user.
+
+
+[source,bash]
+----
+[student@serverb ~]$ exit
+logout
+Connection to serverb closed.
+[student@workstation ~]$
+----
+
+
+== Evaluation
+
+
+As the student user on the workstation machine, use the lab command to grade your work. Correct any reported failures and rerun the command until successful.
+
+
+[source,bash]
+----
+student@workstation:~$ lab grade tuning-review
+----
+
+
+== Finish
+
+
+On the workstation machine, use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish tuning-review
+----
+

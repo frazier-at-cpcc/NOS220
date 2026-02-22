@@ -1,0 +1,112 @@
+= 16.5. Quiz: Installing Red Hat Enterprise Linux
+
+
+Choose the correct answers to the following questions:
+
+
+. What are the recommended disk and memory requirements to perform a local installation of Red Hat Enterprise Linux 10 on x86-64 architecture?
+* [ ] _a._ 20 GiB of disk space and 3 GiB RAM
+* [ ] _b._ 10 GiB of disk space and 1.5 GiB RAM
+* [ ] _c._ 10 GiB of disk space and 3 GiB RAM
+* [ ] _d._ 20 GiB of disk space and 1 GiB RAM
+
+
+. Which two features regarding root account creation changed in Red Hat Enterprise Linux 10? (Choose two.)
+* [ ] _a._ The root account is now disabled by default.
+* [ ] _b._ The default password is redhat and must be changed at first login.
+* [ ] _c._ SSH access for the root user is disabled by default.
+* [ ] _d._ The root account cannot be accessed directly, and the only way to execute administrative commands is with sudo privileges.
+
+
+. What is a new feature of the Anaconda installer in RHEL 10?
+* [ ] _a._ Mouse support
+* [ ] _b._ Remote VNC access
+* [ ] _c._ Preinstallation scripts
+* [ ] _d._ Remote RDP access
+
+
+. What is the primary purpose of the Kickstart feature in RHEL?
+* [ ] _a._ Manage user accounts
+* [ ] _b._ Enhance system security
+* [ ] _c._ Improve network performance
+* [ ] _d._ Fully automate system installation
+
+
+_5._ Which directive marks the end of a section in a Kickstart file?
+* [ ] _a._ `%stop`
+* [ ] _b._ `%finish`
+* [ ] _c._ `%end`
+* [ ] _d._ `%close`
+
+
+_6._ Which section of the Kickstart file should you use to specify the installation of software components?
+* [ ] _a._ `%post`
+* [ ] _b._ `%end`
+* [ ] _c._ `%packages`
+* [ ] _d._ `%pre`
+
+
+_7._ The Anaconda installer can access a Kickstart file in which three locations? (Choose three.)
+* [ ] _a._ A network server that uses the FTP, HTTP, or NFS protocols.
+* [ ] _b._ A tmux terminal in which the `/root/anaconda-ks.cfg` file can be edited at installation time.
+* [ ] _c._ A removable USB disk or CD-ROM.
+* [ ] _d._ A local hard disk on the system.
+
+
+== Solution
+
+
+. What are the recommended disk and memory requirements to perform a local installation of Red Hat Enterprise Linux 10 on x86-64 architecture?
+* [x] _a. 20 GiB of disk space and 3 GiB RAM_
+* [ ] _b. 10 GiB of disk space and 1.5 GiB RAM_
+* [x] _c. 10 GiB of disk space and 3 GiB RAM_
+* [x] _d. 20 GiB of disk space and 1 GiB RAM_
+
+
+. Which two features regarding root account creation changed in Red Hat Enterprise Linux 10? (Choose two.)
+* [ ] _a. The root account is now disabled by default._
+* [x] _b. The default password is redhat and must be changed at first login._
+* [ ] _c. SSH access for the root user is disabled by default._
+* [x] _d. The root account cannot be accessed directly, and the only way to execute administrative commands is with sudo privileges._
+
+
+. What is a new feature of the Anaconda installer in RHEL 10?
+* [x] _a. Mouse support_
+* [x] _b. Remote VNC access_
+* [x] _c. Preinstallation scripts_
+* [ ] _d. Remote RDP access_
+
+
+. What is the primary purpose of the Kickstart feature in RHEL?
+* [x] _a. Manage user accounts_
+* [x] _b. Enhance system security_
+* [x] _c. Improve network performance_
+* [ ] _d. Fully automate system installation_
+
+
+_5._ Which directive marks the end of a section in a Kickstart file?
+
+
+[x] _a._ `%stop`
+[x] _b._ `%finish`
+[check] _c._ `%end`
+[x] _d._ `%close`
+
+
+_6._ Which section of the Kickstart file should you use to specify the installation of software components?
+
+
+[x] _a._ `%post`
+[x] _b._ `%end`
+[check] _c._ `%packages`
+[x] _d._ `%pre`
+
+
+_7._ The Anaconda installer can access a Kickstart file in which three locations? (Choose three.)
+
+
+[check] _a. A network server that uses the FTP, HTTP, or NFS protocols._
+[x] _b._ A tmux terminal in which the `/root/anaconda-ks.cfg` file can be edited at installation time.
+[check] _c. A removable USB disk or CD-ROM._
+[check] _d. A local hard disk on the system._
+

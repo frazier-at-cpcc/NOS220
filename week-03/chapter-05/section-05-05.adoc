@@ -1,0 +1,265 @@
+= 5.5. Finding and Interpreting System Journal Log Entries
+
+
+== Objectives
+
+* Find and interpret log entries in the system journal to review the system status.
+
+
+== Find Events on the System Journal
+
+The `systemd-journald` service stores logging data in a structured, indexed binary file that is known as a _journal_. This data includes extra information about the log event.
+
+
+For example, for the `syslog` events, this information includes the priority of the original message, and the facility, which is a value that the `syslog` service assigns to track the process that originated a message.
+
+
+[IMPORTANT]
+====
+In Red Hat Enterprise Linux, the memory-based `/run/log` directory holds the system journal by default. The contents of the `/run/log` directory are lost when the system is shut down. You can change the `journald` directory to a persistent location, which is discussed later in this lesson.
+====
+
+
+To retrieve log messages from the journal, use the `journalctl` command. You can use the `journalctl` command to view all messages in the journal, or to search for specific events based on options and criteria. If you run the command as the root user, then you have full access to the journal. Although regular users can also use the `journalctl` command, the system restricts them from seeing certain messages.
+
+
+[source,bash]
+----
+root@host:~# journalctl
+...output omitted...
+Jun 09 12:56:12 localhost kernel: ACPI: Reserving FACP table memory at...
+Jun 09 12:56:12 localhost kernel: ACPI: Reserving DSDT table memory at...
+Jun 09 12:56:12 localhost kernel: ACPI: Reserving FACS table memory at...
+Jun 09 12:56:12 localhost kernel: ACPI: Reserving APIC table memory at...
+Jun 09 12:56:12 localhost kernel: ACPI: Reserving WAET table memory at...
+Jun 09 12:56:12 localhost kernel: No NUMA configuration found
+lines 1-44 q
+----
+
+
+The `journalctl` command highlights important log messages; messages with the notice or warning priority are in bold text, whereas messages with the error priority or higher are in red text.
+
+
+The key to successful use of the journal for troubleshooting and auditing is to limit journal searches to show only relevant output.
+
+
+By default, the `journalctl` command `-n` option shows the last 10 log entries. You can adjust the number of log entries with an optional argument that specifies how many log entries to display.
+
+
+For example, to review the last five log entries, you can run the following `journalctl` command:
+
+
+[source,bash]
+----
+root@host:~# journalctl -n 5
+Jun 09 21:03:58 host sshd-session[9202]: Connection closed...
+Jun 09 21:04:00 host systemd[1]: status-api.service: Scheduled...
+Jun 09 21:04:00 host systemd[1]: Starting status-api.service...
+Jun 09 21:04:10 host sshd-session[9204]: Connection closed by...
+Jun 09 21:04:23 host sshd-session[9205]: Connection closed by...
+----
+
+
+Similar to the `tail` command, the `journalctl` command `-f` option outputs the last ten lines of the system journal and continues to output new journal entries when the journal appends them. To exit the `journalctl` command `-f` option, use the `Ctrl` + `C` key combination.
+
+
+[source,bash]
+----
+root@host:~# journalctl -f
+Jun 09 21:05:01 host bash[9243]:   % Total    % Received %...
+Jun 09 21:05:01 host bash[9243]:...
+Jun 09 21:05:01 host bash[9243]: [158B blob data]
+Jun 09 21:05:01 host bash[9243]: {
+Jun 09 21:05:01 host bash[9243]:   "msg": "Status received and...
+Jun 09 21:05:01 host bash[9243]: }
+Jun 09 21:05:01 host systemd[1]: status-api.service: Deactivated successfully.
+Jun 09 21:05:11 host sshd-session[9247]: Connection closed by...
+Jun 09 21:05:24 host sshd-session[9255]: Connection closed by...
+Jun 09 21:05:36 host sshd-session[9258]: Connection closed by...
+Jun 09 21:05:48 host sshd-session[9260]: Connection closed by...
+Ctrl + C
+----
+
+
+To help troubleshoot problems, you can filter the output of the journal by the priority of the journal entries. The `journalctl` command `-p` option shows the journal entries with a specified priority level (by name or by number) or higher. The `journalctl` command processes the `debug`, `info`, `notice`, `warning`, `err`, `crit`, `alert`, and `emerg` priority levels, in ascending priority order.
+
+
+As an example, run the following `journalctl` command to list journal entries with the `err` priority or higher:
+
+
+[source,bash]
+----
+root@host:~# journalctl -p err
+...output omitted...
+Jun 09 12:56:23 workstation systemd[1206]: Failed to start app-gnome...
+Jun 09 12:56:23 workstation systemd[1206]: Failed to start app-gnome...
+Jun 09 12:56:23 workstation systemd[1206]: Failed to start app-gnome...
+Jun 09 12:56:26 workstation (d-subman)[1493]: org.gnome.SettingsDaemon...
+Jun 09 12:56:26 workstation systemd[1206]: Failed to start org.gnome...
+...output omitted...
+----
+
+
+You can show messages for a specified systemd unit by using the `journalctl` command `-u` option and the unit name.
+
+
+[source,bash]
+----
+root@host:~# journalctl -u sshd.service
+...output omitted...
+Jun 09 12:56:22 host systemd[1]: Started sshd.service - OpenSSH...
+Jun 09 12:56:31 host sshd-session[2078]: Connection closed by...
+Jun 09 12:57:21 host systemd[1]: Stopping sshd.service - OpenSSH...
+Jun 09 12:57:21 host sshd[1163]: Received signal 15; terminating.
+Jun 09 12:57:21 host systemd[1]: sshd.service: Deactivated successfully.
+Jun 09 12:57:21 host systemd[1]: Stopped sshd.service - OpenSSH server...
+Jun 09 12:57:21 host systemd[1]: Starting sshd.service - OpenSSH server...
+...output omitted...
+lines 1-44 q
+----
+
+
+When using the `journalctl` command to find specific events, you can limit the output to a specific time range by using the `--since` option or the `--until` option. Both options take a time argument in the "YYYY-MM-DD hh:mm:ss" format. The double quotation marks are required to preserve the space within each option's value.
+
+
+The `journalctl` command uses the 00:00:00 format when the time argument is omitted, and uses the current day when the day argument is omitted. Both `journalctl` options support yesterday, today, and tomorrow as valid arguments in addition to the date and time.
+
+
+As an example, run the following `journalctl` command to list all journal entries from today's records:
+
+
+[source,bash]
+----
+root@host:~# journalctl --since today
+...output omitted...
+Jun 09 12:56:12 localhost kernel: clocksource: kvm-clock: mask: 0xffffffff...
+Jun 09 12:56:12 localhost kernel: tsc: Detected 2494.172 MHz processor
+Jun 09 12:56:12 localhost kernel: e820: update [mem 0x00000000-0x00000fff]...
+Jun 09 12:56:12 localhost kernel: e820: remove [mem 0x000a0000-0x000fffff]...
+Jun 09 12:56:12 localhost kernel: last_pfn = 0x1c0000 max_arch_pfn =...
+Jun 09 12:56:12 localhost kernel: MTRR map: 4 entries (3 fixed + 1...
+Jun 09 12:56:12 localhost kernel: x86/PAT: Configuration [0-7]: WB WC...
+Jun 09 12:56:12 localhost kernel: last_pfn = 0xbffdb max_arch_pfn =...
+Jun 09 12:56:12 localhost kernel: found SMP MP-table at [mem 0x000f5bc0-...
+...output omitted...
+lines 1996-2043/2043 (END) q
+----
+
+
+Run the following `journalctl` command to list all journals since 2025-06-01 20:30 and until 2025-06-04 10:00:
+
+
+_Chapter 5_ | Analyzing and Storing Logs
+
+
+[source,bash]
+----
+root@host:~# journalctl --since "2025-06-01 20:30" --until "2025-06-04 10:00"
+...output omitted...
+----
+
+
+You can also specify all entries since a relative time until the present.
+
+
+For example, to specify all entries since the last hour, you can use the following command:
+
+
+[source,bash]
+----
+root@host:~# journalctl --since "-1 hour"
+...output omitted...
+----
+
+
+[NOTE]
+====
+You can use other, more sophisticated time specifications with the `--since` and `--until` options. For some examples, see the `systemd.time(7)` man page.
+====
+
+
+In addition to the default journal output, you can view all the fields for each journal record by specifying the verbose option. Verbose output is useful to help find more specific information about journal events. You can also specify any field name and value to filter the journal output.
+
+
+[source,text]
+----
+root@host:~# journalctl -o verbose
+Mon 2025-06-09 12:56:12.962826 UTC [s=ef6b97242c5140218987a8b063034712...
+  _SOURCE_BOOTTIME_TIMESTAMP=0
+  _SOURCE_MONOTONIC_TIMESTAMP=0
+  _TRANSPORT=kernel
+  PRIORITY=5
+  SYSLOG_FACILITY=0
+  SYSLOG_IDENTIFIER=kernel
+  MESSAGE=Linux version 6.12.0-55.12.1.el10_0.x86_64 (mockbuild@...
+  _BOOT_ID=d7f2dbc620504aa08585be2d04c4c596
+  _MACHINE_ID=d676b38fd6a747d989b1e2dd98c0ffe8
+  _HOSTNAME=localhost
+  _RUNTIME_SCOPE=initrd
+...output omitted...
+lines 1-44 q
+----
+
+
+You can combine multiple system journal fields to form a granular search query with the `journalctl` command.
+
+
+The following list shows some fields of the system journal to search for relevant lines to a particular process or event:
+
+
+_COMM
+
+****
+The command name
+****
+
+
+_EXE
+
+****
+The path to the executable file for the process
+****
+
+
+_PID
+
+****
+The PID of the process
+****
+
+
+_UID
+
+****
+The UID of the user that runs the process
+****
+
+
+_SYSTEMD_UNIT
+
+****
+The systemd unit that started the process
+****
+
+
+For example, the following `journalctl` command shows all related journal entries to the `sshd.service` service with the 2188 PID:
+
+
+----
+root@host:~# journalctl _SYSTEMD_UNIT=sshd.service _PID=2188
+Jun 09 12:57:21 workstation (sshd)[2188]: sshd.service: Referenced but...
+Jun 09 12:57:21 workstation sshd[2188]: Server listening on 0.0.0.0 port 22.
+Jun 09 12:57:21 workstation sshd[2188]: Server listening on :: port 22.
+----
+
+
+[NOTE]
+====
+For a list of journal fields, refer to the `systemd.journal-fields(7)` man page.
+
+### References
+`journalctl(1)`, `systemd.journal-fields(7)`, and `systemd.time(7)` man pages
+
+For more information, refer to the _Troubleshooting Problems by Using Log Files_ chapter of the _Red Hat Enterprise Linux 10 Risk Reduction and Recovery Operations_ guide at https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/risk_reduction_and_recovery_operations/index#troubleshooting-problems-by-using-log-files
+====
+

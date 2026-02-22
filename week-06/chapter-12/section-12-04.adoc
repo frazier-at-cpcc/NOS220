@@ -1,0 +1,203 @@
+= 12.4. Guided Exercise: Explore the Boot Process and Select a Boot Target
+
+
+Change the default boot target, and manually boot the system to a target other than the default.
+
+
+=== Outcomes
+
+* Update the system default target and use a temporary target from the boot loader.
+
+
+=== Prerequisites
+
+As the student user on the workstation machine, run the following lab command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start boot-selecting
+----
+
+
+=== Instructions
+
+. From a terminal in the workstation web console, confirm that the graphical target is the default boot target.
+
++
+[source,bash]
+----
+   student@workstation:~$ systemctl get-default
+   graphical.target
+----
+
+
+. Manually switch to the multi-user target without rebooting. Use the sudo command to escalate the privileges. Use student as the password.
+
++
+[source,bash]
+----
+   student@workstation:~$ sudo systemctl isolate multi-user.target
+   [sudo] password for student: student
+----
+
+
+. The system now presents a text-based console instead of a graphical interface. Log in as the root user. Use redhat as the password.
+
++
+[source,text]
+----
+   workstation login: root
+   Password: redhat
+   root@workstation:~#
+----
+
+
+. Configure the workstation machine to automatically boot into the multi-user target, and then reboot the workstation machine to verify the configuration. When done, change the systemd
+
+
+unit target back to the graphical target.
+
+
+_4.1._ Set the default target to the `multi-user` target.
+
+
+[source,bash]
+----
+root@workstation:~# systemctl set-default multi-user.target
+Removed '/etc/systemd/system/default.target'.
+Created symlink '/etc/systemd/system/default.target' →
+'/usr/lib/systemd/system/multi-user.target'.
+----
+
+
+_4.2._ Reboot the workstation machine.
+
+
+[source,bash]
+----
+root@workstation:~# systemctl reboot
+----
+
+
+_4.3._ After the system reboots, wait for the GRUB2 menu to time out, or press `Enter` to skip the countdown. The system presents a text-based console and not a graphical login screen.
+
+
+_4.4._ Log in as the root user. Use `redhat` as the password.
+
+
+[source,text]
+----
+workstation login: root
+Password: redhat
+root@workstation:~#
+----
+
+
+_4.5._ Set the default systemd unit target back to the graphical target.
+
+
+[source,bash]
+----
+root@workstation:~# systemctl set-default graphical.target
+Removed '/etc/systemd/system/default.target'.
+Created symlink '/etc/systemd/system/default.target' →
+'/usr/lib/systemd/system/graphical.target'.
+----
+
+
+_5._ The previous step concludes the first part of the exercise, where you practice setting the default systemd target.
+
+
+In this second part of the exercise, you practice recovering the system by booting into the rescue target.
+
+
+Access the boot loader by rebooting the workstation machine again. From the boot-loader menu, boot into the rescue target.
+
+
+_5.1._ Reboot the workstation machine.
+
+
+[source,bash]
+----
+root@workstation:~# systemctl reboot
+----
+
+
+_5.2._ When the boot-loader menu appears, press any key to interrupt the countdown (except <kbd>Enter</kbd>, which initiates a regular boot).
+
+
+_5.3._ Press <kbd>Esc</kbd> to interrupt the countdown.
+
+
+_5.4._ Press <kbd>E</kbd> to edit the current default entry.
+
+
+_5.5._ Using the cursor keys, go to the line that starts with the `linux` text.
+
+
+_5.6._ Press <kbd>End</kbd> or <kbd>Ctrl</kbd> + <kbd>E</kbd> to move the cursor to the end of the line.
+
+
+_5.7._ Append the `systemd.unit=rescue.target` option to the end of the line.
+
+
+****
+[!NOTE]
+_Note_
+If the text in the console is difficult to see, then consider changing the resolution when editing the kernel line in the boot-loader entry.
+
+To change the console resolution, add either the `video=640x480` or `vga=ask` parameter on the line that starts with the `linux` word, after the `rd.break` parameter. For most consoles, a resolution of 640x480 is enough. By using the `vga=ask` parameter, you can choose a more suitable resolution for your environment.
+****
+
+
+_5.8._ Press <kbd>Ctrl</kbd> + <kbd>X</kbd> to boot by using the modified configuration.
+
+
+_5.9._ Log in to rescue mode. You might need to press <kbd>Enter</kbd> to get a clean prompt. Use `redhat` as the password.
+
+
+[source,text]
+----
+Give root password for maintenance
+(or press Control-D to continue): redhat
+root@workstation:~#
+----
+
+
+_6._ Confirm that the root file system is in read/write mode.
+
+
+[source,bash]
+----
+root@workstation:~# mount
+...output omitted...
+/dev/sda3 on / type xfs
+(rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota)
+...output omitted...
+----
+
+
+. Press `Ctrl` + `D` to continue with the boot process.
+
+
+The system boots into graphical mode.
+
+
+[NOTE]
+====
+In its default configuration, the graphical target boots the system into a graphical login screen where you can log in as any user. In the lab environment, the graphical target is configured to login automatically as the student user.
+====
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish boot-selecting
+----
+

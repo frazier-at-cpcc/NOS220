@@ -1,0 +1,244 @@
+= 14.4. Guided Exercise: SELinux Port Labeling
+
+
+Verify and adjust SELinux labels on specific network ports so that permitted network services can bind to those ports to listen for client connections.
+
+
+== Outcomes
+
+* Configure a web server to host content by using a nonstandard port.
+
+
+== Prerequisites
+
+As the `student` user on the `workstation` machine, run the following `lab` command to prepare your environment for this exercise, and to ensure that all required resources are available:
+
+
+[source,bash]
+----
+student@workstation:~$ lab start netsecurity-ports
+----
+
+
+== Instructions
+
+Your organization is deploying a new custom web application, which is running on a nonstandard port, the 82/TCP port.
+
+
+A junior administrator already configured the application on the `servera` machine. However, the web server content is not accessible. Resolve the web server access issue.
+
+
+. Log in to the `servera` machine as the `student` user and switch to the `root` user. Use `student` as the password.
+
+
+[source,bash]
+----
+    student@workstation:~$ ssh student@servera
+    ...output omitted...
+    [student@servera ~]$ sudo -i
+    [sudo] password for student: student
+    [root@servera ~]#
+----
+
+
+. Try to fix the web content problem by restarting the `httpd` service.
+
+
+    _2.1._ Restart the `httpd` service. This command fails.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl restart httpd
+Job for httpd.service failed because the control process exited with error code.
+See "systemctl status httpd.service" and "journalctl -xeu httpd.service" for
+details.
+----
+
+
+_2.2._ View the status of the `httpd` service. Notice the permission denied error. Press `Q` to exit the session.
+
+
+[source,text]
+----
+[root@servera ~]# systemctl status -l httpd
+× httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; disabled; preset:
+disabled)
+     Active: failed (Result: exit-code) since Sun 2025-06-29 20:27:35 UTC; 56s
+ago
+ Invocation: 70d8f71da2694aba94b4f0a2612d9e2e
+       Docs: man:httpd.service(8)
+    Process: 5998 ExecStart=/usr/sbin/httpd $OPTIONS -DFOREGROUND (code=exited,
+status=1/FAILURE)
+   Main PID: 5998 (code=exited, status=1/FAILURE)
+     Status: "Reading configuration..."
+   Mem peak: 3.8M
+        CPU: 54ms
+
+Jun 29 20:27:35 servera systemd[1]: Starting httpd.service - The Apache HTTP
+Server...
+Jun 29 20:27:35 servera (httpd)[5998]: httpd.service: Referenced but unset
+environment variable evaluates to an empty string: OPTIONS
+Jun 29 20:27:35 servera httpd[5998]: (13)Permission denied: AH00072: make_sock:
+could not bind to address [::]:82
+Jun 29 20:27:35 servera httpd[5998]: (13)Permission denied: AH00072: make_sock:
+could not bind to address 0.0.0.0:82
+Jun 29 20:27:35 servera httpd[5998]: no listening sockets available, shutting
+down
+Jun 29 20:27:35 servera httpd[5998]: AH00015: Unable to open logs
+Jun 29 20:27:35 servera systemd[1]: httpd.service: Main process exited,
+code=exited, status=1/FAILURE
+Jun 29 20:27:35 servera systemd[1]: httpd.service: Failed with result 'exit-
+code'.
+Jun 29 20:27:35 servera systemd[1]: Failed to start httpd.service - The Apache
+HTTP Server.
+----
+
+
+_2.3._ Verify whether SELinux is blocking the `httpd` service from binding to the 82/TCP port.
+
+
+----
+[root@servera ~]# sealert -a /var/log/audit/audit.log
+100% done
+found 1 alerts in /var/log/audit/audit.log
+--------------------------------------------------------------------------------
+
+SELinux is preventing /usr/sbin/httpd from name_bind access on the tcp_socket
+port 82.
+
+*****  Plugin bind_ports (99.5 confidence) suggests  **************************
+
+If you want to allow /usr/sbin/httpd to bind to network port 82
+Then you need to modify the port type.
+Do
+# semanage port -a -t PORT_TYPE -p tcp 82
+    where PORT_TYPE is one of the following: http_cache_port_t, http_port_t,
+jboss_management_port_t, jboss_messaging_port_t, ntop_port_t, puppet_port_t.
+...output omitted...
+Raw Audit Messages
+type=AVC msg=audit(1751228855.940:1271): avc:  denied  { name_bind } for
+pid=5998 comm="httpd" src=82 scontext=system_u:system_r:httpd_t:s0
+tcontext=system_u:object_r:reserved_port_t:s0 tclass=tcp_socket permissive=0
+
+...output omitted...
+----
+
+
+. Configure SELinux to allow the `httpd` service to bind to the 82/TCP port, and then restart the `httpd` service.
+
+
+    _3.1._ Find an appropriate port type for the 82/TCP port.
+
+
+    The `http_port_t` context label includes the default 80/TCP and 443/TCP HTTP ports. This type is the correct port type for the web server.
+
+
+----
+    [root@servera ~]# semanage port -l | grep http
+    http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010
+    http_cache_port_t              udp      3130
+    http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000
+    pegasus_http_port_t            tcp      5988
+    pegasus_https_port_t           tcp      5989
+----
+
+
+    _3.2._ Assign the 82/TCP port with the `http_port_t` context label.
+
+
+----
+    [root@servera ~]# semanage port -a -t http_port_t -p tcp 82
+----
+
+
+    _3.3._ Restart the `httpd` service.
+
+
+[source,bash]
+----
+[root@servera ~]# systemctl restart httpd.service
+----
+
+
+. Verify that you can now access the web server that runs on the 82/TCP port.
+
+
+[source,bash]
+----
+[root@servera ~]# curl http://servera.lab.example.com:82
+Hello
+----
+
+
+. Open another terminal window on the workstation machine. Try to access the new web service from the workstation machine.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://servera.lab.example.com:82
+curl: (7) Failed to connect to servera.lab.example.com port 82 after 2 ms:
+Could not connect to server
+----
+
+
+. On the servera machine, open the 82/TCP port on the firewall.
+
+
+.. Open the 82/TCP port persistently, for the default zone on the firewall.
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --permanent --add-port=82/tcp
+success
+----
+
+
+.. Load the firewalld service with the changes.
+
+
+[source,bash]
+----
+[root@servera ~]# firewall-cmd --reload
+success
+----
+
+
+. On the workstation machine, verify that you can access the web server.
+
+
+[source,bash]
+----
+student@workstation:~$ curl http://servera.lab.example.com:82
+Hello
+----
+
+
+. Return to the workstation system as the student user.
+
+
+[source,bash]
+----
+[root@servera ~]# exit
+logout
+[student@servera ~]$ exit
+logout
+Connection to servera closed.
+student@workstation:~$
+----
+
+
+== Finish
+
+
+On the workstation machine, use the `lab` command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+
+[source,bash]
+----
+student@workstation:~$ lab finish netsecurity-ports
+----
+
+
