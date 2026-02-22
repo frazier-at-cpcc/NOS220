@@ -1,4 +1,4 @@
-= 6.10. Summary
+= Summary
 
 
 In this lesson, you learned about SELinux and how it can enhance the security of a Linux system.

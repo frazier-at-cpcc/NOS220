@@ -1,4 +1,4 @@
-= 7.2. Guided Exercise: Manage Compressed Tar Archives
+= Guided Exercise: Manage Compressed Tar Archives
 
 
 Create a compressed tar archive, list the files and directories that are stored in it, and extract them.

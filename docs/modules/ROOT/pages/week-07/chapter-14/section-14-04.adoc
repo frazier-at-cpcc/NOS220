@@ -1,4 +1,4 @@
-= 14.4. Guided Exercise: SELinux Port Labeling
+= Guided Exercise: SELinux Port Labeling
 
 
 Verify and adjust SELinux labels on specific network ports so that permitted network services can bind to those ports to listen for client connections.

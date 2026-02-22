@@ -1,4 +1,4 @@
-= 6.6. Guided Exercise: Tune the SELinux Policy by Adjusting Booleans
+= Guided Exercise: Tune the SELinux Policy by Adjusting Booleans
 
 
 Change the behavior of the SELinux system policy by activating and deactivating SELinux Booleans.

@@ -1,4 +1,4 @@
-= 6.4. Guided Exercise: Control SELinux File Contexts
+= Guided Exercise: Control SELinux File Contexts
 
 
 View and set SELinux file contexts on files based on the policy settings.

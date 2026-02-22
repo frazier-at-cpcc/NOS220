@@ -1,4 +1,4 @@
-= 12.3. Exploring the Boot Process and Selecting a Boot Target
+= Exploring the Boot Process and Selecting a Boot Target
 
 
 == Objectives

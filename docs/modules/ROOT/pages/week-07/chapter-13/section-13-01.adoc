@@ -1,4 +1,4 @@
-= 13.1. Regaining Superuser Access and Resetting the Root Password
+= Regaining Superuser Access and Resetting the Root Password
 
 
 == Objectives

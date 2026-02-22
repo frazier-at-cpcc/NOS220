@@ -1,4 +1,4 @@
-= 12.6. Guided Exercise: Repair a Damaged File System at Boot Time
+= Guided Exercise: Repair a Damaged File System at Boot Time
 
 
 Repair a misconfigured or damaged file system that causes the boot process to stop prematurely.

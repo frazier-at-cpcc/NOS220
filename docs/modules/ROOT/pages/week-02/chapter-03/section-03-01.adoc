@@ -1,4 +1,4 @@
-= 3.1. Scheduling a Future User Job
+= Scheduling a Future User Job
 
 
 == Objectives

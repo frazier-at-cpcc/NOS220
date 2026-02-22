@@ -1,4 +1,4 @@
-= 4.1. Managing Repeating Jobs by Using Systemd Timer Units
+= Managing Repeating Jobs by Using Systemd Timer Units
 
 
 == Objectives

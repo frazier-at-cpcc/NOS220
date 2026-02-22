@@ -1,4 +1,4 @@
-= 19.4. Lab: Configure and Manage Server Security
+= Lab: Configure and Manage Server Security
 
 
 Configure secure access to remote servers, adjust firewall settings, and troubleshoot SELinux.

@@ -1,4 +1,4 @@
-= 7.3. Summary
+= Summary
 
 
 In this lesson, you learned about tools to archive and compress files and directories.

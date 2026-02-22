@@ -1,4 +1,4 @@
-= 12.1. Managing the Boot Loader and Kernel Command Line
+= Managing the Boot Loader and Kernel Command Line
 
 
 == Objectives

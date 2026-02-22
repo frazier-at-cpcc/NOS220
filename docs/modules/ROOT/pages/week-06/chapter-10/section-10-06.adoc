@@ -1,4 +1,4 @@
-= 10.6. Summary
+= Summary
 
 
 In this lesson, you learned to manage local storage devices by creating partitions, file systems, and swap spaces from the command line.

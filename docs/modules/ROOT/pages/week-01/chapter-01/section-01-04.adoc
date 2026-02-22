@@ -1,4 +1,4 @@
-= 1.4. Guided Exercise: Write Simple Bash Scripts
+= Guided Exercise: Write Simple Bash Scripts
 
 
 Create and execute a simple Bash shell script to run like a regular program and redirect the output to a file.

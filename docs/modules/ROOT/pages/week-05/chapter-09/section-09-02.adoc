@@ -1,4 +1,4 @@
-= 9.2. Guided Exercise: Set a Tuning Profile
+= Guided Exercise: Set a Tuning Profile
 
 
 Tune system performance by selecting an appropriate tuning profile.

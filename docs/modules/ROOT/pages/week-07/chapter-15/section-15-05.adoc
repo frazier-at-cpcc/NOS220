@@ -1,4 +1,4 @@
-= 15.5. Lab: Access Network-attached Storage
+= Lab: Access Network-attached Storage
 
 
 Access network-attached storage that the NFS protocol provides, either manually or by using the automounter.

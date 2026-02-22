@@ -1,4 +1,4 @@
-= 5.2. Quiz: The System Log Architecture
+= Quiz: The System Log Architecture
 
 
 Choose the correct answers to the following questions:

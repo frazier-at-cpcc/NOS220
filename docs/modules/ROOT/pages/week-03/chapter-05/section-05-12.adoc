@@ -1,4 +1,4 @@
-= 5.12. Summary
+= Summary
 
 
 In this lesson, you learned how to use various logging services to help with monitoring, auditing, and troubleshooting. Additionally, you learned to synchronize a server's clock to keep an accurate and consistent date and time with other systems. This synchronization is important for accurately recording the timeline of logged events.

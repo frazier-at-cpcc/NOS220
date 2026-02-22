@@ -1,4 +1,4 @@
-= 8.1. Transferring Files Between Systems
+= Transferring Files Between Systems
 
 
 == Objectives

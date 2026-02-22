@@ -1,4 +1,4 @@
-= 3.3. Scheduling Recurring User Jobs
+= Scheduling Recurring User Jobs
 
 
 == Objectives

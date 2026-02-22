@@ -1,4 +1,4 @@
-= 4.8. Summary
+= Summary
 
 
 In this lesson, you learned about methods that are used to run recurring system tasks automatically.

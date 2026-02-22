@@ -1,4 +1,4 @@
-= 17.1. Introduction to Containers
+= Introduction to Containers
 
 
 == Objectives

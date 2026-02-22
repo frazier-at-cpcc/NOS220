@@ -1,4 +1,4 @@
-= 5.7. Configuring a Persistent System Journal
+= Configuring a Persistent System Journal
 
 
 == Objectives

@@ -1,4 +1,4 @@
-= 18.3. Creating Installable Images for Image Mode
+= Creating Installable Images for Image Mode
 
 
 == Objectives

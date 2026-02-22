@@ -1,4 +1,4 @@
-= 16.4. Guided Exercise: Automate Red Hat Enterprise Linux Installation with Kickstart
+= Guided Exercise: Automate Red Hat Enterprise Linux Installation with Kickstart
 
 
 Install Red Hat Enterprise Linux automatically based on a predefined configuration by using Kickstart.

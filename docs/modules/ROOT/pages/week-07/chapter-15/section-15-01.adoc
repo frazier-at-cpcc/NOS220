@@ -1,4 +1,4 @@
-= 15.1. Mounting NFS File Systems
+= Mounting NFS File Systems
 
 
 == Objectives

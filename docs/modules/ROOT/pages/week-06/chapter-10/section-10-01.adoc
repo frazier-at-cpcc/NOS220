@@ -1,4 +1,4 @@
-= 10.1. Creating and Managing File Systems on Standard Partitions
+= Creating and Managing File Systems on Standard Partitions
 
 
 == Objectives

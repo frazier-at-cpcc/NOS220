@@ -1,4 +1,4 @@
-= 17.5. Creating and Managing Container Images
+= Creating and Managing Container Images
 
 
 == Objectives

@@ -1,4 +1,4 @@
-= 2.2. Guided Exercise: Match Text with Regular Expressions
+= Guided Exercise: Match Text with Regular Expressions
 
 
 Use regular expressions to match text in files and in the shell pipeline.

@@ -1,4 +1,4 @@
-= 12.5. Repairing Damaged File Systems at Boot Time
+= Repairing Damaged File Systems at Boot Time
 
 
 == Objectives

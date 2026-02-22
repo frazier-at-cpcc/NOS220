@@ -1,4 +1,4 @@
-= 19.3. Lab: Configure and Manage File Systems and Storage
+= Lab: Configure and Manage File Systems and Storage
 
 
 Manage users and groups, use Logical Volume Manager (LVM) to create logical volumes and swap space, persistently mount the Network File System (NFS) share, and schedule a task to clear temporary files on the system.

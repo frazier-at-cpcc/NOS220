@@ -1,4 +1,4 @@
-= 8.6. Summary
+= Summary
 
 
 In this lesson, you learned how to securely transfer and synchronously copy files and directories between remote systems.

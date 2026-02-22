@@ -1,4 +1,4 @@
-= 14.6. Summary
+= Summary
 
 
 In this lesson, you learned about securing network connections to services by using the system firewall, and enforcing the SELinux targeted policy to protect service ports through port labeling.

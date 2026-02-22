@@ -1,4 +1,4 @@
-= 12.4. Guided Exercise: Explore the Boot Process and Select a Boot Target
+= Guided Exercise: Explore the Boot Process and Select a Boot Target
 
 
 Change the default boot target, and manually boot the system to a target other than the default.

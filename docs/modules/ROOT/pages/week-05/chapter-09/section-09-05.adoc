@@ -1,4 +1,4 @@
-= 9.5. Lab: Tune System Performance
+= Lab: Tune System Performance
 
 
 Use a tuning profile to tune system performance and adjust the scheduling priority of specific processes.

@@ -1,4 +1,4 @@
-= 16.3. Automating Red Hat Enterprise Linux Installation with Kickstart
+= Automating Red Hat Enterprise Linux Installation with Kickstart
 
 
 == Objectives

@@ -1,4 +1,4 @@
-= 18.2. Quiz: Image Mode for Red Hat Enterprise Linux
+= Quiz: Image Mode for Red Hat Enterprise Linux
 
 
 Choose the correct answers to the following questions:

@@ -1,4 +1,4 @@
-= 4.2. Guided Exercise: Manage Repeating Jobs by Using Systemd Timer Units
+= Guided Exercise: Manage Repeating Jobs by Using Systemd Timer Units
 
 
 Schedule and inspect recurring system tasks that are scheduled as the systemd timer units.

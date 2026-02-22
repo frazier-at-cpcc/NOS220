@@ -1,4 +1,4 @@
-= 16.2. Guided Exercise: Install Red Hat Enterprise Linux Interactively
+= Guided Exercise: Install Red Hat Enterprise Linux Interactively
 
 
 Install Red Hat Enterprise Linux interactively on a server.

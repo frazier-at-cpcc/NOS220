@@ -1,4 +1,4 @@
-= 15.6. Summary
+= Summary
 
 
 In this lesson, you learned about the Network File System, and how to mount and unmount file systems manually and persistently.

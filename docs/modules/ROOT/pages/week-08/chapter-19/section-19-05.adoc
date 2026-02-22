@@ -1,4 +1,4 @@
-= 19.5. Lab: Run Containers
+= Lab: Run Containers
 
 
 Create a container image, push the container image to a registry, and create a detached container.

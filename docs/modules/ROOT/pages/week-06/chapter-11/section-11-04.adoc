@@ -1,4 +1,4 @@
-= 11.4. Guided Exercise: Extend a Logical Volume
+= Guided Exercise: Extend a Logical Volume
 
 
 Extend a logical volume to increase the available storage and extend its file system to use the additional storage.

@@ -1,4 +1,4 @@
-= 8.2. Guided Exercise: Transfer Files Between Systems
+= Guided Exercise: Transfer Files Between Systems
 
 
 Securely transfer files to and from remote systems by using SSH utilities.

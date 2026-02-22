@@ -1,4 +1,4 @@
-= 3.2. Guided Exercise: Schedule a Future User Job
+= Guided Exercise: Schedule a Future User Job
 
 
 Schedule commands to run at one specified future time.

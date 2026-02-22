@@ -1,4 +1,4 @@
-= 3.6. Summary
+= Summary
 
 
 In this lesson, you learned how to create and manage deferred and recurring jobs in the system.

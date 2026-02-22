@@ -1,4 +1,4 @@
-= 17.2. Quiz: Introduction to Containers
+= Quiz: Introduction to Containers
 
 
 Choose the correct answers to the following questions:

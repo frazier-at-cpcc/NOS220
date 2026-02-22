@@ -1,4 +1,4 @@
-= 7.1. Managing Compressed Tar Archives
+= Managing Compressed Tar Archives
 
 
 == Objectives

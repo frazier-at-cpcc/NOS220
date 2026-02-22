@@ -1,4 +1,4 @@
-= 16.1. Installing Red Hat Enterprise Linux Interactively
+= Installing Red Hat Enterprise Linux Interactively
 
 
 == Objectives

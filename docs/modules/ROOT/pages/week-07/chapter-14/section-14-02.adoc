@@ -1,4 +1,4 @@
-= 14.2. Guided Exercise: Manage a Server Firewall
+= Guided Exercise: Manage a Server Firewall
 
 
 Accept or reject connections to local network services by using the `firewalld` service.

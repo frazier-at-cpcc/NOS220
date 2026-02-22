@@ -1,4 +1,4 @@
-= 11.7. Lab: Manage Storage with Logical Volume Manager
+= Lab: Manage Storage with Logical Volume Manager
 
 
 Create, manage, and extend logical volumes that can contain file systems and swap spaces.

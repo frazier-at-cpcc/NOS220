@@ -1,4 +1,4 @@
-= 11.8. Summary
+= Summary
 
 
 In this lesson, you learned about the Logical Volume Manager and how it uses physical volumes, volume groups, and logical volumes to provide flexible storage space. Each component has specific commands for its management.

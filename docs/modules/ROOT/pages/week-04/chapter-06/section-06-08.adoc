@@ -1,4 +1,4 @@
-= 6.8. Guided Exercise: Investigate and Resolve SELinux Issues
+= Guided Exercise: Investigate and Resolve SELinux Issues
 
 
 Troubleshoot SELinux issues by using SELinux log analysis tools and interpreting their output.

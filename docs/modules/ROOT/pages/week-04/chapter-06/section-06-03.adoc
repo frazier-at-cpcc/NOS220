@@ -1,4 +1,4 @@
-= 6.3. Controlling SELinux File Contexts
+= Controlling SELinux File Contexts
 
 
 == Objectives

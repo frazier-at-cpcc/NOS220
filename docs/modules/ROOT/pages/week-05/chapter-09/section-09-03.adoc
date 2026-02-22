@@ -1,4 +1,4 @@
-= 9.3. Influencing Process Scheduling
+= Influencing Process Scheduling
 
 
 == Objectives

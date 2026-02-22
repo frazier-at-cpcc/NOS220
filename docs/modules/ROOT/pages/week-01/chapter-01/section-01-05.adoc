@@ -1,4 +1,4 @@
-= 1.5. Running Loops and Conditional Commands
+= Running Loops and Conditional Commands
 
 
 == Objectives

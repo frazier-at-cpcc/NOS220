@@ -1,4 +1,4 @@
-= 17.6. Guided Exercise: Create and Manage Container Images
+= Guided Exercise: Create and Manage Container Images
 
 
 Manage downloaded container images and create a simple container image.

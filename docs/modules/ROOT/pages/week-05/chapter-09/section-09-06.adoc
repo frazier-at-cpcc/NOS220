@@ -1,4 +1,4 @@
-= 9.6. Summary
+= Summary
 
 
 In Red Hat Enterprise Linux, TuneD is a powerful tool that simplifies performance and optimizes power efficiency through predefined tuning profiles.

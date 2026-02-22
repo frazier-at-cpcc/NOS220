@@ -1,4 +1,4 @@
-= 18.4. Guided Exercise: Create Installable Images for Image Mode
+= Guided Exercise: Create Installable Images for Image Mode
 
 
 Prepare a bootable container image that can be used by image mode for Red Hat Enterprise Linux.

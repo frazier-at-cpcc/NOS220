@@ -1,4 +1,4 @@
-= 6.9. Lab: Manage Security with SELinux
+= Lab: Manage Security with SELinux
 
 
 Set the SELinux mode for the system.

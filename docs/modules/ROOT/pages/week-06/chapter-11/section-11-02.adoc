@@ -1,4 +1,4 @@
-= 11.2. Guided Exercise: Create Logical Volumes
+= Guided Exercise: Create Logical Volumes
 
 
 Create logical volumes, format them with a file system, and mount the volumes.

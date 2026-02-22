@@ -1,4 +1,4 @@
-= 14.5. Lab: Manage Network Security
+= Lab: Manage Network Security
 
 
 Control network connections to services by using the system firewall and the services that can bind to particular ports by using SELinux.

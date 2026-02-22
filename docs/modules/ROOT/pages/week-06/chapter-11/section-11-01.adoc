@@ -1,4 +1,4 @@
-= 11.1. Creating Logical Volumes
+= Creating Logical Volumes
 
 
 == Objectives

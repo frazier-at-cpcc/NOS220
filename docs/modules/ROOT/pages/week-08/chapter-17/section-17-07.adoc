@@ -1,4 +1,4 @@
-= 17.7. Lab: Manage Containers with Podman
+= Lab: Manage Containers with Podman
 
 
 Create, run, and build containers and container images with the latest version of container management tools.

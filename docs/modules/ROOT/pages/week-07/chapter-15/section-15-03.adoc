@@ -1,4 +1,4 @@
-= 15.3. Automounting Storage Devices
+= Automounting Storage Devices
 
 
 == Objectives

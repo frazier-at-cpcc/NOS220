@@ -1,4 +1,4 @@
-= 15.2. Guided Exercise: Mount NFS File Systems
+= Guided Exercise: Mount NFS File Systems
 
 
 Find, mount, and unmount remote NFS exports.

@@ -1,4 +1,4 @@
-= 12.8. Summary
+= Summary
 
 
 In this lesson, you learned about the Red Hat Enterprise Linux boot process, how to control which services start at boot, and how to diagnose and repair file-system issues during boot time.

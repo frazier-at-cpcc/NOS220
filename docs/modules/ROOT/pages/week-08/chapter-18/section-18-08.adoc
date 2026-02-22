@@ -1,4 +1,4 @@
-= 18.8. Guided Exercise: Manage Image Mode-based Systems
+= Guided Exercise: Manage Image Mode-based Systems
 
 
 Manage, inspect, modify, and update a server that uses image mode for Red Hat Enterprise Linux.

@@ -1,4 +1,4 @@
-= 19.2. Lab: Fix Boot Issues and Maintain Servers
+= Lab: Fix Boot Issues and Maintain Servers
 
 
 Troubleshoot and repair boot problems, update the system's default boot target, and schedule tasks to run on a recurring schedule as a nonprivileged user.

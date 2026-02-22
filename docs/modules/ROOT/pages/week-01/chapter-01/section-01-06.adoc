@@ -1,4 +1,4 @@
-= 1.6. Guided Exercise: Run Loops and Conditional Commands
+= Guided Exercise: Run Loops and Conditional Commands
 
 
 Use a `for` loop and `if/then/else` Bash control structures to run a command with different tasks.

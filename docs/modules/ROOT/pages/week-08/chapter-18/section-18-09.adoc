@@ -1,4 +1,4 @@
-= 18.9. Summary
+= Summary
 
 
 In this lesson, you learned to install and configure Red Hat Enterprise Linux 10 in image mode.

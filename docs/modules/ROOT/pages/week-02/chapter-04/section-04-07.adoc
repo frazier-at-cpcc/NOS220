@@ -1,4 +1,4 @@
-= 4.7. Quiz: Scheduling User Tasks
+= Quiz: Scheduling User Tasks
 
 
 Choose the correct answers to the following questions:

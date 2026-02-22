@@ -1,4 +1,4 @@
-= 5.8. Guided Exercise: Configure a Persistent System Journal
+= Guided Exercise: Configure a Persistent System Journal
 
 
 Configure a system journal to make the log events persist after a reboot.

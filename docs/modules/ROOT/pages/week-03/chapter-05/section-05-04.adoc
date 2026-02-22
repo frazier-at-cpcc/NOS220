@@ -1,4 +1,4 @@
-= 5.4. Guided Exercise: Interpret and Manage Syslog Events
+= Guided Exercise: Interpret and Manage Syslog Events
 
 
 Configure the `syslog` log file to redirect all the log messages of a specified priority to a log file.

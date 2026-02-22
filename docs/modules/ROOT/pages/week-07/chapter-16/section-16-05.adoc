@@ -1,4 +1,4 @@
-= 16.5. Quiz: Installing Red Hat Enterprise Linux
+= Quiz: Installing Red Hat Enterprise Linux
 
 
 Choose the correct answers to the following questions:

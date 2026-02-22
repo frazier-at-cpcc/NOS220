@@ -1,4 +1,4 @@
-= 12.2. Guided Exercise: Manage the Boot Loader and Kernel Command Line
+= Guided Exercise: Manage the Boot Loader and Kernel Command Line
 
 
 Modify the boot-loader configuration to control the boot process.

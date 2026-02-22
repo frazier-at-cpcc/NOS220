@@ -1,4 +1,4 @@
-= 8.5. Lab: Transfer Files
+= Lab: Transfer Files
 
 
 Securely synchronize a local file or directory with a remote copy.

@@ -1,4 +1,4 @@
-= 10.3. Managing Swap Space
+= Managing Swap Space
 
 
 == Objectives

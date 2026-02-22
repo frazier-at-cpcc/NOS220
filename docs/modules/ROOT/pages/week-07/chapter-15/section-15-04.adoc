@@ -1,4 +1,4 @@
-= 15.4. Guided Exercise: Automount Storage Devices
+= Guided Exercise: Automount Storage Devices
 
 
 Automatically mount storage devices when they are accessed and unmount them when they are no longer in active use, by configuring the automounter.

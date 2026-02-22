@@ -1,4 +1,4 @@
-= 10.5. Lab: Manage Basic Storage
+= Lab: Manage Basic Storage
 
 
 Create partitions, format partitions with a file system or a swap space, and mount the file system and activate the swap space when the system boots.

@@ -1,4 +1,4 @@
-= 3.4. Guided Exercise: Schedule Recurring User Jobs
+= Guided Exercise: Schedule Recurring User Jobs
 
 
 Schedule and inspect recurring jobs by setting up Cron jobs as a regular user.

@@ -1,4 +1,4 @@
-= 1.2. Guided Exercise: Change the Shell Environment
+= Guided Exercise: Change the Shell Environment
 
 
 Set shell variables for use with commands, and export environment variables to modify the behavior of the shell.

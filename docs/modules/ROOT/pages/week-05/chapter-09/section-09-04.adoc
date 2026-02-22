@@ -1,4 +1,4 @@
-= 9.4. Guided Exercise: Influence Process Scheduling
+= Guided Exercise: Influence Process Scheduling
 
 
 Use command-line tools to change the priority of the CPU scheduling for specific processes.

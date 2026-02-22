@@ -1,4 +1,4 @@
-= 5.6. Guided Exercise: Find and Interpret System Journal Log Entries
+= Guided Exercise: Find and Interpret System Journal Log Entries
 
 
 Find log entries of the system journal by using different criteria to review the system status.

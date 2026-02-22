@@ -1,4 +1,4 @@
-= 16.6. Summary
+= Summary
 
 
 In this lesson, you learned to install Red Hat Enterprise Linux 10 interactively and through Kickstart automation.

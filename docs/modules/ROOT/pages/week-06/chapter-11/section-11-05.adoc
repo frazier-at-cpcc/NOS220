@@ -1,4 +1,4 @@
-= 11.5. Replacing Physical Volumes and Managing LVM
+= Replacing Physical Volumes and Managing LVM
 
 
 == Objectives

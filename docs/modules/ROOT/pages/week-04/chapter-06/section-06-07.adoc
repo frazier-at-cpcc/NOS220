@@ -1,4 +1,4 @@
-= 6.7. Investigating and Resolving SELinux Issues
+= Investigating and Resolving SELinux Issues
 
 
 == Objectives

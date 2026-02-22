@@ -1,4 +1,4 @@
-= 12.7. Lab: Control and Troubleshoot the Boot Process
+= Lab: Control and Troubleshoot the Boot Process
 
 
 Manage the booting of a system, to control the services and to repair boot-time problems by troubleshooting the issues.

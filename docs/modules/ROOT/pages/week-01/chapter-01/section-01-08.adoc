@@ -1,4 +1,4 @@
-= 1.8. Summary
+= Summary
 
 
 In this lesson, you learned how to use shell variables, bash scripts, loops, and conditional commands.

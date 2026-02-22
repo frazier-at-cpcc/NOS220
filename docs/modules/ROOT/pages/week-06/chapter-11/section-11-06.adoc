@@ -1,4 +1,4 @@
-= 11.6. Quiz: Replacing Physical Volumes and Managing LVM
+= Quiz: Replacing Physical Volumes and Managing LVM
 
 
 Choose the correct answers to the following questions:

@@ -1,4 +1,4 @@
-= 5.1. The System Log Architecture
+= The System Log Architecture
 
 
 == Objectives

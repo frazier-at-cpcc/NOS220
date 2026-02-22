@@ -1,4 +1,4 @@
-= 1.7. Lab: Shell Scripting and the Command Line
+= Lab: Shell Scripting and the Command Line
 
 
 Write and run a simple shell script to use a Bash control structure with a for loop.

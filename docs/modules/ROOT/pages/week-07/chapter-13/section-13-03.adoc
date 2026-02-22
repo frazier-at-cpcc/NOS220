@@ -1,4 +1,4 @@
-= 13.3. Summary
+= Summary
 
 
 In this lesson, you learned to recover or reset the root user's password.

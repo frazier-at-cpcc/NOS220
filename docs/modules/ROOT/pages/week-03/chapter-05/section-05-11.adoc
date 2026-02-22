@@ -1,4 +1,4 @@
-= 5.11. Lab: Analyze and Store Logs
+= Lab: Analyze and Store Logs
 
 
 Configure the system to update the time zone.

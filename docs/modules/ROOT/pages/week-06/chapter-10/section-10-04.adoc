@@ -1,4 +1,4 @@
-= 10.4. Guided Exercise: Manage Swap Space
+= Guided Exercise: Manage Swap Space
 
 
 Create and activate a swap space to supplement physical memory.

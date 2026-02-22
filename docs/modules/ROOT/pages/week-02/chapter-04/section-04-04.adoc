@@ -1,4 +1,4 @@
-= 4.4. Guided Exercise: Manage Temporary Files
+= Guided Exercise: Manage Temporary Files
 
 
 Use a timer unit to schedule a task that clears temporary files on the system.

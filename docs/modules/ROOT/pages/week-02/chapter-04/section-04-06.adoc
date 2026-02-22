@@ -1,4 +1,4 @@
-= 4.6. Guided Exercise: Schedule a Recurring System Task with Cron
+= Guided Exercise: Schedule a Recurring System Task with Cron
 
 
 Schedule a recurring system task by using the system crontab file in the Cron directory.

@@ -1,4 +1,4 @@
-= 6.2. Guided Exercise: Operate SELinux
+= Guided Exercise: Operate SELinux
 
 
 Control the current SELinux mode and adjust the default SELinux mode that is used at boot time.

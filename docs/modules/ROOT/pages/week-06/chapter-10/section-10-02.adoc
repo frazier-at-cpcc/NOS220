@@ -1,4 +1,4 @@
-= 10.2. Guided Exercise: Create and Manage File Systems on Standard Partitions
+= Guided Exercise: Create and Manage File Systems on Standard Partitions
 
 
 Create storage partitions, format them with file systems, and mount the file systems when the computer boots.

@@ -1,4 +1,4 @@
-= 13.2. Guided Exercise: Regain Superuser Access and Reset the Root Password
+= Guided Exercise: Regain Superuser Access and Reset the Root Password
 
 
 Gain administrative access to a system when the superuser password is unknown or is locked.

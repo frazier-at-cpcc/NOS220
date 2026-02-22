@@ -1,4 +1,4 @@
-= 17.4. Guided Exercise: Run Containers with Podman
+= Guided Exercise: Run Containers with Podman
 
 
 Run an existing container image from a registry as a container by using Podman.

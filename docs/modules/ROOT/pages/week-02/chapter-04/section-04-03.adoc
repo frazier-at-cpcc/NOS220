@@ -1,4 +1,4 @@
-= 4.3. Managing Temporary Files
+= Managing Temporary Files
 
 
 == Objectives
