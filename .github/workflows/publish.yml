@@ -27,17 +27,11 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install root dependencies
+      - name: Install dependencies
         run: npm ci
 
-      - name: Install UI dependencies
-        run: cd ui-bundle && npm ci
-
-      - name: Build UI bundle
-        run: npm run build:ui
-
       - name: Build Antora site
-        run: npm run build:site
+        run: npx antora antora-playbook.yml
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
